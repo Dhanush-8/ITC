@@ -18,6 +18,8 @@ modules:
   - name: itc-dealer-portal
     type: nodejs
     path: gen/srv
+    properties:
+      production 
     parameters:
       buildpack: nodejs_buildpack
       memory: 512M

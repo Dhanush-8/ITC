@@ -31,7 +31,7 @@ module.exports = cds.service.impl(function () {
 
   function buildMe(req, choosenCode) {
     const allowed = erp.getAllowedErps(req.user);
-    const selected = erp.pickErp(allowed, chosenCode ?? req.headers["x-erp"]);
+    const selected = erp.pickErp(allowed, choosenCode ?? req.headers["x-erp"]);
 
     return {
       userId: req.user.id,

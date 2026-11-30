@@ -8,10 +8,39 @@ const fail = (code, message) => Object.assign(new Error(message), { code });
 
 const MODULE_MAP = {
   // role → menu modules
-  SalesUser: ["sales"],
-  Dealer: ["sales"],
-  PlanningUser: ["planning"],
-  FinanceUser: ["finance"],
+  Dealer: [
+    "Order_Enquiry_Form",
+    "Sales_Order_Creation",
+    "Delivery_Confirmation",
+    "Sales_Order_Status",
+    "Stock_Lot_Sale",
+    "Order_Monitoring",
+    "Dispatch_Details",
+    "Payment",
+    "Adjustment",
+    "Overview",
+    "Claims",
+    "Lodge_Claim",
+    "Rework_And_Resumbit_Claim",
+  ],
+  Branch: [
+    "Order_Enquiry_Form",
+    "Sales_Order_Creation",
+    "Sales_Order_Status",
+    "Order_Monitoring",
+    "Dispatch_Details",
+  ],
+  Sales_Admin: [
+    "Delivery_Confirmation",
+    "Sales_Order_Status",
+    "Stock_Lot_Sale",
+    "Order_Monitoring",
+    "Dispatch_Details",
+  ],
+  FinanceAdmin: ["Payment", "Adjustment", "Overview", "Claims"],
+  Planner: ["Planning"],
+  AccountManager: ["Approver_tab"],
+  OfficerFinance: ["Approver_tab"],
   Admin: ["sales", "planning", "finance", "admin"],
 };
 
@@ -57,7 +86,7 @@ function getAllowedErps(user) {
   const codes = []
     .concat(claim)
     .flatMap((v) => String(v).split(","))
-    .map((s) => s.trim.toUpperCase());
+    .map((s) => s.trim().toUpperCase());
 
   return all.filter((s) => codes.includes(s.code));
 }
@@ -93,4 +122,10 @@ function modulesFor(user) {
   return [...new Set(modules)];
 }
 
-module.exports = { configuredErps, getAllowedErps, pickErp, resolveErp, modulesFor };
+module.exports = {
+  configuredErps,
+  getAllowedErps,
+  pickErp,
+  resolveErp,
+  modulesFor,
+};

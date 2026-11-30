@@ -9,4 +9,9 @@ cds.on("bootstrap", (app) => {
   app.use(cov2ap.singleton());
 });
 
+cds.on('served', () => {
+  cds.log('env').info('Profiles:', cds.env._profiles || process.env.CDS_ENV,
+                      '| PSPD URL:', cds.env.requires.ERP_PSPD?.credentials?.url);
+});
+
 module.exports = cds.server;
