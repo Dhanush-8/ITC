@@ -1,0 +1,6 @@
+### Download Stock Lot Excel
+POST http://localhost:4004/stock-lot/downloadExcel
+Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Type: application/json
+
+{}

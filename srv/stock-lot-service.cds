@@ -1,0 +1,5 @@
+service StockLotService {
+
+    action downloadExcel();
+
+}
