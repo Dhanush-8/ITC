@@ -1,5 +1,5 @@
 const cds = require("@sap/cds");
-const erp = require("./lib/erp-context");
+const erp = require("../../lib/erp-context");
 
 module.exports = cds.service.impl(function () {
   // Builds the answer the UI needs after login

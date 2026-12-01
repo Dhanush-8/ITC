@@ -1,7 +1,7 @@
 const cds = require("@sap/cds");
-const payments = require("./mock/payments");
-const invoiceStatus = require("./mock/invoice-status");
-const claims = require("./mock/claims");
+const payments = require("../../mock/payments");
+const invoiceStatus = require("../../mock/invoice-status");
+const claims = require("../../mock/claims");
 
 module.exports = class FinanceService extends cds.ApplicationService {
   async init() {

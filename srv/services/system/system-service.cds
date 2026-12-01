@@ -1,4 +1,4 @@
-using itc.system as db  from '../db/system-schema';
+using itc.system as db  from '../../../db/system-schema';
 
 service SystemService @(requires:'authenticated-user') {
 

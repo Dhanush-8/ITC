@@ -1,9 +1,9 @@
 const cds = require("@sap/cds");
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
-const erp = require("./lib/erp-context");
+const erp = require("../../lib/erp-context");
 const SapCfMailer = require("sap-cf-mailer").default;
 const ExcelJS = require("exceljs");
-const  { getLogger } = require('./utils/logger');
+const  { getLogger } = require('../../utils/logger');
 const { message } = require("@sap/cds/lib/log/cds-error");
 const LOG = getLogger('itc.sales');
 

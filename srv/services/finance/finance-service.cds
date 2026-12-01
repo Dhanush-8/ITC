@@ -1,4 +1,4 @@
-using itc.finance as db from '../db/finance-schema';
+using itc.finance as db from '../../../db/finance-schema';
 
 type PaymentDocumentRow : {
     fileName     : String(255);

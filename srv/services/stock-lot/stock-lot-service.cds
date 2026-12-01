@@ -1,5 +1,5 @@
 using { salesLot, stockLotItem, stockLotDealer, stockTypes }
-    from '../db/stock-lot';
+    from '../../../db/stock-lot';
 
 service StockLotService {
 
