@@ -1,70 +1,47 @@
-const cds = require('@sap/cds');
+const cds = require("@sap/cds");
+const erp = require("../../lib/erp-context");
 
-module.exports = class AuthenticationService
-    extends cds.ApplicationService {
+module.exports = cds.service.impl(function () {
 
-    async init() {
 
-        this.on('validateERP', async (req) => {
+  function buildMe(req, choosenCode) {
+    const allowed = erp.getAllowedErps(req.user);
+    const selected = erp.pickErp(allowed, chosenCode ?? req.headers["x-erp"]);
 
-            // 1. Get authenticated user from CAP security context
-            const userId = req.user.id;
+    return {
+      userId: req.user.id,
+      roles: Object.keys(req.user.roles),
+      modules: erp.modulesFor(req.user),
 
-            // 2. Get ERP selected by frontend
-            const { erp } = req.data;
+      // Every configured system is listed; only allowed ones are enabled
+      erpOptions: erp.configuredErps().map((e) => ({
+        code: e.code,
+        label: e.label,
+        enabled: allowed.some((a) => a.code === e.code),
+      })),
 
-            // 3. Validate ERP selection
-            const supportedERPs = ['ERP1', 'ERP2'];
+      selectedErp: selected ? selected.code : null,
+      needsSelection: selected === null,
+    };
+  }
 
-            if (!supportedERPs.includes(erp)) {
-                return req.reject(400, 'Invalid ERP selection');
-            }
+  // Called by the UI right after login
+  this.on("me", (req) => buildMe(req));
 
-            // 4. Validate user against selected ERP
-            const userExists = await this.validateUserInERP(
-                userId,
-                erp
-            );
+  // Called when the user picks from the dropdown: validates and logs, stores nothing
+  this.on("selectErp", (req) => {
+    const allowed = erp.getAllowedErps(req.user);
+    const code = String(req.data.erp || "")
+      .trim()
+      .toUpperCase();
 
-            if (!userExists) {
-                return req.reject(
-                    403,
-                    'User is not authorized for the selected ERP'
-                );
-            }
+    if (!allowed.some((e) => e.code === code))
+      return req.reject(
+        403,
+        `ERP ${req.data.erp} is not allowed for this user`,
+      );
 
-            // 5. Resolve application role and landing page
-            const landingPage = await this.getLandingPage(
-                userId,
-                erp,
-                req.user
-            );
-
-            // 6. Return validated context
-            return {
-                success: true,
-                erp,
-                landingPage,
-                message: 'ERP validation successful'
-            };
-        });
-
-        return super.init();
-    }
-
-    async validateUserInERP(userId, erp) {
-
-        // TODO: Integrate with ERP user validation API
-        // Use SAP BTP Destination to connect to the ERP.
-
-        return true;
-    }
-
-    async getLandingPage(userId, erp, user) {
-
-        // TODO: Resolve landing page using
-        // validated ERP access and XSUAA roles.
-
-        return '/dashboard';
-    }
-};
+    cds.log("erp").info("ERP selected", { user: req.user.id, erp: code });
+    return buildMe(req, code);
+  });
+});
