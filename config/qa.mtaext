@@ -1,0 +1,8 @@
+_schema-version: "3.1"
+ID: itc-dealer-portal-qa
+extends: itc-dealer-portal
+
+modules:
+  - name: sales-portal-srv
+    properties:
+      CDS_ENV: qa

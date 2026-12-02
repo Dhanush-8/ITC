@@ -8,42 +8,37 @@ const fail = (code, message) => Object.assign(new Error(message), { code });
 
 const MODULE_MAP = {
   // role → menu modules
-  SalesUser: ["sales"],
-  Dealer: ["sales"],
-  PlanningUser: ["planning"],
-  FinanceUser: ["finance"],
-  Admin: ["sales", "planning", "finance", "admin"],
+  Dealer: [
+    "Order Enquiry Form",
+    "Sales Order Creation",
+    "Delivery Confirmation",
+    "Sales Order Status",
+    "Stock lot Sale",
+    "Order Monitoring",
+    "Dispatch Details",
+    "Payment",
+    "Adjustment",
+    "Overview",
+    "Claims",
+    "Lodge Claim",
+    "Rework and resubmit Claim",
+    "Claims Dashboard",
+    "Dealer FG Stock",
+    "Invoice /CN/DN View",
+    "Test Certificate",
+    "SO Acknowledgement",
+    "Complaint Status",
+  ],
+
+  Branch: ["Order Enquiry Form","Sales Order Creation","Sales Order Status","Order Monitoring","Dispatch Details"],
+  SalesAdmin: ["Delivery Confirmation","Sales Order Status","Stock lot Sale","Order Monitoring","Dispatch Details","Test Certificate","SO Acknowledgement"],
+  FinanceAdmin: ["Payment","Adjustment","Overview","Claim","Lodge Claim","Rework and resubmit Claim","Claims Dashboard","Invoice /CN/DN View","SO Acknowledgement"],
+  NSM: ["Stock lot Sale","Approve/reject/rework"],
+  Planner: ["Planning"],
+  AccountManager: ["Approve/reject/rework","Send for rework to dealer","Claims Dashboard"],
 };
 
 // Question 1: which ERPs can this user use?
-
-// async function getAllowedErps(req) {
-//   // After consolidation there is only one system for everybody
-//   if (settings?.erpConsolidated) {
-//     return [
-//       {
-//         code: "S4",
-//         label: "S/4HANA",
-//         destination: settings.consolidatedDestination,
-//       },
-//     ];
-//   }
-
-//   // Otherwise read the user's rows from UserErpAccess
-//   const rows = await SELECT.from("itc.portal.UserErpAccess")
-//     .columns("erp_code")
-//     .where({ profile_userId: req.user.id });
-
-//   if (rows.length === 0)
-//     throw fail(403, "No ERP access configured for this user");
-
-//   const codes = rows.map((r) => r.erp_code);
-
-//   return SELECT.from("itc.portal.ErpSystems").where({
-//     code: { in: codes },
-//     active: true,
-//   });
-// }
 
 function configuredErps() {
   return cds.env.erp?.systems || [];
@@ -93,4 +88,10 @@ function modulesFor(user) {
   return [...new Set(modules)];
 }
 
-module.exports = { configuredErps, getAllowedErps, pickErp, resolveErp, modulesFor };
+module.exports = {
+  configuredErps,
+  getAllowedErps,
+  pickErp,
+  resolveErp,
+  modulesFor,
+};

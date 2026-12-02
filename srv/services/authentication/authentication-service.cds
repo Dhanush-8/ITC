@@ -1,12 +1,22 @@
 @requires: 'authenticated-user'
 service AuthenticationService {
 
-    type ERPValidationResult {
-        success      : Boolean;
-        erp          : String;
-        landingPage  : String;
-        message      : String;
+    type ErpOption {
+        code    : String;
+        label   : String;
+        enabled : Boolean;
     }
 
-    action validateERP(erp: String) returns ERPValidationResult;
+    type MeResult {
+        userId         : String;
+        roles          : many String;
+        modules        : many String; // drives the menu
+        erpOptions     : many ErpOption; // dropdown content
+        selectedErp    : String; // null when user must choose
+        lastErp        : String; // pre-select hint
+        needsSelection : Boolean; // true = show dropdown
+    }
+
+    function me()                returns MeResult;
+    action   selectErp(erp : String) returns MeResult;
 }
