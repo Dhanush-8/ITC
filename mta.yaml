@@ -28,36 +28,36 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
-      - name: itc-xsua-srv
+      - name: xsuaa-app
       # - name: mail-destination
-      - name: itc-hdi-shared-srv
+      # - name: itc-hdi-shared-srv
       # - name: itc-scheduler
 
   # DB deployer (creates tables and loads CSV data in HANA)
-  - name: itc-dealer-portal-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-      memory: 256M
-      no-route: true
-      no-start: true
-      tasks:
-        - name: hdi-deploy
-          command: npm start
-    requires:
-      - name: itc-hdi-shared-srv
+  # - name: itc-dealer-portal-db-deployer
+  #   type: hdb
+  #   path: gen/db
+  #   parameters:
+  #     buildpack: nodejs_buildpack
+  #     memory: 256M
+  #     no-route: true
+  #     no-start: true
+  #     tasks:
+  #       - name: hdi-deploy
+  #         command: npm start
+    # requires:
+    #   - name: itc-hdi-shared-srv
 
 resources:
-  - name: itc-xsua-srv
-    type: org.cloudfoundry.managed-service
-    parameters:
-      service: xsuaa
-      service-plan: application
-      path: ./xs-security.json
-      config:
-        xsappname: itc-dealer-portal
-        tenant-mode: dedicated
+  - name: xsuaa-app
+    type: org.cloudfoundry.existing-service
+    # parameters:
+    #   service: xsuaa
+    #   service-plan: application
+    #   path: ./xs-security.json
+    #   config:
+    #     xsappname: itc-dealer-portal
+    #     tenant-mode: dedicated
 
   # - name: mail-destination
   #   type: org.cloudfoundry.managed-service
@@ -65,8 +65,8 @@ resources:
   #     service: destination
   #     service-plan: lite
 
-  - name: itc-hdi-shared-srv
-    type: org.cloudfoundry.existing-service
+  # - name: itc-hdi-shared-srv
+  #   type: org.cloudfoundry.existing-service
       
   # - name: itc-scheduler
   #   type: org.cloudfoundry.existing-service

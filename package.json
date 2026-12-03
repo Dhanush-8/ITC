@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "cds-serve db/*.cds srv/services/*/*.cds",
+    "start": "cds-serve",
     "hybrid": "cds watch --profile hybrid",
     "build": "cds build --production",
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -33,6 +33,9 @@
     "cds-swagger-ui-express": "^0.11.0"
   },
   "cds": {
+    "folders": {
+      "serviceModels": "srv/services/*"
+    },
     "requires": {
       "ECC_API": {
         "kind": "rest",
@@ -57,13 +60,18 @@
       },
       "[production]": {
         "auth": "xsuaa",
-        "db": "hana"
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": ":memory:"
+          }
+        }
       }
     },
     "swagger": {
-    "basePath": "/$api-docs",
-    "diagram": true,
-    "odataVersion": "4.0"
+      "basePath": "/$api-docs",
+      "diagram": true,
+      "odataVersion": "4.0"
     }
   }
 }
