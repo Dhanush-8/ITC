@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "cds-serve",
+    "start": "cds-serve db/*.cds srv/services/*/*.cds",
     "hybrid": "cds watch --profile hybrid",
     "build": "cds build --production",
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -19,6 +19,7 @@
   "dependencies": {
     "@cap-js-community/odata-v2-adapter": "^1.16.2",
     "@cap-js/hana": "^3",
+    "@cap-js/openapi": "^1.7.1",
     "@cap-js/sqlite": "^3.1.2",
     "@sap/cds": "^10.2.2",
     "@sap/xssec": "^4.16.0",
@@ -28,17 +29,22 @@
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.0",
-    "cds-plugin-ui5": "^0.17.0"
+    "cds-plugin-ui5": "^0.17.0",
+    "cds-swagger-ui-express": "^0.11.0"
   },
   "cds": {
     "requires": {
       "ECC_API": {
         "kind": "rest",
-        "credentials": { "url": "https://jsonplaceholder.typicode.com" }
+        "credentials": {
+          "url": "https://jsonplaceholder.typicode.com"
+        }
       },
       "S4_API": {
         "kind": "rest",
-        "credentials": { "url": "https://jsonplaceholder.typicode.com" }
+        "credentials": {
+          "url": "https://jsonplaceholder.typicode.com"
+        }
       },
       "[hybrid]": {
         "auth": "xsuaa",
@@ -53,6 +59,11 @@
         "auth": "xsuaa",
         "db": "hana"
       }
+    },
+    "swagger": {
+    "basePath": "/$api-docs",
+    "diagram": true,
+    "odataVersion": "4.0"
     }
   }
 }
