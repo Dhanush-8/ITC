@@ -1,15 +1,25 @@
-using { salesLot, stockLotItem, stockLotDealer, stockTypes }
-    from '../../../db/stock-lot';
+using {itc.stockbidding as db} from '../../../db/stock-lot';
+
 
 service StockLotService {
 
-    entity SalesLots as projection on salesLot;
+    type UploadResult {
+        uploadBatchID : UUID;
+        status        : String(30);
+        totalRows     : Integer;
+        acceptedRows  : Integer;
+        rejectedRows  : Integer;
+        message       : String(500);
+        lotNumbers    : array of String;
+    }
 
-    entity StockLotItems as projection on stockLotItem;
+    action uploadExcel(file: LargeString,
+                       fileName: String(255),
+                       stockType: String(10),
+                       customerName: String(120),
+                       plant: String(10),
+                       startDateTime: Timestamp,
+                       validityEndDateTime: Timestamp) returns UploadResult;
 
-    entity StockLotDealers as projection on stockLotDealer;
-
-    entity StockTypes as projection on stockTypes;
-
-    action downloadExcel();
+    action uploadStockLot(file: String);
 }

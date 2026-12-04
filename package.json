@@ -25,7 +25,9 @@
     "@sap/xssec": "^4.16.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "sap-cf-mailer": "^0.0.5"
+    "multer": "^2.5.0",
+    "sap-cf-mailer": "^0.0.5",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.0",

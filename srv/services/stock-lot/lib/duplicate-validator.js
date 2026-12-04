@@ -5,7 +5,7 @@ function normalize(value) {
         .toUpperCase();
 }
 
-function findDuplicates(rows) {
+function validateDuplicates(rows) {
 
     const seen = new Map();
 
@@ -44,5 +44,5 @@ function findDuplicates(rows) {
 }
 
 module.exports = {
-    findDuplicates
+    validateDuplicates
 };

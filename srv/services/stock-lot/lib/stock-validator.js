@@ -65,9 +65,6 @@ function validateStockRows(rows, selectedStockType) {
       errors.push(makeError(row, "materialNo", "Material is mandatory"));
     }
 
-    if (!row.plant) {
-      errors.push(makeError(row, "plant", "Plant is mandatory"));
-    }
 
     // if (row.aval_qty === null || Number.isNaN(row.aval_qty)) {
     //     errors.push(makeError(row, "aval_qty", "Available quantity is mandatory and must be numeric"));
