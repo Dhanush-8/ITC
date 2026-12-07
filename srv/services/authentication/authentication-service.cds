@@ -1,4 +1,4 @@
-@requires: 'authenticated-user'
+
 service AuthenticationService {
 
     type ErpOption {

@@ -1,6 +1,6 @@
-using itc.dealer as db from '../db/schema';
+using itc.dealer as db from '../../../db/schema';
 
-service SalesService @(requires: 'authenticated-user') {
+service SalesService {
 
     @readonly
     entity SalesOrderList  as
