@@ -64,6 +64,6 @@ resources:
 
   # - name: itc-hdi-shared-srv
   #   type: org.cloudfoundry.existing-service
-      
+
   # - name: itc-scheduler
   #   type: org.cloudfoundry.existing-service

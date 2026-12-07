@@ -25,12 +25,8 @@
     "@sap/xssec": "^4.16.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "multer": "^2.5.0",
     "sap-cf-mailer": "^0.0.5",
-    "xlsx": "^0.18.5",
-    "@sap-cloud-sdk/connectivity": "^4",
-    "@sap-cloud-sdk/http-client": "^4",
-    "@sap-cloud-sdk/resilience": "^4"
+    "cds-swagger-ui-express": "^0.11.0"
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.0",
@@ -40,6 +36,18 @@
   "cds": {
     "folders": {
       "serviceModels": "srv/services/*"
+    },
+    "erp": {
+      "systems": [
+        {
+          "code": "ERP1",
+          "name": "ERP System 1"
+        },
+        {
+          "code": "ERP2",
+          "name": "ERP System 2"
+        }
+      ]
     },
     "requires": {
       "ECC_API": {
@@ -52,6 +60,40 @@
         "kind": "rest",
         "credentials": {
           "url": "https://jsonplaceholder.typicode.com"
+        }
+      },
+      "[development]": {
+        "auth": {
+          "kind": "mocked",
+          "users": {
+            "dealer.test@itc.local": {
+              "password": "dealer-test",
+              "roles": [
+                "Dealer"
+              ],
+              "attr": {
+                "erpAccess": [
+                  "ERP1",
+                  "ERP2"
+                ]
+              },
+              "scopes": [
+                "xsuaa-app.Order.Read",
+                "xsuaa-app.Order.Create",
+                "xsuaa-app.Claim.Read",
+                "xsuaa-app.Claim.Submit",
+                "xsuaa-app.Claim.Rework",
+                "xsuaa-app.DealerFGStock.Read",
+                "xsuaa-app.Payment.Read",
+                "xsuaa-app.Adjustment.Read",
+                "xsuaa-app.FinanceOverview.Read",
+                "xsuaa-app.Invoice.Read",
+                "xsuaa-app.TestCertificate.Read",
+                "xsuaa-app.SalesOrderAcknowledgement.Read",
+                "xsuaa-app.Complaint.Read"
+              ]
+            }
+          }
         }
       },
       "[hybrid]": {
@@ -82,7 +124,6 @@
     },
     "swagger": {
       "basePath": "/$api-docs",
-      "diagram": true,
       "odataVersion": "4.0"
     }
   }
