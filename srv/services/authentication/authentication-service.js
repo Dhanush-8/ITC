@@ -56,7 +56,7 @@ module.exports = cds.service.impl(function () {
     return {
       userId: req.user.id,
       roles: Object.keys(req.user.roles || {}),
-      modules: erp.modulesFor(req.user),
+      modules: erp.scopesFor(req.user),
       erpOptions,
       selectedErp: selectedErp?.code ?? null,
 
