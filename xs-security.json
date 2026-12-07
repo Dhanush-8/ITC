@@ -1,6 +1,6 @@
 
 {
-  "xsappname": "xsuaa-app",
+  "xsappname": "com-itc-dealerportal-auth-service",
   "tenant-mode": "dedicated",
 
   "scopes": [

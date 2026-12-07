@@ -1,48 +1,49 @@
 function normalize(value) {
-
-    return String(value ?? "")
-        .trim()
-        .toUpperCase();
+  return String(value ?? "")
+    .trim()
+    .toUpperCase();
 }
 
-function findDuplicates(rows) {
+function getDuplicateKey(row) {
+  const keyParts = [row.orderId, row.item, row.age, row.sloc].map(normalize);
 
-    const seen = new Map();
+  if (keyParts.some((value) => !value)) {
+    return null;
+  }
 
-    const duplicates = [];
+  return JSON.stringify(keyParts);
+}
 
-    for (const row of rows) {
+function validateDuplicates(rows, existingRows = []) {
+  const existingKeys = new Set(
+    existingRows.map(getDuplicateKey).filter((key) => key !== null),
+  );
+  const seen = new Set();
+  const duplicates = [];
 
-        const keyParts = [
-            row.orderId,
-            row.item,
-            row.age,
-            row.sloc
-        ].map(normalize);
-
-        if (keyParts.some(value => !value)) {
-            continue;
-        }
-
-        const key = JSON.stringify(keyParts);
-
-        if (seen.has(key)) {
-
-            duplicates.push({
-                firstRow: seen.get(key),
-                duplicateRow: row.excelRow,
-                key: keyParts
-            });
-
-        } else {
-
-            seen.set(key, row.excelRow);
-        }
+  for (const row of rows) {
+    const key = getDuplicateKey(row);
+    if (key === null) {
+      continue;
     }
 
-    return duplicates;
+    if (existingKeys.has(key) || seen.has(key)) {
+      duplicates.push({
+        excelRow: row.excelRow,
+        fieldName: "orderId,item,age,sloc",
+        errorCode: "DUPLICATE_STOCK_LOT",
+        message:
+          "Stock lot with the same Order ID, Item, Age, and SLOC already exists",
+        sourceValue: key,
+      });
+    }
+
+    seen.add(key);
+  }
+
+  return duplicates;
 }
 
 module.exports = {
-    findDuplicates
+    validateDuplicates
 };

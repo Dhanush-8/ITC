@@ -25,7 +25,12 @@
     "@sap/xssec": "^4.16.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "sap-cf-mailer": "^0.0.5"
+    "multer": "^2.5.0",
+    "sap-cf-mailer": "^0.0.5",
+    "xlsx": "^0.18.5",
+    "@sap-cloud-sdk/connectivity": "^4",
+    "@sap-cloud-sdk/http-client": "^4",
+    "@sap-cloud-sdk/resilience": "^4"
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.0",
@@ -54,7 +59,7 @@
         "db": {
           "kind": "sqlite",
           "credentials": {
-            "url": ":memory:"
+            "url": "db.sqlite"
           }
         }
       },
@@ -63,8 +68,15 @@
         "db": {
           "kind": "sqlite",
           "credentials": {
-            "url": ":memory:"
+            "url": "memory"
           }
+        }
+      },
+      "customer": {
+        "kind": "odata-v2",
+        "model": "srv/external/customer",
+        "credentials": {
+          "destination": "http://localhost:4004/odata/v2/mock-customer"
         }
       }
     },

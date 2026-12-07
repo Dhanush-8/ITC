@@ -1,51 +1,137 @@
-using { itc.dealer as db } from './schema';
-using { cuid, managed } from '@sap/cds/common';
+namespace itc.stockbidding;
 
-entity salesLot : managed {
-    key referenceNo : String(50);
-    plant           : Association to db.Plants;
-    stockType       : Association to stockTypes;
-    startDate       : DateTime;
-    validity        : DateTime;
-    salesOffice     : String(100);
-    stoNo           : String(20);
-    rejReason       : String(100);
+using {cuid, managed} from '@sap/cds/common';
 
-    // Child tables owned by this lot
-    dealers         : Composition of many stockLotDealer on dealers.lot = $self;
-    items           : Composition of many stockLotItem on items.lot = $self;
+/**
+ * Upload batch lifecycle:
+ * RECEIVED -> VALIDATING -> VALIDATION_FAILED | READY_TO_IMPORT -> COMPLETED | FAILED
+ */
+entity UploadBatches : cuid, managed {
+    fileName     : String(255) not null;
+    uploadedBy   : String(255) not null;
+    uploadedAt   : Timestamp;
+    status       : String(30) not null default 'RECEIVED';
+    totalRows    : Integer default 0;
+    acceptedRows : Integer default 0;
+    rejectedRows : Integer default 0;
+    errorMessage : LargeString;
+    lots         : Association to many StockLots
+                       on lots.uploadBatch = $self;
+    errors       : Composition of many StockLotUploadErrors
+                       on errors.uploadBatch = $self;
 }
 
-entity stockLotItem : cuid {
-    lot          : Association to salesLot; // Foreign key: lot_referenceNo
-    item         : String(50);
-    orderId      : String(50);
-    matNo        : String(50);
-    description  : String(100);
-    prodCode     : String(50);
-    typeCode     : String(50);
-    paperMachine : String(50);
-    sloc         : String(50);
+entity StockLotAuctions : managed {
+    key referenceNo   : String(30) not null;
+    uploadedAt        : Timestamp not null;
+    startDateTime     : Timestamp;
+    validityEndDateTime : Timestamp;
+    bidsReceived      : Integer not null default 0;
+    status            : String(30) not null default 'UPLOADED';
+    uploadBatch       : Association to one UploadBatches not null;
+    lots              : Composition of many StockLots
+                            on lots.auction = $self;
+    invitedDealers    : Composition of many StockLotInvitedDealers
+                            on invitedDealers.auction = $self;
+}
+
+entity StockLotInvitedDealers : cuid, managed {
+    auction      : Association to one StockLotAuctions not null;
+    customerId   : String(40) not null;
+    customerName : String(120) not null;
+}
+
+/**
+ * Persist source identifiers used by ITC validation.
+ * vbeln + vbelp + age + sloc is the in-file duplicate key.
+ */
+entity StockLots : cuid, managed {
+    lotNumber    : String(50) not null;
+    uploadBatch  : Association to one UploadBatches not null;
+    auction      : Association to one StockLotAuctions not null;
+    machine      : String(50);
+    sloc         : String(20) not null;
+    category     : String(20);
+    orderId      : String(20) not null;
+    item         : String(10) not null;
+    materialNo   : String(20);
+    type_code    : String(20);
     packing      : String(50);
-    gsm          : String(50);
-    width        : String(50);
-    length       : String(50);
-    rollOd       : String(50);
+
+    gsm          : Decimal(13, 3);
+    width        : Decimal(13, 3);
+    length       : Decimal(13, 3);
+    roll_od      : Decimal(13, 3);
     coreType     : String(50);
-    rollsPerId   : String(50);
-    age          : Integer;
-    noOfBatch    : Integer;
-    avalQty      : Decimal(13,3);
-    netWt        : Decimal(13,3);
-    grossWt      : Decimal(13,3);
+    rollsPerPack : Decimal(13, 3);
+    net_wt       : Decimal(13, 3);
+    age          : String(40) not null;
+    prod_code    : String(50);
+    sales_office : String(50);
+    stockType    : String(10) not null enum {
+        ZOPN = 'RB_ZOPN';
+        ZPRO = 'RB_ZPRO';
+        ZPUC = 'RB_ZPUC';
+        ZSLO = 'RB_ZSLO';
+    };
+    stockClass   : String(1);
+
+    aval_qty     : Decimal(13, 3);
+    grood_wt     : Decimal(13, 3);
+    sto_no       : String(50);
+
+    plant        : String(10);
+    description  : String(255);
 }
 
-entity stockLotDealer : cuid {
-    lot: Association to salesLot;
-    dealer: Association to db.Customers;
+entity StockLotBids : managed {
+    key invitedDealer : Association to one StockLotInvitedDealers not null;
+    key stockLot      : Association to one StockLots not null;
+    bidPrice          : Decimal(15, 2) not null;
+    bidQty            : Decimal(13, 3) not null;
+    deliveryAddress   : String(255) not null;
+    status            : String(20);
 }
 
-entity stockTypes: cuid,managed {
-    type: String(50);
-    description: String(100);
+/** Immutable snapshot of a bid immediately before it is resubmitted. */
+entity StockLotBidHistory : cuid, managed {
+    invitedDealer       : Association to one StockLotInvitedDealers not null;
+    stockLot            : Association to one StockLots not null;
+    bidPrice            : Decimal(15, 2) not null;
+    bidQty              : Decimal(13, 3) not null;
+    deliveryAddress     : String(255) not null;
+    status              : String(20);
+    originalCreatedAt   : Timestamp;
+    originalCreatedBy   : String(255);
+    originalModifiedAt  : Timestamp;
+    originalModifiedBy  : String(255);
+}
+
+/** One row per validation issue; useful for an error report and support trace. */
+entity StockLotUploadErrors : cuid, managed {
+    uploadBatch : Association to one UploadBatches not null;
+    excelRow    : Integer not null;
+    fieldName   : String(80);
+    errorCode   : String(40) not null;
+    message     : String(500) not null;
+    sourceValue : String(255);
+}
+
+/**
+ * Counter key is logically plant + stockClass + businessDate.
+ * Allocation must be implemented atomically for the selected database.
+ */
+entity StockLotNumberRanges {
+    key plant        : String(10);
+    key stockClass   : String(1);
+    key businessDate : Date;
+        lastNumber   : Integer not null default 0;
+}
+
+/** Internal rule lookup; values are from ITC's supplied mapping. */
+entity StockTypeMappings {
+    key stockTypeCode : String(20);
+        stockClass    : String(1) not null;
+        description   : String(100);
+        active        : Boolean not null default true;
 }

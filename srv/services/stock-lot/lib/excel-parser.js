@@ -10,22 +10,21 @@ function clean(value) {
   return result === "" ? null : result;
 }
 
-function normalizeExcelData(value) {
-  return string(value ?? "")
-    .trim()
-    .toUpperCase();
+function normalize(value) {
+
+    return String(value ?? "")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
 }
 
 function getHeaderIndex(headers, aliases) {
-  const normalizedHeaders = headers.map((h) =>
-    normalize(h).replace(/[^A-Z0-9]/g, ""),
-  );
 
-  return normalizedHeaders.findIndex((header) =>
-    aliases.some(
-      (alias) => header === normalize(alias).replace(/[^A-Z0-9]/g, ""),
-    ),
-  );
+    const normalizedHeaders = headers.map(normalize);
+
+    return normalizedHeaders.findIndex(header =>
+        aliases.some(alias => header === normalize(alias))
+    );
 }
 
 function getValue(row, headers, aliases) {
@@ -141,7 +140,6 @@ function parseExcel(workbook) {
 
       customerName: getValue(row, headers, ["Customer Name"]),
 
-      plant: getValue(row, headers, ["Plant", "WERKS"]),
 
       description: getValue(row, headers, ["Description", "DESC","DESCT"]),
     };

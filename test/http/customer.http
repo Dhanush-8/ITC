@@ -1,0 +1,77 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### CustomerSet
+# @name CustomerSet_GET
+GET {{server}}/odata/v4/customer/CustomerSet
+Authorization: Basic {{username}}:{{password}}
+
+
+### CustomerSet
+# @name CustomerSet_POST
+POST {{server}}/odata/v4/customer/CustomerSet
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "Customer_ID": "CustomerSet-21601580",
+  "Customer_Name": "Customer_Name-21601580"
+}
+
+
+### CustomerSet
+# @name CustomerSet_PATCH
+PATCH {{server}}/odata/v4/customer/CustomerSet(Customer_ID='CustomerSet-21601580')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "Customer_ID": "CustomerSet-21601580",
+  "Customer_Name": "Customer_Name-21601580"
+}
+
+
+### CustomerSet
+# @name CustomerSet_DELETE
+DELETE {{server}}/odata/v4/customer/CustomerSet(Customer_ID='CustomerSet-21601580')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### PlantSet
+# @name PlantSet_GET
+GET {{server}}/odata/v4/customer/PlantSet
+Authorization: Basic {{username}}:{{password}}
+
+
+### PlantSet
+# @name PlantSet_POST
+POST {{server}}/odata/v4/customer/PlantSet
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "Plant_ID": "PlantSet-28820348",
+  "Name": "Name-28820348"
+}
+
+
+### PlantSet
+# @name PlantSet_PATCH
+PATCH {{server}}/odata/v4/customer/PlantSet(Plant_ID='PlantSet-28820348')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "Plant_ID": "PlantSet-28820348",
+  "Name": "Name-28820348"
+}
+
+
+### PlantSet
+# @name PlantSet_DELETE
+DELETE {{server}}/odata/v4/customer/PlantSet(Plant_ID='PlantSet-28820348')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
