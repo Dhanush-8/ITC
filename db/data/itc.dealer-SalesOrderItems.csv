@@ -1,1 +1,0 @@
-ID,salesOrder_ID,itemNumber,material_ID,billingPlant_ID,paperMachine_ID,orderQty,uom,reqDeliveryDate,deliveryAddress,endUse,endUseSegment_ID,convertingPartner,packingType_ID,price,currency,paymentTerms,itemStatus,createdAt,createdBy,modifiedAt,modifiedBy

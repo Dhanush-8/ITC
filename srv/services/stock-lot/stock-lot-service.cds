@@ -3,6 +3,13 @@ using {itc.stockbidding as db} from '../../../db/stock-lot';
 
 service StockLotService {
 
+    type InvitedDealerInput {
+        customerId   : String(40);
+        customerName : String(120);
+    }
+
+    type InvitedDealerInputs : array of InvitedDealerInput;
+
     type UploadResult {
         uploadBatchID : UUID;
         status        : String(30);
@@ -11,15 +18,134 @@ service StockLotService {
         rejectedRows  : Integer;
         message       : String(500);
         lotNumbers    : array of String;
+        referenceNo   : String(30);
     }
+
+    type BidInput {
+        stockLotID      : UUID;
+        bidPrice        : Decimal(15, 2);
+        bidQty          : Decimal(13, 3);
+        deliveryAddress : String(255);
+    }
+
+    type BidInputs : array of BidInput;
+
+    type BidSubmissionItemResult {
+        stockLotID      : UUID;
+        bidPrice        : Decimal(15, 2);
+        bidQty          : Decimal(13, 3);
+        deliveryAddress : String(255);
+        status          : String(20);
+    }
+
+    type BidSubmissionResult {
+        referenceNo : String(30);
+        bidsReceived : Integer;
+        results : array of BidSubmissionItemResult;
+    }
+
+    type BidApprovalResult {
+        referenceNo : String(30);
+        customerId  : String(40);
+        stockLotID  : UUID;
+        status      : String(20);
+    }
+
+    type ReviewerAuctionLotDetails {
+        ID                  : UUID;
+        lotNumber           : String(50);
+        uploadBatch_ID      : UUID;
+        auction_referenceNo : String(30);
+        machine             : String(50);
+        sloc                : String(20);
+        category            : String(20);
+        orderId             : String(20);
+        item                : String(10);
+        materialNo          : String(20);
+        type_code           : String(20);
+        packing             : String(50);
+        gsm                 : Decimal(13, 3);
+        width               : Decimal(13, 3);
+        length              : Decimal(13, 3);
+        roll_od             : Decimal(13, 3);
+        coreType            : String(50);
+        rollsPerPack        : Decimal(13, 3);
+        net_wt              : Decimal(13, 3);
+        age                 : String(40);
+        prod_code           : String(50);
+        sales_office        : String(50);
+        stockType           : String(10);
+        stockClass          : String(1);
+        aval_qty            : Decimal(13, 3);
+        grood_wt            : Decimal(13, 3);
+        sto_no              : String(50);
+        plant               : String(10);
+        description         : String(255);
+        createdAt           : Timestamp;
+        createdBy           : String(255);
+        modifiedAt          : Timestamp;
+        modifiedBy          : String(255);
+        customerId          : String(40);
+        customerName        : String(120);
+        bidPrice            : Decimal(15, 2);
+        bidQty              : Decimal(13, 3);
+        deliveryAddress     : String(255);
+        bidStatus           : String(20);
+        bidCreatedAt        : Timestamp;
+        bidModifiedAt       : Timestamp;
+    }
+
+    type ReviewerAuctionLotDetailsList : array of ReviewerAuctionLotDetails;
+
+    type BidWorkbookDownload {
+        fileName    : String(255);
+        fileContent : LargeString;
+    }
+
+    type AuctionReference {
+        referenceNo : String(30);
+    }
+
+    type AuctionReferenceList : array of AuctionReference;
+
+    entity StockLots as projection on db.StockLots;
+    entity StockLotAuctions as projection on db.StockLotAuctions;
+    entity StockLotInvitedDealers as projection on db.StockLotInvitedDealers;
+
+    function getSlotAuction(referenceNo: String(30),
+                            customerId: String(40)) returns many StockLots;
+
+    function getOpenAuctionReferences(customerId: String(40))
+        returns AuctionReferenceList;
+
+    function getReviewerAuctionBids(referenceNo: String(30),
+                                    @Core.OptionalParameter: true
+                                    customerId: String(40))
+        returns ReviewerAuctionLotDetailsList;
+
+    action submitBid(referenceNo: String(30),
+                     customerId: String(40),
+                     bids: BidInputs) returns BidSubmissionResult;
+
+    action approveBid(referenceNo: String(30),
+                      customerId: String(40),
+                      stockLotID: UUID) returns BidApprovalResult;
+
+    action downloadBidExcel(referenceNo: String(30),
+                            customerId: String(40)) returns BidWorkbookDownload;
+
+    action uploadBidExcel(referenceNo: String(30),
+                          customerId: String(40),
+                          file: LargeString) returns BidSubmissionResult;
 
     action uploadExcel(file: LargeString,
                        fileName: String(255),
                        stockType: String(10),
-                       customerName: String(120),
+                       invitedDealers: InvitedDealerInputs,
                        plant: String(10),
                        startDateTime: Timestamp,
                        validityEndDateTime: Timestamp) returns UploadResult;
 
     action uploadStockLot(file: String);
+
 }

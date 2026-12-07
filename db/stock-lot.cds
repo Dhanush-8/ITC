@@ -15,10 +15,30 @@ entity UploadBatches : cuid, managed {
     acceptedRows : Integer default 0;
     rejectedRows : Integer default 0;
     errorMessage : LargeString;
-    lots         : Composition of many StockLots
+    lots         : Association to many StockLots
                        on lots.uploadBatch = $self;
     errors       : Composition of many StockLotUploadErrors
                        on errors.uploadBatch = $self;
+}
+
+entity StockLotAuctions : managed {
+    key referenceNo   : String(30) not null;
+    uploadedAt        : Timestamp not null;
+    startDateTime     : Timestamp;
+    validityEndDateTime : Timestamp;
+    bidsReceived      : Integer not null default 0;
+    status            : String(30) not null default 'UPLOADED';
+    uploadBatch       : Association to one UploadBatches not null;
+    lots              : Composition of many StockLots
+                            on lots.auction = $self;
+    invitedDealers    : Composition of many StockLotInvitedDealers
+                            on invitedDealers.auction = $self;
+}
+
+entity StockLotInvitedDealers : cuid, managed {
+    auction      : Association to one StockLotAuctions not null;
+    customerId   : String(40) not null;
+    customerName : String(120) not null;
 }
 
 /**
@@ -28,6 +48,7 @@ entity UploadBatches : cuid, managed {
 entity StockLots : cuid, managed {
     lotNumber    : String(50) not null;
     uploadBatch  : Association to one UploadBatches not null;
+    auction      : Association to one StockLotAuctions not null;
     machine      : String(50);
     sloc         : String(20) not null;
     category     : String(20);
@@ -58,16 +79,32 @@ entity StockLots : cuid, managed {
     aval_qty     : Decimal(13, 3);
     grood_wt     : Decimal(13, 3);
     sto_no       : String(50);
-    customerCode : String(20);
-    customerName : String(120);
 
     plant        : String(10);
-    startDateTime : Timestamp;
-    validityEndDateTime : Timestamp;
     description  : String(255);
+}
 
+entity StockLotBids : managed {
+    key invitedDealer : Association to one StockLotInvitedDealers not null;
+    key stockLot      : Association to one StockLots not null;
+    bidPrice          : Decimal(15, 2) not null;
+    bidQty            : Decimal(13, 3) not null;
+    deliveryAddress   : String(255) not null;
+    status            : String(20);
+}
 
-    status       : String(30) not null default 'UPLOADED';
+/** Immutable snapshot of a bid immediately before it is resubmitted. */
+entity StockLotBidHistory : cuid, managed {
+    invitedDealer       : Association to one StockLotInvitedDealers not null;
+    stockLot            : Association to one StockLots not null;
+    bidPrice            : Decimal(15, 2) not null;
+    bidQty              : Decimal(13, 3) not null;
+    deliveryAddress     : String(255) not null;
+    status              : String(20);
+    originalCreatedAt   : Timestamp;
+    originalCreatedBy   : String(255);
+    originalModifiedAt  : Timestamp;
+    originalModifiedBy  : String(255);
 }
 
 /** One row per validation issue; useful for an error report and support trace. */

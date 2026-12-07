@@ -28,7 +28,7 @@ modules:
         properties:
           srv-url: ${default-url}
     requires:
-      - name: xsuaa-app
+      - name: com-itc-dealerportal-auth-service
       # - name: mail-destination
       # - name: itc-hdi-shared-srv
       # - name: itc-scheduler
@@ -49,15 +49,12 @@ modules:
     #   - name: itc-hdi-shared-srv
 
 resources:
-  - name: xsuaa-app
-    type: org.cloudfoundry.existing-service
-    # parameters:
-    #   service: xsuaa
-    #   service-plan: application
-    #   path: ./xs-security.json
-    #   config:
-    #     xsappname: itc-dealer-portal
-    #     tenant-mode: dedicated
+  - name: com-itc-dealerportal-auth-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
 
   # - name: mail-destination
   #   type: org.cloudfoundry.managed-service
