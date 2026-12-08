@@ -102,7 +102,7 @@
           "kind": "hana"
         }
       },
-      "customer": {
+      "ZDEALER_PORTAL_SRV": {
         "kind": "odata-v2",
         "model": "srv/external/customer",
         "credentials": {
