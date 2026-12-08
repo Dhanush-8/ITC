@@ -30,7 +30,7 @@ modules:
     requires:
       - name: com-itc-dealerportal-auth-service
       # - name: mail-destination
-      # - name: itc-hdi-shared-srv
+      - name: pspd-dev-schema
       # - name: itc-scheduler
 
   # DB deployer (creates tables and loads CSV data in HANA)
@@ -45,8 +45,6 @@ modules:
   #     tasks:
   #       - name: hdi-deploy
   #         command: npm start
-    # requires:
-    #   - name: itc-hdi-shared-srv
 
 resources:
   - name: com-itc-dealerportal-auth-service
@@ -55,6 +53,10 @@ resources:
       service: xsuaa
       service-plan: application
       path: ./xs-security.json
+    
+  - name: pspd-dev-schema
+    type: org.cloudfoundry.existing-service
+
 
   # - name: mail-destination
   #   type: org.cloudfoundry.managed-service
