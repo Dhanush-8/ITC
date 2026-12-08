@@ -39,18 +39,6 @@
     "folders": {
       "serviceModels": "srv/services/*"
     },
-    "erp": {
-      "systems": [
-        {
-          "code": "ERP1",
-          "name": "ERP System 1"
-        },
-        {
-          "code": "ERP2",
-          "name": "ERP System 2"
-        }
-      ]
-    },
     "requires": {
       "ECC_API": {
         "kind": "rest",

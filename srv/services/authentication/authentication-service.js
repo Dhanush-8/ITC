@@ -4,6 +4,9 @@
 const cds = require("@sap/cds");
 const erp = require("../../lib/erp-context");
 const STRINGS = require("../../utils/constants/authentication-strings");
+const {
+  getApplicationRoles
+} = require("../../utils/commons/authorization");
 
 module.exports = cds.service.impl(function () {
 
@@ -45,9 +48,14 @@ module.exports = cds.service.impl(function () {
 
     return {
       userId: req.user.id,
-      roles: Object.keys(req.user.roles || {}),
+      roles: getApplicationRoles(req.user),
       scopes: erp.scopesFor(req.user),
-      erpOptions,
+      erpOptions: allowedErps.map(erp => ({
+      code: erp.code,
+      label: erp.label,
+      service: erp.service,
+      enabled: true
+    })),
       selectedErp: selectedErp?.code ?? null,
       lastErp: null,
       needsSelection: selectedErp === null,
