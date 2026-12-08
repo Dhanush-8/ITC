@@ -50,12 +50,12 @@ module.exports = cds.service.impl(function () {
       userId: req.user.id,
       roles: getApplicationRoles(req.user),
       scopes: erp.scopesFor(req.user),
-      erpOptions: allowedErps.map(erp => ({
-      code: erp.code,
-      label: erp.label,
-      service: erp.service,
-      enabled: true
-    })),
+      erpOptions: allowedErps.map(system => ({
+        code: system.code,
+        label: system.label,
+        service: system.service,
+        enabled: true
+      })),
       selectedErp: selectedErp?.code ?? null,
       lastErp: null,
       needsSelection: selectedErp === null,

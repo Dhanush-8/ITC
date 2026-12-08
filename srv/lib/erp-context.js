@@ -3,6 +3,10 @@
 
 const cds = require("@sap/cds");
 const STRINGS = require("../utils/constants/authentication-strings");
+const {
+  getScopes
+} = require("../utils/commons/jwt-claims");
+
 
 const fail = (code, message) =>
   Object.assign(new Error(message), { code });
@@ -89,7 +93,7 @@ async function resolveErp(req) {
 // --------------------------------------------------
 
 function scopesFor(user) {
-  return Array.isArray(user?.scopes) ? user.scopes : [];
+  return getScopes(user);
 }
 
 // --------------------------------------------------
