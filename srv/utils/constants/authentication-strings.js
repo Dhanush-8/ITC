@@ -3,10 +3,10 @@
 
 module.exports = Object.freeze({
 
-  EVENTS: Object.freeze({
-    ME: "me",
-    SELECT_ERP: "selectErp",
-  }),
+  EVENTS: {
+    GET_USER_CONTEXT: "getUserContext",
+    UPDATE_ERP_PREFERENCE: "updateErpPreference"
+},
 
   HEADERS: Object.freeze({
     ERP: "x-erp",

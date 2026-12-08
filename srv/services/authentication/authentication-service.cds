@@ -1,5 +1,4 @@
-
-service AuthenticationService {
+service PortalService @(path: '/portal') {
 
     type ErpOption {
         code    : String;
@@ -7,16 +6,18 @@ service AuthenticationService {
         enabled : Boolean;
     }
 
-    type MeResult {
+    type UserContext {
         userId         : String;
         roles          : many String;
-        modules        : many String; // drives the menu
-        erpOptions     : many ErpOption; // dropdown content
-        selectedErp    : String; // null when user must choose
-        lastErp        : String; // pre-select hint
-        needsSelection : Boolean; // true = show dropdown
+        scopes         : many String;
+        erpOptions     : many ErpOption;
+        selectedErp    : String;
+        lastErp        : String;
+        needsSelection : Boolean;
     }
 
-    function me()                returns MeResult;
-    action   selectErp(erp : String) returns MeResult;
+    function getUserContext() returns UserContext;
+
+    action updateErpPreference(erp : String)
+        returns UserContext;
 }
