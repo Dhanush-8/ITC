@@ -4,13 +4,33 @@
 const cds = require("@sap/cds");
 const erp = require("../../lib/erp-context");
 const STRINGS = require("../../utils/constants/authentication-strings");
+
 const {
   getApplicationRoles
 } = require("../../utils/commons/authorization");
 
+const {
+  getLogger
+} = require("../../lib/logging/logger");
+
+const authLogger = getLogger(
+  STRINGS.LOG_MODULES.AUTHENTICATION
+);
+
+const authzLogger = getLogger(
+  STRINGS.LOG_MODULES.AUTHORIZATION
+);
+
 module.exports = cds.service.impl(function () {
 
+  /**
+   * Normalizes an ERP code.
+   *
+   * @param {string|null|undefined} value
+   * @returns {string|null}
+   */
   function normalizeErpCode(value) {
+
     if (typeof value !== "string" || !value.trim()) {
       return null;
     }
@@ -27,6 +47,8 @@ module.exports = cds.service.impl(function () {
    */
   function buildUserContext(req, chosenCode = null) {
 
+    const userId = req.user.id;
+
     const allowedErps = erp.getAllowedErps(req.user);
 
     const requestedErp = normalizeErpCode(
@@ -38,19 +60,15 @@ module.exports = cds.service.impl(function () {
       requestedErp
     );
 
-    const erpOptions = erp.configuredErps().map((system) => ({
-      code: system.code,
-      label: system.label,
-      enabled: allowedErps.some(
-        (allowed) => allowed.code === system.code
-      ),
-    }));
+    const applicationRoles = getApplicationRoles(req.user);
 
-    return {
-      userId: req.user.id,
-      roles: getApplicationRoles(req.user),
-      scopes: erp.scopesFor(req.user),
-      erpOptions: allowedErps.map(system => ({
+    const scopes = erp.scopesFor(req.user);
+
+    const userContext = {
+      userId,
+      roles: applicationRoles,
+      scopes,
+      erpOptions: allowedErps.map((system) => ({
         code: system.code,
         label: system.label,
         service: system.service,
@@ -58,14 +76,49 @@ module.exports = cds.service.impl(function () {
       })),
       selectedErp: selectedErp?.code ?? null,
       lastErp: null,
-      needsSelection: selectedErp === null,
+      needsSelection: selectedErp === null
     };
+
+    authLogger.debug(
+      STRINGS.LOG_MESSAGES.USER_CONTEXT_RESOLVED,
+      {
+        event: STRINGS.LOG_EVENTS.USER_CONTEXT_RESOLVED,
+        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+        userId,
+        roleCount: applicationRoles.length,
+        allowedErpCount: allowedErps.length,
+        selectedErp: userContext.selectedErp,
+        needsSelection: userContext.needsSelection
+      }
+    );
+
+    return userContext;
   }
 
   /**
    * Retrieves the current user's portal context.
    */
   this.on(STRINGS.EVENTS.GET_USER_CONTEXT, (req) => {
+
+    const userId = req.user.id;
+
+    authLogger.debug(
+      STRINGS.LOG_MESSAGES.USER_CONTEXT_REQUESTED,
+      {
+        event: STRINGS.LOG_EVENTS.USER_CONTEXT_REQUEST,
+        userId
+      }
+    );
+
+    authLogger.debug(
+      STRINGS.LOG_MESSAGES.AUTHENTICATED_USER_ACCEPTED,
+      {
+        event: STRINGS.LOG_EVENTS.AUTHENTICATION_SUCCESS,
+        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+        userId
+      }
+    );
+
     return buildUserContext(req);
   });
 
@@ -74,27 +127,52 @@ module.exports = cds.service.impl(function () {
    */
   this.on(STRINGS.EVENTS.UPDATE_ERP_PREFERENCE, (req) => {
 
+    const userId = req.user.id;
+
     const requestedCode = req.data?.erp;
 
-    if (typeof requestedCode !== "string" || !requestedCode.trim()) {
-      return req.reject(400, STRINGS.ERRORS.ERP_REQUIRED);
+    // Validate ERP input.
+    if (
+      typeof requestedCode !== "string" ||
+      !requestedCode.trim()
+    ) {
+
+      authzLogger.warn(
+        STRINGS.LOG_MESSAGES.ERP_SELECTION_REJECTED,
+        {
+          event: STRINGS.LOG_EVENTS.ERP_SELECTION_REJECTED,
+          outcome: STRINGS.LOG_OUTCOMES.DENIED,
+          reason: STRINGS.LOG_REASONS.ERP_REQUIRED,
+          userId
+        }
+      );
+
+      return req.reject(
+        400,
+        STRINGS.ERRORS.ERP_REQUIRED
+      );
     }
 
     const selectedCode = normalizeErpCode(requestedCode);
 
+    // Resolve ERP systems permitted for the current user.
     const allowedErps = erp.getAllowedErps(req.user);
 
     const isAuthorized = allowedErps.some(
       (system) => system.code === selectedCode
     );
 
+    // Reject unauthorized ERP selection.
     if (!isAuthorized) {
 
-      cds.log(STRINGS.LOG_CATEGORY).warn(
-        STRINGS.LOG_MESSAGES.ERP_SELECTION_UNAUTHORIZED,
+      authzLogger.warn(
+        STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_DENIED,
         {
-          user: req.user.id,
-          erp: selectedCode,
+          event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_DENIED,
+          outcome: STRINGS.LOG_OUTCOMES.DENIED,
+          reason: STRINGS.LOG_REASONS.ERP_NOT_ALLOWED,
+          userId,
+          requestedErp: selectedCode
         }
       );
 
@@ -104,11 +182,23 @@ module.exports = cds.service.impl(function () {
       );
     }
 
-    cds.log(STRINGS.LOG_CATEGORY).info(
+    // ERP authorization successful.
+    authzLogger.info(
+      STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_GRANTED,
+      {
+        event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_GRANTED,
+        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+        userId,
+        selectedErp: selectedCode
+      }
+    );
+
+    authLogger.info(
       STRINGS.LOG_MESSAGES.ERP_SELECTION_SUCCESS,
       {
-        user: req.user.id,
-        erp: selectedCode,
+        event: STRINGS.EVENTS.UPDATE_ERP_PREFERENCE,
+        userId,
+        selectedErp: selectedCode
       }
     );
 

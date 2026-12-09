@@ -56,6 +56,9 @@
           "url": "https://jsonplaceholder.typicode.com"
         }
       },
+      "logging": {
+        "level": "info"
+      },
       "[hybrid]": {
         "auth": "xsuaa",
         "db": {

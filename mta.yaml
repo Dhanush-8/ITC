@@ -1,3 +1,4 @@
+
 _schema-version: '3.1'
 ID: itc-dealer-portal
 version: 1.0.0
@@ -9,7 +10,7 @@ parameters:
 build-parameters:
   before-all:
     - builder: custom
-      commands: 
+      commands:
         - npm ci
         - npx cds build --production
 
@@ -30,7 +31,9 @@ modules:
     requires:
       - name: com-itc-dealerportal-auth-service
       - name: itc-dealer-portal-hdi
+      - name: com-itc-cloud-logging
 
+  # Database deployer
   - name: itc-dealer-portal-db-deployer
     type: hdb
     path: gen/db
@@ -40,6 +43,7 @@ modules:
       - name: itc-dealer-portal-hdi
 
 resources:
+  # XSUAA
   - name: com-itc-dealerportal-auth-service
     type: org.cloudfoundry.managed-service
     parameters:
@@ -47,22 +51,15 @@ resources:
       service-plan: application
       path: ./xs-security.json
 
-
+  # HDI Container
   - name: itc-dealer-portal-hdi
     type: com.sap.xs.hdi-container
     parameters:
       service: hana
       service-plan: hdi-shared
 
-
-  # - name: mail-destination
-  #   type: org.cloudfoundry.managed-service
-  #   parameters:
-  #     service: destination
-  #     service-plan: lite
-
-  # - name: itc-hdi-shared-srv
-  #   type: org.cloudfoundry.existing-service
-
-  # - name: itc-scheduler
-  #   type: org.cloudfoundry.existing-service
+  # Existing SAP Cloud Logging service
+  - name: com-itc-cloud-logging
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: com-itc-cloud-logging
