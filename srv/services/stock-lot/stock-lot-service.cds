@@ -108,6 +108,34 @@ service StockLotService {
 
     type AuctionReferenceList : array of AuctionReference;
 
+    type StockLotDashboardAuction {
+        referenceNo          : String(30);
+        uploadedAt           : Timestamp;
+        startDateTime        : Timestamp;
+        validityEndDateTime  : Timestamp;
+        invitedDealersCount  : Integer;
+        bidsReceived         : Integer;
+        status               : String(30);
+    }
+
+    type StockLotDashboardAuctions : array of StockLotDashboardAuction;
+
+    type StockLotDashboardStatusCount {
+        status : String(30);
+        count  : Integer;
+    }
+
+    type StockLotDashboardStatusCounts : array of StockLotDashboardStatusCount;
+
+    type StockLotDashboardResult {
+        totalBiddings     : Integer;
+        openForBidding    : Integer;
+        uploadedAuctions  : Integer;
+        closedAuctions    : Integer;
+        statusCounts      : StockLotDashboardStatusCounts;
+        auctions          : StockLotDashboardAuctions;
+    }
+
     entity StockLots as projection on db.StockLots;
     entity StockLotAuctions as projection on db.StockLotAuctions;
     entity StockLotInvitedDealers as projection on db.StockLotInvitedDealers;
@@ -117,6 +145,8 @@ service StockLotService {
 
     function getOpenAuctionReferences(customerId: String(40))
         returns AuctionReferenceList;
+
+    function getDashboardData() returns StockLotDashboardResult;
 
     function getReviewerAuctionBids(referenceNo: String(30),
                                     @Core.OptionalParameter: true

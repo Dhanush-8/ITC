@@ -1,107 +1,20 @@
 const cds = require("@sap/cds");
 const { randomUUID } = require("node:crypto");
 const ExcelJS = require("exceljs");
-const XLSX = require("xlsx");
 const { validateAndReadExcel } = require("./lib/file-validator");
-
 const { parseExcel } = require("./lib/excel-parser");
-
 const { validateDuplicates } = require("./lib/duplicate-validator");
-
 const { validateStockRows } = require("./lib/stock-validator");
-
-const { validateERPOrders } = require("./lib/erp-validator");
-
 const { generateLotNumber } = require("./lib/lot-number-generator");
-
-function normalizeInvitedDealers(value) {
-  if (!Array.isArray(value) || value.length === 0) {
-    throw new Error("At least one invited dealer is required");
-  }
-
-  const seenCustomerIds = new Set();
-  return value.map((dealer, index) => {
-    const customerId = String(dealer?.customerId ?? "").trim();
-    const customerName = String(dealer?.customerName ?? "").trim();
-
-    if (!customerId || !customerName) {
-      throw new Error(
-        `Invited dealer ${index + 1} must include a customer ID and name`,
-      );
-    }
-
-    if (seenCustomerIds.has(customerId)) {
-      throw new Error(`Customer ${customerId} was invited more than once`);
-    }
-
-    seenCustomerIds.add(customerId);
-    return { customerId, customerName };
-  });
-}
-
-function generateReferenceNo(uploadedAt) {
-  const yearMonth = uploadedAt.toISOString().slice(0, 7).replace("-", "");
-  const uniqueSuffix = randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
-  return `${yearMonth}-${uniqueSuffix}`;
-}
-
-function parseBidWorkbook(workbook) {
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json(sheet, {
-    header: 1,
-    raw: false,
-    defval: "",
-    blankrows: false,
-  });
-
-  if (rows.length < 2) {
-    throw new Error("The bid workbook contains no rows");
-  }
-
-  const headers = rows[0].map((value) =>
-    String(value ?? "")
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, ""),
-  );
-  const headerIndexes = {
-    stockLotID: headers.indexOf("STOCKLOTID"),
-    bidQty: headers.indexOf("BIDQUANTITY"),
-    bidPrice: headers.indexOf("BIDPRICE"),
-    deliveryAddress: headers.indexOf("DELIVERYADDRESS"),
-  };
-  const missingHeaders = Object.entries(headerIndexes)
-    .filter(([, index]) => index < 0)
-    .map(([name]) => name);
-
-  if (missingHeaders.length > 0) {
-    throw new Error(
-      `Bid workbook is missing required columns: ${missingHeaders.join(", ")}`,
-    );
-  }
-
-  const bids = [];
-  for (const row of rows.slice(1)) {
-    const bidQty = row[headerIndexes.bidQty];
-    const bidPrice = row[headerIndexes.bidPrice];
-    const deliveryAddress = row[headerIndexes.deliveryAddress];
-    const hasBidValues = [bidQty, bidPrice, deliveryAddress].some((value) =>
-      String(value ?? "").trim(),
-    );
-    if (!hasBidValues) {
-      continue;
-    }
-
-    bids.push({
-      stockLotID: row[headerIndexes.stockLotID],
-      bidQty,
-      bidPrice,
-      deliveryAddress,
-    });
-  }
-
-  return bids;
-}
+const {
+  generateReferenceNo,
+  normalizeInvitedDealers,
+  parseBidWorkbook,
+} = require("./lib/auction-inputs");
+const {
+  createBidWorkbook,
+  createStockLotsWorkbook,
+} = require("./lib/workbooks");
 
 module.exports = cds.service.impl(async function () {
   const { salesLot, stockLotItem } = cds.entities;
@@ -152,7 +65,6 @@ module.exports = cds.service.impl(async function () {
       .columns("auction_referenceNo")
       .where({ customerId });
 
-     console.log(JSON.stringify(invitations));
     const referenceNos = [
       ...new Set(
         invitations
@@ -160,8 +72,6 @@ module.exports = cds.service.impl(async function () {
           .filter(Boolean),
       ),
     ];
-
-    console.log("Reference Nos:", referenceNos);
     if (referenceNos.length === 0) {
       return [];
     }
@@ -175,6 +85,71 @@ module.exports = cds.service.impl(async function () {
         startDateTime: { "<=": now },
         validityEndDateTime: { ">": now },
       });
+  });
+
+  this.on("getDashboardData", async () => {
+    const bidCount = await SELECT.one.from(StockLotBids).columns({
+      func: "count",
+      args: [{ ref: ["invitedDealer_ID"] }],
+      as: "count",
+    });
+    const invitationCounts = await SELECT.from(StockLotInvitedDealers)
+      .columns(
+        { ref: ["auction_referenceNo"] },
+        {
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
+        },
+      )
+      .groupBy("auction_referenceNo");
+      
+    const auctions = await SELECT.from(StockLotAuctions).columns(
+      "referenceNo",
+      "uploadedAt",
+      "startDateTime",
+      "validityEndDateTime",
+      "bidsReceived",
+      "status",
+    );
+
+    auctions.sort(
+      (left, right) =>
+        new Date(right.uploadedAt).getTime() -
+        new Date(left.uploadedAt).getTime(),
+    );
+
+    const invitedCountsByAuction = new Map(
+      invitationCounts.map((row) => [
+        row.auction_referenceNo,
+        Number(row.count),
+      ]),
+    );
+    const countsByStatus = new Map();
+    for (const auction of auctions) {
+      const status = auction.status || "UNKNOWN";
+      countsByStatus.set(status, (countsByStatus.get(status) || 0) + 1);
+    }
+
+    return {
+      totalBiddings: Number(bidCount?.count || 0),
+      openForBidding: countsByStatus.get("OPEN") || 0,
+      uploadedAuctions: countsByStatus.get("UPLOADED") || 0,
+      closedAuctions: countsByStatus.get("CLOSED") || 0,
+      statusCounts: [...countsByStatus]
+        .map(([status, count]) => ({ status, count }))
+        .sort((left, right) => left.status.localeCompare(right.status)),
+      auctions: auctions.map((auction) => ({
+        referenceNo: auction.referenceNo,
+        uploadedAt: auction.uploadedAt,
+        startDateTime: auction.startDateTime,
+        validityEndDateTime: auction.validityEndDateTime,
+        invitedDealersCount:
+          invitedCountsByAuction.get(auction.referenceNo) || 0,
+        bidsReceived: Number(auction.bidsReceived || 0),
+        status: auction.status,
+      })),
+    };
   });
 
   this.on("getSlotAuction", async (req) => {
@@ -545,76 +520,7 @@ module.exports = cds.service.impl(async function () {
     const existingBids = await SELECT.from(StockLotBids).where({
       invitedDealer_ID: invitation.ID,
     });
-    const bidsByStockLot = new Map(
-      existingBids.map((bid) => [bid.stockLot_ID, bid]),
-    );
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Auction Bids");
-
-    worksheet.columns = [
-      { header: "Stock Lot ID", key: "stockLotID", width: 38 },
-      { header: "Lot Number", key: "lotNumber", width: 20 },
-      { header : "machine", key: "machine", width: 20 },
-      { header: "Material No", key: "materialNo", width: 18 },
-      { header: "Description", key: "description", width: 30 },
-      { header: "packing", key: "packing", width: 20 },
-      {header: "GSM", key: "gsm", width: 10 },
-      { header: "Width", key: "width", width: 10 },
-      { header: "Length", key: "length", width: 10 },
-      { header: "Roll OD", key: "rollOd", width: 10 },
-      { header: "Core Type", key: "coreType", width: 15 },
-      {header:"Age", key: "age", width: 10 },
-      {header: "Net Weight", key: "netWt", width: 15 },
-      { header: "Available Quantity", key: "availableQty", width: 20 },
-      { header: "Bid Quantity", key: "bidQty", width: 16 },
-      { header: "Bid Price", key: "bidPrice", width: 16 },
-      { header: "Delivery Address", key: "deliveryAddress", width: 40 },
-    ];
-    worksheet.getColumn("stockLotID").hidden = true;
-    worksheet.getRow(1).font = { bold: true };
-
-    for (const lot of lots) {
-      const existingBid = bidsByStockLot.get(lot.ID);
-      worksheet.addRow({
-        stockLotID: lot.ID,
-        lotNumber: lot.lotNumber,
-        materialNo: lot.materialNo,
-        description: lot.description,
-        availableQty: lot.aval_qty,
-        bidQty: existingBid?.bidQty,
-        bidPrice: existingBid?.bidPrice,
-        deliveryAddress: existingBid?.deliveryAddress,
-      });
-    }
-
-    worksheet.eachRow((row) => {
-      row.eachCell((cell) => {
-        cell.protection = { locked: true };
-      });
-    });
-
-    const editableColumns = ["bidQty", "bidPrice", "deliveryAddress"];
-    for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
-      for (const columnKey of editableColumns) {
-        const cell = worksheet.getCell(
-          rowNumber,
-          worksheet.getColumn(columnKey).number,
-        );
-        cell.protection = { locked: false };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FFF2CC" },
-        };
-      }
-    }
-
-    await worksheet.protect("BidTemplate", {
-      selectLockedCells: true,
-      selectUnlockedCells: true,
-    });
-
-    const buffer = await workbook.xlsx.writeBuffer();
+    const buffer = await createBidWorkbook(lots, existingBids);
     return {
       fileName: `Stock_Lot_Bids_${referenceNo}.xlsx`,
       fileContent: buffer.toString("base64"),
@@ -864,11 +770,6 @@ module.exports = cds.service.impl(async function () {
 
     const batchID = randomUUID();
     const uploadedAt = new Date();
-    const user = req.user;
-
-    console.log("User ID:", user.id);
-    console.log("User name:", user.attr?.name);
-    console.log("User roles:", user.roles);
     const uploadedBy = req.user?.id || "UNKNOWN";
 
     return cds.tx(async (tx) => {
@@ -918,26 +819,7 @@ module.exports = cds.service.impl(async function () {
       errors.push(...stockErrors);
 
       // --------------------------------------------------
-      // 5. ERP sales order validation
-      // --------------------------------------------------
-
-    //   if (errors.length === 0) {
-    //     try {
-    //       const erpErrors = await validateERPOrders(rows);
-
-    //       errors.push(...erpErrors);
-    //     } catch (error) {
-    //       errors.push({
-    //         excelRow: 0,
-    //         fieldName: "ERP",
-    //         errorCode: "ERP_INTEGRATION_ERROR",
-    //         message: error.message,
-    //       });
-    //     }
-    //   }
-
-      // --------------------------------------------------
-      // 6. Stop if any validation errors exist
+      // 5. Stop if any validation errors exist
       // --------------------------------------------------
 
       if (errors.length > 0) {
@@ -951,7 +833,7 @@ module.exports = cds.service.impl(async function () {
       }
 
       // --------------------------------------------------
-      // 7. Generate lot numbers
+      // 6. Generate lot numbers
       // --------------------------------------------------
 
       const stockLotEntries = [];
@@ -972,8 +854,7 @@ module.exports = cds.service.impl(async function () {
 
             sloc: row.sloc,
 
-            // Your CDS currently has a typo: categoty
-            categoty: row.category,
+            category: row.category,
 
             orderId: row.orderId,
 
@@ -1037,7 +918,7 @@ module.exports = cds.service.impl(async function () {
       }
 
       // --------------------------------------------------
-      // 8. Save all stock lots
+      // 7. Save all stock lots
       // --------------------------------------------------
 
       await tx.run(
@@ -1066,7 +947,7 @@ module.exports = cds.service.impl(async function () {
       await tx.run(INSERT.into(StockLots).entries(stockLotEntries));
 
       // --------------------------------------------------
-      // 9. Update batch as successful
+      // 8. Update batch as successful
       // --------------------------------------------------
 
       await tx.run(
@@ -1081,7 +962,7 @@ module.exports = cds.service.impl(async function () {
       );
 
       // --------------------------------------------------
-      // 10. Return success response
+      // 9. Return success response
       // --------------------------------------------------
 
       return {

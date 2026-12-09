@@ -45,5 +45,5 @@ function validateDuplicates(rows, existingRows = []) {
 }
 
 module.exports = {
-    validateDuplicates
+  validateDuplicates,
 };

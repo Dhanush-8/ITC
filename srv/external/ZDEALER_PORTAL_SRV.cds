@@ -1,5 +1,3 @@
-namespace itc.ZDEALER_PORTAL_SRV;
-
 /* checksum : 4f2ed6e15b0be538caa7dc77de6f29a6 */
 @cds.external : true
 @m.IsDefaultEntityContainer : 'true'

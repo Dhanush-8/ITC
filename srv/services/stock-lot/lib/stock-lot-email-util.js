@@ -10,7 +10,14 @@ function escapeHtml(value) {
 }
 
 class StockLotEmailUtil {
-  static async sendBidApprovedEmail({to,dealerName,lotNumber,referenceNo,bidPrice,approvedAt}) {
+  static async sendBidApprovedEmail({
+    to,
+    dealerName,
+    lotNumber,
+    referenceNo,
+    bidPrice,
+    approvedAt,
+  }) {
     if (!to) {
       throw new Error("Cannot send bid approval email without a recipient");
     }
@@ -22,7 +29,9 @@ class StockLotEmailUtil {
 
     const approvalDate = new Date(approvedAt);
     if (Number.isNaN(approvalDate.getTime())) {
-      throw new Error("Cannot send bid approval email with an invalid approval time");
+      throw new Error(
+        "Cannot send bid approval email with an invalid approval time",
+      );
     }
 
     const formattedPrice = new Intl.NumberFormat("en-IN", {

@@ -1,36 +1,65 @@
 const XLSX = require("xlsx");
 
+const REQUIRED_COLUMNS = {
+  sloc: ["SLOC"],
+  orderId: ["Order ID"],
+  item: ["Item"],
+  age: ["AGE"],
+};
+
+const COLUMN_ALIASES = {
+  sloc: ["SLOC", "LOC"],
+  orderId: ["Order ID"],
+  age: ["AGE"],
+  item: ["Item"],
+  machine: ["M/C", "PAPER MACHINE"],
+  category: ["Category", "CATGRY", "CAT"],
+  materialNo: ["Material", "MAT NO", "GRADE"],
+  type_code: ["TYPE_CODE", "TYPE CODE"],
+  packing: ["Packing", "Packing Type"],
+  gsm: ["GSM"],
+  width: ["Width"],
+  length: ["Length"],
+  roll_od: ["Roll OD", "OD"],
+  coreType: ["Core Type", "Core"],
+  rollsPerPack: ["Rolls Per Pack", "Rolls Per ID"],
+  net_wt: ["Net Weight", "Net Wt"],
+  prod_code: ["Product Code", "Prod Code"],
+  sales_office: ["Sales Office"],
+  stockType: ["StockType"],
+  aval_qty: ["Available Qty", "Aval Qty"],
+  grood_wt: ["Gross Weight", "Gross Wt"],
+  sto_no: ["STO No"],
+  customerCode: ["Customer Code", "Customer"],
+  customerName: ["Customer Name"],
+  description: ["Description", "DESC", "DESCT"],
+};
+
+const DECIMAL_FIELDS = new Set([
+  "gsm",
+  "width",
+  "length",
+  "roll_od",
+  "rollsPerPack",
+  "net_wt",
+  "aval_qty",
+  "grood_wt",
+]);
+
+function normalizeHeader(value) {
+  return String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+}
+
 function clean(value) {
   if (value === null || value === undefined) {
     return null;
   }
 
   const result = String(value).trim();
-
-  return result === "" ? null : result;
-}
-
-function normalize(value) {
-
-    return String(value ?? "")
-        .trim()
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "");
-}
-
-function getHeaderIndex(headers, aliases) {
-
-    const normalizedHeaders = headers.map(normalize);
-
-    return normalizedHeaders.findIndex(header =>
-        aliases.some(alias => header === normalize(alias))
-    );
-}
-
-function getValue(row, headers, aliases) {
-  const index = getHeaderIndex(headers, aliases);
-
-  return index < 0 ? null : clean(row[index]);
+  return result || null;
 }
 
 function getDecimal(value) {
@@ -38,35 +67,44 @@ function getDecimal(value) {
     return null;
   }
 
-  const number = Number(String(value).replace(/,/g, ""));
-
+  const number = Number(value.replace(/,/g, ""));
   return Number.isFinite(number) ? number : NaN;
 }
-function validateHeaders(headers) {
-  const requiredHeaders = {
-    sloc: ["SLOC"],
-    orderId: ["Order ID"],
-    item: ["Item"],
-    age: ["AGE"],
-  };
 
-  const missing = [];
+function getHeaderIndexes(headers) {
+  const normalizedHeaders = headers.map(normalizeHeader);
+  return Object.fromEntries(
+    Object.entries(COLUMN_ALIASES).map(([field, aliases]) => [
+      field,
+      normalizedHeaders.findIndex((header) =>
+        aliases.some((alias) => header === normalizeHeader(alias)),
+      ),
+    ]),
+  );
+}
 
-  for (const [field, aliases] of Object.entries(requiredHeaders)) {
-    if (getHeaderIndex(headers, aliases) === -1) {
-      missing.push(field);
-    }
-  }
+function validateHeaders(headerIndexes) {
+  const missing = Object.entries(REQUIRED_COLUMNS)
+    .filter(([field]) => headerIndexes[field] === -1)
+    .map(([field]) => field);
 
   if (missing.length > 0) {
     throw new Error(`Missing required Excel columns: ${missing.join(", ")}`);
   }
 }
 
-function parseExcel(workbook) {
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+function getValue(row, headerIndexes, field) {
+  const columnIndex = headerIndexes[field];
+  return columnIndex < 0 ? null : clean(row[columnIndex]);
+}
 
-  const data = XLSX.utils.sheet_to_json(sheet, {
+function parseExcel(workbook) {
+  const sheetName = workbook.SheetNames?.[0];
+  if (!sheetName) {
+    throw new Error("Excel file does not contain any sheets");
+  }
+
+  const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
     header: 1,
     raw: false,
     defval: "",
@@ -77,75 +115,24 @@ function parseExcel(workbook) {
     throw new Error("Excel file contains no data rows");
   }
 
-  const headers = data[0].map((value) => String(value).trim());
-  validateHeaders(headers);
+  const headers = data[0].map((value) => String(value ?? "").trim());
+  const headerIndexes = getHeaderIndexes(headers);
+  validateHeaders(headerIndexes);
 
-  const rows = data.slice(1).map((row, index) => {
-    return {
+  return data.slice(1).map((row, index) => {
+    const parsedRow = {
       excelRow: index + 2,
-
-      // Header-based mapping
-
-      sloc: getValue(row, headers, ["SLOC","LOC"]),
-
-      orderId: getValue(row, headers, ["Order ID"]),
-
-      age: getValue(row, headers, ["AGE"]),
-
-      item: getValue(row, headers, ["Item"]),
-
-      machine: getValue(row, headers, ["M/C", "PAPER MACHINE"]),
-
-      category: getValue(row, headers, ["Category", "CATGRY","CAT"]),
-
-      materialNo: getValue(row, headers, ["Material", "MAT NO","GRADE"]),
-
-      type_code: getValue(row, headers, ["TYPE_CODE"]),
-
-      packing: getValue(row, headers, ["Packing", "Packing Type"]),
-
-      gsm: getDecimal(getValue(row, headers, ["GSM"])),
-
-      width: getDecimal(getValue(row, headers, ["Width"])),
-
-      length: getDecimal(getValue(row, headers, ["Length"])),
-
-      roll_od: getDecimal(getValue(row, headers, ["Roll OD", "OD"])),
-
-      coreType: getValue(row, headers, ["Core Type", "Core"]),
-
-      rollsPerPack: getDecimal(
-        getValue(row, headers, ["Rolls Per Pack", "Rolls Per Pack"]),
-      ),
-
-      net_wt: getDecimal(getValue(row, headers, ["Net Weight", "Net Wt"])),
-
-      prod_code: getValue(row, headers, ["Product Code", "Prod Code"]),
-
-      sales_office: getValue(row, headers, ["Sales Office"]),
-
-      stockType: getValue(row, headers, ["TYPE CODE", "StockType"]),
-
-      aval_qty: getDecimal(
-        getValue(row, headers, ["Available Qty", "Aval Qty"]),
-      ),
-
-      grood_wt: getDecimal(
-        getValue(row, headers, ["Gross Weight", "Gross Wt"]),
-      ),
-
-      sto_no: getValue(row, headers, ["STO No"]),
-
-      customerCode: getValue(row, headers, ["Customer Code", "Customer"]),
-
-      customerName: getValue(row, headers, ["Customer Name"]),
-
-
-      description: getValue(row, headers, ["Description", "DESC","DESCT"]),
     };
-  });
 
-  return rows;
+    for (const [field] of Object.entries(COLUMN_ALIASES)) {
+      const value = getValue(row, headerIndexes, field);
+      parsedRow[field] = DECIMAL_FIELDS.has(field)
+        ? getDecimal(value)
+        : value;
+    }
+
+    return parsedRow;
+  });
 }
 
 module.exports = {

@@ -5,20 +5,18 @@ const STOCK_CLASS_MAP = {
   RB_ZSLO: "S",
 };
 
+const SHORT_STOCK_TYPE_ALIASES = {
+  ZOPN: "RB_ZOPN",
+  ZPRO: "RB_ZPRO",
+  ZPUC: "RB_ZPUC",
+  ZSLO: "RB_ZSLO",
+};
+
 function normalizeStockType(value) {
   const normalized = String(value ?? "")
     .trim()
     .toUpperCase();
-
-  // Also accept the short CDS enum values
-  const aliases = {
-    ZOPN: "RB_ZOPN",
-    ZPRO: "RB_ZPRO",
-    ZPUC: "RB_ZPUC",
-    ZSLO: "RB_ZSLO",
-  };
-
-  return aliases[normalized] || normalized;
+  return SHORT_STOCK_TYPE_ALIASES[normalized] || normalized;
 }
 
 function validateStockRows(rows, selectedStockType) {
@@ -39,10 +37,7 @@ function validateStockRows(rows, selectedStockType) {
   }
 
   for (const row of rows) {
-    // Form value assigned to every row
     row.stockType = stockType;
-
-    // Derived from selected form stock type
     row.stockClass = stockClass;
 
     if (!row.orderId) {
@@ -65,14 +60,6 @@ function validateStockRows(rows, selectedStockType) {
       errors.push(makeError(row, "materialNo", "Material is mandatory"));
     }
 
-
-    // if (row.aval_qty === null || Number.isNaN(row.aval_qty)) {
-    //     errors.push(makeError(row, "aval_qty", "Available quantity is mandatory and must be numeric"));
-    // } else if (row.aval_qty <= 0) {
-    //     errors.push(makeError(row, "aval_qty", "Available quantity must be greater than zero"));
-    // }
-
-    // Conditional mandatory fields for stock classes U and S
     if (["U", "S"].includes(stockClass)) {
       const material = String(row.materialNo ?? "")
         .trim()
@@ -105,7 +92,6 @@ function validateStockRows(rows, selectedStockType) {
       }
     }
 
-    // Validate numeric values where provided
     const numericFields = [
       ["gsm", "GSM"],
       ["width", "Width"],
