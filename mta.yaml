@@ -30,20 +30,8 @@ modules:
     requires:
       - name: com-itc-dealerportal-auth-service
       # - name: mail-destination
-      - name: itc-hdi-shared-srv
+      - name: pspd-dev-schema
       # - name: itc-scheduler
-
-  # DB deployer (creates tables and loads CSV data in HANA)
-  - name: itc-dealer-portal-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-      memory: 256M
-      no-route: true
-    requires:
-      - name: itc-hdi-shared-srv
-
 resources:
   - name: com-itc-dealerportal-auth-service
     type: org.cloudfoundry.managed-service
@@ -52,8 +40,10 @@ resources:
       service-plan: application
       path: ./xs-security.json
     
-  - name: itc-hdi-shared-srv
+  - name: pspd-dev-schema
     type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: pspd-dev-schema
 
 
   # - name: mail-destination
