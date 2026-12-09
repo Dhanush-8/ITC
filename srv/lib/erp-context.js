@@ -105,8 +105,5 @@ module.exports = {
   getAllowedErps,
   pickErp,
   resolveErp,
-  scopesFor,
-  scopesFor,
-  getAllowedErps,
-  pickErp
+  scopesFor
 };

@@ -56,40 +56,6 @@
           "url": "https://jsonplaceholder.typicode.com"
         }
       },
-      "[development]": {
-        "auth": {
-          "kind": "mocked",
-          "users": {
-            "dealer.test@itc.local": {
-              "password": "dealer-test",
-              "roles": [
-                "Dealer"
-              ],
-              "attr": {
-                "erpAccess": [
-                  "ERP1",
-                  "ERP2"
-                ]
-              },
-              "scopes": [
-                "xsuaa-app.Order.Read",
-                "xsuaa-app.Order.Create",
-                "xsuaa-app.Claim.Read",
-                "xsuaa-app.Claim.Submit",
-                "xsuaa-app.Claim.Rework",
-                "xsuaa-app.DealerFGStock.Read",
-                "xsuaa-app.Payment.Read",
-                "xsuaa-app.Adjustment.Read",
-                "xsuaa-app.FinanceOverview.Read",
-                "xsuaa-app.Invoice.Read",
-                "xsuaa-app.TestCertificate.Read",
-                "xsuaa-app.SalesOrderAcknowledgement.Read",
-                "xsuaa-app.Complaint.Read"
-              ]
-            }
-          }
-        }
-      },
       "[hybrid]": {
         "auth": "xsuaa",
         "db": {
