@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimpleType>
+    <typeKind>SimpleType</typeKind>
+    <prefix>com.itc.pspd</prefix>
+    <name>Plant</name>
+    <backendName></backendName>
+    <baseTypeName></baseTypeName>
+    <baseTypeName></baseTypeName>    
+    <builtInType>string</builtInType>
+    <classRepresentation>false</classRepresentation>
+    <ExternalRepresentation>
+        <format></format>
+        <uppercase>false</uppercase>
+        <readOnly>false</readOnly>
+        <translateFlag>false</translateFlag>
+        <maxExternalLength>0</maxExternalLength> 
+        <defaultValue></defaultValue>
+    </ExternalRepresentation>
+    <TextObject>
+        <description></description>
+        <fieldLabel></fieldLabel>
+        <columnLabel></columnLabel>
+        <quickInfo></quickInfo>
+        <docuUrl></docuUrl>
+        <locale></locale>
+    </TextObject>
+    <EnumerationValues>
+        <EnumerationValue>
+            <value>2000</value>
+            <description>2000 - BCM</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3000</value>
+            <description>3000 - BOL</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4000</value>
+            <description>4000 - KOV</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4500</value>
+            <description>4500 - LEMIT PAPERS</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>5000</value>
+            <description>5000 - TRB</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6025</value>
+            <description>6025 - Yamuna Nagar BT</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6057</value>
+            <description>6057 - AHD BT</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6505</value>
+            <description>6505 - Ambernath QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6510</value>
+            <description>6510 - Paras Poly</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6531</value>
+            <description>6531 - Omini QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6550</value>
+            <description>6550 - Rai QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6560</value>
+            <description>6560 - VBT QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6570</value>
+            <description>6570 - RGL QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6580</value>
+            <description>6580 - Paras QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6525</value>
+            <description>6525 - Global QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6585</value>
+            <description>6585 - HBD Noida QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6586</value>
+            <description>6586 - VIJAYAWADA QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6587</value>
+            <description>6587 - SALEM QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6588</value>
+            <description>6588 - Chakan QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6520</value>
+            <description>6520 -Rajdhani QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6545</value>
+            <description>6545 - Convertek QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6555</value>
+            <description>6555 - Kolkata QSC</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6532</value>
+            <description>6532 - Omni Qsc (Kovai)</description>
+        </EnumerationValue>
+    </EnumerationValues>
+</SimpleType>
