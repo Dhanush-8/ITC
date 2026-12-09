@@ -92,7 +92,8 @@ module.exports = cds.service.impl(async function () {
       func: "count",
       args: [{ ref: ["invitedDealer_ID"] }],
       as: "count",
-    });
+    });   //  SELECT COUNT(invitedDealer_ID) AS count FROM StockLotBids;
+
     const invitationCounts = await SELECT.from(StockLotInvitedDealers)
       .columns(
         { ref: ["auction_referenceNo"] },
@@ -102,8 +103,8 @@ module.exports = cds.service.impl(async function () {
           as: "count",
         },
       )
-      .groupBy("auction_referenceNo");
-      
+      .groupBy("auction_referenceNo");  //SELECT auction_referenceNo, COUNT(ID) AS count FROM StockLotInvitedDealers GROUP BY auction_referenceNo;
+
     const auctions = await SELECT.from(StockLotAuctions).columns(
       "referenceNo",
       "uploadedAt",

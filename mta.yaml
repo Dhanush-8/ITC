@@ -29,9 +29,16 @@ modules:
           srv-url: ${default-url}
     requires:
       - name: com-itc-dealerportal-auth-service
-      # - name: mail-destination
-      - name: pspd-dev-schema
-      # - name: itc-scheduler
+      - name: itc-dealer-portal-hdi
+
+  - name: itc-dealer-portal-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: itc-dealer-portal-hdi
+
 resources:
   - name: com-itc-dealerportal-auth-service
     type: org.cloudfoundry.managed-service
@@ -39,11 +46,13 @@ resources:
       service: xsuaa
       service-plan: application
       path: ./xs-security.json
-    
-  - name: pspd-dev-schema
-    type: org.cloudfoundry.existing-service
+
+
+  - name: itc-dealer-portal-hdi
+    type: com.sap.xs.hdi-container
     parameters:
-      service-name: pspd-dev-schema
+      service: hana
+      service-plan: hdi-shared
 
 
   # - name: mail-destination
