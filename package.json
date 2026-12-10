@@ -5,6 +5,7 @@
   "scripts": {
     "start": "cds-serve",
     "hybrid": "cds watch --profile hybrid",
+    "hybrid-hana": "cds watch --profile hybrid,hana",
     "build": "cds build --production",
     "test": "echo \"Error: no test specified\" && exit 1",
     "watch-project1": "cds watch --open project1/index.html?sap-ui-xx-viewCache=false --livereload false",
@@ -66,6 +67,11 @@
           "credentials": {
             "url": "db.sqlite"
           }
+        }
+      },
+      "[hana]": {
+        "db": {
+          "kind": "hana"
         }
       },
       "[production]": {
