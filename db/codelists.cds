@@ -10,9 +10,6 @@ aspect CodeList {
         description : String(255);
 }
 
-/** Source: Plant.gsimpletype */
-entity Plant        : CodeList {}
-
 /** Source: coastsd.gsimpletype (type name 'coasts') */
 entity Coasts       : CodeList {}
 
