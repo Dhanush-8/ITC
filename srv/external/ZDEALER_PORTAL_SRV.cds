@@ -1,4 +1,4 @@
-/* checksum : 4f2ed6e15b0be538caa7dc77de6f29a6 */
+/* checksum : 52b0a2a53bd07858f15fd93e020c436f */
 @cds.external : true
 @m.IsDefaultEntityContainer : 'true'
 @sap.supported.formats : 'atom json xlsx'
@@ -136,6 +136,53 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     Desc : String not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity Sales_DocumentSet {
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key Sales_Doc : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Customer_ID : String not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity User_DetailsSet {
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key User : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Email_id : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Email_serach : String not null;
   };
 };
 

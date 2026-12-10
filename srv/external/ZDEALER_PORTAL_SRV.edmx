@@ -42,15 +42,32 @@
 <Property Name="Busi_Area" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Desc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 </EntityType>
+<EntityType Name="Sales_Document" sap:content-version="1">
+<Key>
+<PropertyRef Name="Sales_Doc"/>
+</Key>
+<Property Name="Customer_ID" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Sales_Doc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="User_Details" sap:content-version="1">
+<Key>
+<PropertyRef Name="User"/>
+</Key>
+<Property Name="User" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Email_id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Email_serach" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
 <EntityContainer Name="ZDEALER_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 <EntitySet Name="CustomerSet" EntityType="ZDEALER_PORTAL_SRV.Customer" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="PlantSet" EntityType="ZDEALER_PORTAL_SRV.Plant" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="MaterialSet" EntityType="ZDEALER_PORTAL_SRV.Material" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Converting_PatnerSet" EntityType="ZDEALER_PORTAL_SRV.Converting_Patner" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Business_AreaSet" EntityType="ZDEALER_PORTAL_SRV.Business_Area" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="Sales_DocumentSet" EntityType="ZDEALER_PORTAL_SRV.Sales_Document" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="User_DetailsSet" EntityType="ZDEALER_PORTAL_SRV.User_Details" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 </EntityContainer>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
 </Schema>
 </edmx:DataServices>
 </edmx:Edmx>

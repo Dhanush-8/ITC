@@ -14,4 +14,8 @@ service CustomerService {
 
     entity Business_AreaSet as projection on erp.Business_AreaSet;
 
+    entity Sales_DocumentSet as projection on erp.Sales_DocumentSet;
+
+    entity User_DetailsSet as projection on erp.User_DetailsSet;
+
 }

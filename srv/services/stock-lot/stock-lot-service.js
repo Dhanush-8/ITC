@@ -153,6 +153,48 @@ module.exports = cds.service.impl(async function () {
     };
   });
 
+  this.on("getAuctionStockLotDetails", async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return req.reject(400, "Reference number is required");
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    if (!auction) {
+      return req.reject(404, "Auction was not found");
+    }
+
+    const [stockLots, invitationCount] = await Promise.all([
+      SELECT.from(StockLots).where({ auction_referenceNo: referenceNo }),
+      SELECT.one.from(StockLotInvitedDealers).columns({
+        func: "count",
+        args: [{ ref: ["ID"] }],
+        as: "count",
+      }).where({ auction_referenceNo: referenceNo }),
+    ]);
+
+    const stockLotIds = stockLots.map(({ ID }) => ID);
+    const bidCount = stockLotIds.length
+      ? await SELECT.one.from(StockLotBids)
+          .columns({
+            func: "count",
+            args: [{ ref: ["stockLot_ID"] }],
+            as: "count",
+          })
+          .where({ stockLot_ID: { in: stockLotIds } })
+      : null;
+
+    return {
+      referenceNo: auction.referenceNo,
+      status: auction.status,
+      totalInvitedDealers: Number(invitationCount?.count || 0),
+      totalBidsReceived: Number(bidCount?.count || 0),
+      stockLots,
+    };
+  });
+
   this.on("getSlotAuction", async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();

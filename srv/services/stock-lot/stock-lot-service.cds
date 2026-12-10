@@ -136,6 +136,52 @@ service StockLotService {
         auctions          : StockLotDashboardAuctions;
     }
 
+    type AuctionStockLotDetail {
+        ID                  : UUID;
+        lotNumber           : String(50);
+        uploadBatch_ID      : UUID;
+        auction_referenceNo : String(30);
+        machine             : String(50);
+        sloc                : String(20);
+        category            : String(20);
+        orderId             : String(20);
+        item                : String(10);
+        materialNo          : String(20);
+        type_code           : String(20);
+        packing             : String(50);
+        gsm                 : Decimal(13, 3);
+        width               : Decimal(13, 3);
+        length              : Decimal(13, 3);
+        roll_od             : Decimal(13, 3);
+        coreType            : String(50);
+        rollsPerPack        : Decimal(13, 3);
+        net_wt              : Decimal(13, 3);
+        age                 : String(40);
+        prod_code           : String(50);
+        sales_office        : String(50);
+        stockType           : String(10);
+        stockClass          : String(1);
+        aval_qty            : Decimal(13, 3);
+        grood_wt            : Decimal(13, 3);
+        sto_no              : String(50);
+        plant               : String(10);
+        description         : String(255);
+        createdAt           : Timestamp;
+        createdBy           : String(255);
+        modifiedAt          : Timestamp;
+        modifiedBy          : String(255);
+    }
+
+    type AuctionStockLotDetailList : array of AuctionStockLotDetail;
+
+    type AuctionStockLotDetails {
+        referenceNo         : String(30);
+        status              : String(30);
+        totalInvitedDealers : Integer;
+        totalBidsReceived   : Integer;
+        stockLots           : AuctionStockLotDetailList;
+    }
+
     entity StockLots as projection on db.StockLots;
     entity StockLotAuctions as projection on db.StockLotAuctions;
     entity StockLotInvitedDealers as projection on db.StockLotInvitedDealers;
@@ -147,6 +193,9 @@ service StockLotService {
         returns AuctionReferenceList;
 
     function getDashboardData() returns StockLotDashboardResult;
+
+    function getAuctionStockLotDetails(referenceNo: String(30))
+        returns AuctionStockLotDetails;
 
     function getReviewerAuctionBids(referenceNo: String(30),
                                     @Core.OptionalParameter: true
