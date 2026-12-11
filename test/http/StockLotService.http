@@ -415,9 +415,9 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 
-### uploadExcel
-# @name uploadExcel_POST
-POST {{server}}/odata/v4/stock-lot/uploadExcel
+### uploadStockLot
+# @name uploadStockLot_POST
+POST {{server}}/odata/v4/stock-lot/uploadStockLot
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 

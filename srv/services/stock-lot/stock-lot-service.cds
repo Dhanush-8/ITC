@@ -183,6 +183,11 @@ service StockLotService {
     }
 
     entity StockLots as projection on db.StockLots;
+    entity StockLotTypes as projection on db.StockLotTypes{
+        code,
+        name,
+        stockClass
+    }
     entity StockLotAuctions as projection on db.StockLotAuctions;
     entity StockLotInvitedDealers as projection on db.StockLotInvitedDealers;
 
@@ -217,7 +222,7 @@ service StockLotService {
                           customerId: String(40),
                           file: LargeString) returns BidSubmissionResult;
 
-    action uploadExcel(file: LargeString,
+    action uploadStockLot(file: LargeString,
                        fileName: String(255),
                        stockType: String(10),
                        invitedDealers: InvitedDealerInputs,
@@ -225,6 +230,6 @@ service StockLotService {
                        startDateTime: Timestamp,
                        validityEndDateTime: Timestamp) returns UploadResult;
 
-    action uploadStockLot(file: String);
+    
 
 }

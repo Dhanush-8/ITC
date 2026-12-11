@@ -41,7 +41,7 @@ There is no email step in this flow.
 
 ### Multipart HTTP upload
 
-`POST /stock-lot/uploadExcel` accepts multipart form data. The file must use the
+`POST /stock-lot/uploadStockLot` accepts multipart form data. The file must use the
 field name `file`. Other form fields are:
 
 | Field | Required | Meaning |
@@ -65,7 +65,7 @@ also returns HTTP 400.
 The same action is exposed at:
 
 ```http
-POST /odata/v4/stock-lot/uploadExcel
+POST /odata/v4/stock-lot/uploadStockLot
 Content-Type: application/json
 ```
 

@@ -11,7 +11,7 @@ function findUploadedFile(req) {
 }
 
 router.post(
-  "/uploadExcel",
+  "/uploadStockLot",
   cds.middlewares.context(),
   cds.middlewares.auth(),
   multipartUpload(),
@@ -33,7 +33,7 @@ router.post(
         }
       }
 
-      const result = await cds.services.StockLotService.send("uploadExcel", {
+      const result = await cds.services.StockLotService.send("uploadStockLot", {
         file: file.buffer.toString("base64"),
         fileName: file.originalname,
         stockType: req.body.stockType,

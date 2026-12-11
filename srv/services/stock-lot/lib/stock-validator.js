@@ -1,10 +1,3 @@
-const STOCK_CLASS_MAP = {
-  RB_ZOPN: "P",
-  RB_ZPRO: "O",
-  RB_ZPUC: "U",
-  RB_ZSLO: "S",
-};
-
 const SHORT_STOCK_TYPE_ALIASES = {
   ZOPN: "RB_ZOPN",
   ZPRO: "RB_ZPRO",
@@ -19,13 +12,12 @@ function normalizeStockType(value) {
   return SHORT_STOCK_TYPE_ALIASES[normalized] || normalized;
 }
 
-function validateStockRows(rows, selectedStockType) {
+function validateStockRows(rows, selectedStockType, stockTypeRecord) {
   const errors = [];
 
   const stockType = normalizeStockType(selectedStockType);
-  const stockClass = STOCK_CLASS_MAP[stockType];
 
-  if (!stockClass) {
+  if (!stockTypeRecord || stockTypeRecord.code !== stockType) {
     return [
       {
         excelRow: 0,
@@ -35,6 +27,8 @@ function validateStockRows(rows, selectedStockType) {
       },
     ];
   }
+
+  const stockClass = stockTypeRecord.stockClass;
 
   for (const row of rows) {
     row.stockType = stockType;

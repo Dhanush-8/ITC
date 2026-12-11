@@ -4,7 +4,10 @@ const ExcelJS = require("exceljs");
 const { validateAndReadExcel } = require("./lib/file-validator");
 const { parseExcel } = require("./lib/excel-parser");
 const { validateDuplicates } = require("./lib/duplicate-validator");
-const { validateStockRows } = require("./lib/stock-validator");
+const {
+  validateStockRows,
+  normalizeStockType,
+} = require("./lib/stock-validator");
 const { generateLotNumber } = require("./lib/lot-number-generator");
 const {
   generateReferenceNo,
@@ -27,6 +30,7 @@ module.exports = cds.service.impl(async function () {
     StockLotBids,
     StockLotBidHistory,
     StockLotUploadErrors,
+    StockLotTypes,
   } = cds.entities("itc.stockbidding");
 
   const updateAuctionStatuses = async (tx) => {
@@ -749,7 +753,7 @@ module.exports = cds.service.impl(async function () {
     req._.res.end(buffer);
   });
 
-  this.on("uploadExcel", async (req) => {
+  this.on("uploadStockLot", async (req) => {
     const {
       file,
       fileName,
@@ -857,7 +861,18 @@ module.exports = cds.service.impl(async function () {
       // 4. Stock type and mandatory field validation
       // --------------------------------------------------
 
-      const stockErrors = validateStockRows(rows, stockType);
+      const normalizedStockType = normalizeStockType(stockType);
+      const stockTypeRecord = await tx.run(
+        SELECT.one.from(StockLotTypes).where({
+          code: normalizedStockType,
+          active: true,
+        }),
+      );
+      const stockErrors = validateStockRows(
+        rows,
+        stockType,
+        stockTypeRecord,
+      );
 
       errors.push(...stockErrors);
 
@@ -929,7 +944,7 @@ module.exports = cds.service.impl(async function () {
 
             sales_office: row.sales_office,
 
-            stockType: row.stockType,
+            stockType_code: row.stockType,
 
             stockClass: row.stockClass,
 
