@@ -1,4 +1,5 @@
 const XLSX = require("xlsx");
+const STRING = require("../../../utils/constants/stocklot-strings");
 
 const REQUIRED_COLUMNS = {
   sloc: ["SLOC"],
@@ -89,7 +90,12 @@ function validateHeaders(headerIndexes) {
     .map(([field]) => field);
 
   if (missing.length > 0) {
-    throw new Error(`Missing required Excel columns: ${missing.join(", ")}`);
+    throw new Error(
+      STRING.ERRORS.EXCEL_MISSING_COLUMNS.replace(
+        "{columns}",
+        missing.join(", "),
+      ),
+    );
   }
 }
 
@@ -101,7 +107,7 @@ function getValue(row, headerIndexes, field) {
 function parseExcel(workbook) {
   const sheetName = workbook.SheetNames?.[0];
   if (!sheetName) {
-    throw new Error("Excel file does not contain any sheets");
+    throw new Error(STRING.ERRORS.EXCEL_NO_SHEETS);
   }
 
   const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
@@ -112,7 +118,7 @@ function parseExcel(workbook) {
   });
 
   if (data.length < 2) {
-    throw new Error("Excel file contains no data rows");
+    throw new Error(STRING.ERRORS.EXCEL_FILE_EMPTY);
   }
 
   const headers = data[0].map((value) => String(value ?? "").trim());

@@ -1,3 +1,5 @@
+const STRING = require("../../../utils/constants/stocklot-strings");
+
 const SHORT_STOCK_TYPE_ALIASES = {
   ZOPN: "RB_ZOPN",
   ZPRO: "RB_ZPRO",
@@ -23,7 +25,7 @@ function validateStockRows(rows, selectedStockType, stockTypeRecord) {
         excelRow: 0,
         fieldName: "stockType",
         errorCode: "INVALID_STOCK_TYPE",
-        message: "Please select a valid stock type",
+        message: STRING.ERRORS.INVALID_STOCK_TYPE,
       },
     ];
   }
@@ -35,23 +37,27 @@ function validateStockRows(rows, selectedStockType, stockTypeRecord) {
     row.stockClass = stockClass;
 
     if (!row.orderId) {
-      errors.push(makeError(row, "orderId", "order id is mandatory"));
+      errors.push(
+        makeError(row, "orderId", STRING.ERRORS.ORDER_ID_REQUIRED),
+      );
     }
 
     if (!row.item) {
-      errors.push(makeError(row, "item", "item is mandatory"));
+      errors.push(makeError(row, "item", STRING.ERRORS.ITEM_REQUIRED));
     }
 
     if (!row.age) {
-      errors.push(makeError(row, "age", "AGE is mandatory"));
+      errors.push(makeError(row, "age", STRING.ERRORS.AGE_REQUIRED));
     }
 
     if (!row.sloc) {
-      errors.push(makeError(row, "sloc", "SLOC is mandatory"));
+      errors.push(makeError(row, "sloc", STRING.ERRORS.SLOC_REQUIRED));
     }
 
     if (!row.materialNo) {
-      errors.push(makeError(row, "materialNo", "Material is mandatory"));
+      errors.push(
+        makeError(row, "materialNo", STRING.ERRORS.MATERIAL_REQUIRED),
+      );
     }
 
     if (["U", "S"].includes(stockClass)) {
@@ -99,7 +105,13 @@ function validateStockRows(rows, selectedStockType, stockTypeRecord) {
 
     for (const [field, label] of numericFields) {
       if (Number.isNaN(row[field])) {
-        errors.push(makeError(row, field, `${label} must be numeric`));
+        errors.push(
+          makeError(
+            row,
+            field,
+            STRING.ERRORS.FIELD_MUST_BE_NUMERIC.replace("{field}", label),
+          ),
+        );
       }
     }
   }
@@ -118,7 +130,14 @@ function requireFields(row, fields, errors) {
       Number.isNaN(value)
     ) {
       errors.push(
-        makeError(row, field, `${label} is mandatory for this material`),
+        makeError(
+          row,
+          field,
+          STRING.ERRORS.FIELD_REQUIRED_FOR_MATERIAL.replace(
+            "{field}",
+            label,
+          ),
+        ),
       );
     }
   }

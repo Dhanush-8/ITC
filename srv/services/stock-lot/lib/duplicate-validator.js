@@ -1,3 +1,5 @@
+const STRING = require("../../../utils/constants/stocklot-strings");
+
 function normalize(value) {
   return String(value ?? "")
     .trim()
@@ -32,8 +34,7 @@ function validateDuplicates(rows, existingRows = []) {
         excelRow: row.excelRow,
         fieldName: "orderId,item,age,sloc",
         errorCode: "DUPLICATE_STOCK_LOT",
-        message:
-          "Stock lot with the same Order ID, Item, Age, and SLOC already exists",
+        message: STRING.ERRORS.DUPLICATE_STOCK_LOT,
         sourceValue: key,
       });
     }

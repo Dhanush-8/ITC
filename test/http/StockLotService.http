@@ -16,158 +16,89 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "29120384-bac1-461f-9230-876f68e18965",
-  "lotNumber": "lotNumber-29120384",
-  "machine": "machine-29120384",
-  "sloc": "sloc-29120384",
-  "category": "category-29120384",
-  "orderId": "orderId-29120384",
-  "item": "m-29120384",
-  "materialNo": "materialNo-29120384",
-  "type_code": "type_code-29120384",
-  "packing": "packing-29120384",
-  "gsm": 4412126396.969,
-  "width": 7119522820.863,
-  "length": 9775089493.274,
-  "roll_od": 6336962242.567,
-  "coreType": "coreType-29120384",
-  "rollsPerPack": 7918374529.968,
-  "net_wt": 2095446464.347,
-  "age": "age-29120384",
-  "prod_code": "prod_code-29120384",
-  "sales_office": "sales_office-29120384",
-  "stockType": "RB_ZPRO",
-  "stockClass": "4",
-  "aval_qty": 5841714509.497,
-  "grood_wt": 2847682804.891,
-  "sto_no": "sto_no-29120384",
-  "plant": "t-29120384",
-  "description": "description-29120384"
+  "ID": "14937987-b798-4dbf-82c3-2da9ba313bc4",
+  "lotNumber": "lotNumber-14937987",
+  "machine": "machine-14937987",
+  "sloc": "sloc-14937987",
+  "category": "category-14937987",
+  "orderId": "orderId-14937987",
+  "item": "m-14937987",
+  "materialNo": "materialNo-14937987",
+  "type_code": "type_code-14937987",
+  "packing": "packing-14937987",
+  "gsm": 827313824.594,
+  "width": 3124260988.913,
+  "length": 6228032338.804,
+  "roll_od": 3915799847.757,
+  "coreType": "coreType-14937987",
+  "rollsPerPack": 5084744029.155,
+  "net_wt": 7201965081.855,
+  "age": "age-14937987",
+  "prod_code": "prod_code-14937987",
+  "sales_office": "sales_office-14937987",
+  "stockType": {
+    "code": "ockLotTypes-26168632"
+  },
+  "stockClass": "7",
+  "aval_qty": 6449622370.291,
+  "grood_wt": 480370266.82,
+  "sto_no": "sto_no-14937987",
+  "plant": "t-14937987",
+  "description": "description-14937987"
 }
 
 
 ### StockLots
 # @name StockLots_PATCH
-PATCH {{server}}/odata/v4/stock-lot/StockLots/29120384-bac1-461f-9230-876f68e18965
+PATCH {{server}}/odata/v4/stock-lot/StockLots/14937987-b798-4dbf-82c3-2da9ba313bc4
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "29120384-bac1-461f-9230-876f68e18965",
-  "lotNumber": "lotNumber-29120384",
-  "machine": "machine-29120384",
-  "sloc": "sloc-29120384",
-  "category": "category-29120384",
-  "orderId": "orderId-29120384",
-  "item": "m-29120384",
-  "materialNo": "materialNo-29120384",
-  "type_code": "type_code-29120384",
-  "packing": "packing-29120384",
-  "gsm": 4412126396.969,
-  "width": 7119522820.863,
-  "length": 9775089493.274,
-  "roll_od": 6336962242.567,
-  "coreType": "coreType-29120384",
-  "rollsPerPack": 7918374529.968,
-  "net_wt": 2095446464.347,
-  "age": "age-29120384",
-  "prod_code": "prod_code-29120384",
-  "sales_office": "sales_office-29120384",
-  "stockType": "RB_ZPRO",
-  "stockClass": "4",
-  "aval_qty": 5841714509.497,
-  "grood_wt": 2847682804.891,
-  "sto_no": "sto_no-29120384",
-  "plant": "t-29120384",
-  "description": "description-29120384"
+  "ID": "14937987-b798-4dbf-82c3-2da9ba313bc4",
+  "lotNumber": "lotNumber-14937987",
+  "machine": "machine-14937987",
+  "sloc": "sloc-14937987",
+  "category": "category-14937987",
+  "orderId": "orderId-14937987",
+  "item": "m-14937987",
+  "materialNo": "materialNo-14937987",
+  "type_code": "type_code-14937987",
+  "packing": "packing-14937987",
+  "gsm": 827313824.594,
+  "width": 3124260988.913,
+  "length": 6228032338.804,
+  "roll_od": 3915799847.757,
+  "coreType": "coreType-14937987",
+  "rollsPerPack": 5084744029.155,
+  "net_wt": 7201965081.855,
+  "age": "age-14937987",
+  "prod_code": "prod_code-14937987",
+  "sales_office": "sales_office-14937987",
+  "stockType": {
+    "code": "ockLotTypes-26168632"
+  },
+  "stockClass": "7",
+  "aval_qty": 6449622370.291,
+  "grood_wt": 480370266.82,
+  "sto_no": "sto_no-14937987",
+  "plant": "t-14937987",
+  "description": "description-14937987"
 }
 
 
 ### StockLots
 # @name StockLots_DELETE
-DELETE {{server}}/odata/v4/stock-lot/StockLots/29120384-bac1-461f-9230-876f68e18965
+DELETE {{server}}/odata/v4/stock-lot/StockLots/14937987-b798-4dbf-82c3-2da9ba313bc4
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 
 ### StockLotAuctions
 # @name StockLotAuctions_GET
-GET {{server}}/odata/v4/stock-lot/StockLotAuctions('202612-699C552ED8C24782B30F')?$expand=lots,invitedDealers($count=true)
-# Authorization: Basic {{username}}:{{password}}
+GET {{server}}/odata/v4/stock-lot/StockLotAuctions
+Authorization: Basic {{username}}:{{password}}
 
-### Invited dealer reads auction stock lots
-# @name getSlotAuction_GET
-GET {{server}}/odata/v4/stock-lot/getSlotAuction(referenceNo='202612-699C552ED8C24782B30F',customerId='1')
-# Authorization: Basic {{username}}:{{password}}
-
-### Dealer reads reference numbers for open auctions
-# @name getOpenAuctionReferences_GET
-GET {{server}}/odata/v4/stock-lot/getOpenAuctionReferences(customerId='1')
-# Authorization: Basic {{username}}:{{password}}
-
-### Reviewer views all auction lots and invited customer bids
-# @name getReviewerAuctionBidsAll_GET
-GET {{server}}/odata/v4/stock-lot/getReviewerAuctionBids(referenceNo='202612-699C552ED8C24782B30F')
-# Authorization: Basic {{username}}:{{password}}
-
-### Reviewer views auction lots for one customer
-# @name getReviewerAuctionBidsByCustomer_GET
-GET {{server}}/odata/v4/stock-lot/getReviewerAuctionBids(referenceNo='202612-699C552ED8C24782B30F',customerId='1')
-# Authorization: Basic {{username}}:{{password}}
-
-### Reviewer approves one customer's bid for a stock lot
-# @name approveBid_POST
-POST {{server}}/odata/v4/stock-lot/approveBid
-Content-Type: application/json
-# Authorization: Basic {{username}}:{{password}}
-
-{
-  "referenceNo": "202612-699C552ED8C24782B30F",
-  "customerId": "1",
-  "stockLotID": "29120384-bac1-461f-9230-876f68e18965"
-}
-
-### Invited dealer downloads editable bid workbook
-# @name downloadBidExcel_GET
-GET {{server}}/stock-lot/downloadBidExcel?referenceNo=202612-699C552ED8C24782B30F&customerId=1
-# Authorization: Basic {{username}}:{{password}}
-
-### Invited dealer submits or updates a bid
-# @name submitBid_POST
-POST {{server}}/odata/v4/stock-lot/submitBid
-Content-Type: application/json
-# Authorization: Basic {{username}}:{{password}}
-
-{
-  "referenceNo": "202612-699C552ED8C24782B30F",
-  "customerId": "CUSTOMER-001",
-  "bids": [
-    {
-      "stockLotID": "29120384-bac1-461f-9230-876f68e18965",
-      "bidPrice": 150.00,
-      "bidQty": 25.000,
-      "deliveryAddress": "Dealer delivery address"
-    },
-    {
-      "stockLotID": "29120385-cf3f-48de-9847-5ae0ac1e10a5",
-      "bidPrice": 155.00,
-      "bidQty": 20.000,
-      "deliveryAddress": "Alternate delivery address"
-    }
-  ]
-}
-
-### Invited dealer uploads completed bid workbook
-# @name uploadBidExcel_POST
-POST {{server}}/odata/v4/stock-lot/uploadBidExcel
-Content-Type: application/json
-# Authorization: Basic {{username}}:{{password}}
-
-{
-  "referenceNo": "202612-699C552ED8C24782B30F",
-  "customerId": "1",
-  "file": "<base64-encoded-xlsx-workbook>"
-}
 
 ### StockLotAuctions
 # @name StockLotAuctions_POST
@@ -176,94 +107,98 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "referenceNo": "StockLotAuctions-23513630",
-  "uploadedAt": "2003-01-25T00:00:00.000Z",
-  "startDateTime": "2016-09-14T00:00:00.000Z",
-  "validityEndDateTime": "2006-11-06T00:00:00.000Z",
-  "bidsReceived": 23,
-  "status": "status-23513630",
+  "referenceNo": "StockLotAuctions-27554419",
+  "uploadedAt": "2015-01-05T00:00:00.000Z",
+  "startDateTime": "2009-12-27T00:00:00.000Z",
+  "validityEndDateTime": "2017-01-03T00:00:00.000Z",
+  "bidsReceived": 92,
+  "status": "status-27554419",
   "lots": [
     {
-      "ID": "29120384-bac1-461f-9230-876f68e18965",
-      "lotNumber": "lotNumber-29120384",
-      "machine": "machine-29120384",
-      "sloc": "sloc-29120384",
-      "category": "category-29120384",
-      "orderId": "orderId-29120384",
-      "item": "m-29120384",
-      "materialNo": "materialNo-29120384",
-      "type_code": "type_code-29120384",
-      "packing": "packing-29120384",
-      "gsm": 4412126396.969,
-      "width": 7119522820.863,
-      "length": 9775089493.274,
-      "roll_od": 6336962242.567,
-      "coreType": "coreType-29120384",
-      "rollsPerPack": 7918374529.968,
-      "net_wt": 2095446464.347,
-      "age": "age-29120384",
-      "prod_code": "prod_code-29120384",
-      "sales_office": "sales_office-29120384",
-      "stockType": "RB_ZPRO",
-      "stockClass": "4",
-      "aval_qty": 5841714509.497,
-      "grood_wt": 2847682804.891,
-      "sto_no": "sto_no-29120384",
-      "plant": "t-29120384",
-      "description": "description-29120384"
+      "ID": "14937987-b798-4dbf-82c3-2da9ba313bc4",
+      "lotNumber": "lotNumber-14937987",
+      "machine": "machine-14937987",
+      "sloc": "sloc-14937987",
+      "category": "category-14937987",
+      "orderId": "orderId-14937987",
+      "item": "m-14937987",
+      "materialNo": "materialNo-14937987",
+      "type_code": "type_code-14937987",
+      "packing": "packing-14937987",
+      "gsm": 827313824.594,
+      "width": 3124260988.913,
+      "length": 6228032338.804,
+      "roll_od": 3915799847.757,
+      "coreType": "coreType-14937987",
+      "rollsPerPack": 5084744029.155,
+      "net_wt": 7201965081.855,
+      "age": "age-14937987",
+      "prod_code": "prod_code-14937987",
+      "sales_office": "sales_office-14937987",
+      "stockType": {
+        "code": "ockLotTypes-26168632"
+      },
+      "stockClass": "7",
+      "aval_qty": 6449622370.291,
+      "grood_wt": 480370266.82,
+      "sto_no": "sto_no-14937987",
+      "plant": "t-14937987",
+      "description": "description-14937987"
     },
     {
-      "ID": "29120385-cf3f-48de-9847-5ae0ac1e10a5",
-      "lotNumber": "lotNumber-29120385",
-      "machine": "machine-29120385",
-      "sloc": "sloc-29120385",
-      "category": "category-29120385",
-      "orderId": "orderId-29120385",
-      "item": "m-29120385",
-      "materialNo": "materialNo-29120385",
-      "type_code": "type_code-29120385",
-      "packing": "packing-29120385",
-      "gsm": 6071779290.078,
-      "width": 734812893.376,
-      "length": 1918877809.658,
-      "roll_od": 7731244303.013,
-      "coreType": "coreType-29120385",
-      "rollsPerPack": 2986686439.507,
-      "net_wt": 9532821942.591,
-      "age": "age-29120385",
-      "prod_code": "prod_code-29120385",
-      "sales_office": "sales_office-29120385",
-      "stockType": "RB_ZPRO",
-      "stockClass": "5",
-      "aval_qty": 9797968703.757,
-      "grood_wt": 7623104943.633,
-      "sto_no": "sto_no-29120385",
-      "plant": "t-29120385",
-      "description": "description-29120385",
-      "createdAt": "2006-07-19T00:00:00.000Z",
-      "createdBy": "createdBy.hc5fl@example.net",
-      "modifiedAt": "2019-08-03T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.hc5fl@example.com"
+      "ID": "14937988-78bb-4a58-bad7-270ad6d848d7",
+      "lotNumber": "lotNumber-14937988",
+      "machine": "machine-14937988",
+      "sloc": "sloc-14937988",
+      "category": "category-14937988",
+      "orderId": "orderId-14937988",
+      "item": "m-14937988",
+      "materialNo": "materialNo-14937988",
+      "type_code": "type_code-14937988",
+      "packing": "packing-14937988",
+      "gsm": 6431661718.001,
+      "width": 2739303009.242,
+      "length": 2518546951.727,
+      "roll_od": 4911745412.482,
+      "coreType": "coreType-14937988",
+      "rollsPerPack": 7174471949.71,
+      "net_wt": 8359466510.94,
+      "age": "age-14937988",
+      "prod_code": "prod_code-14937988",
+      "sales_office": "sales_office-14937988",
+      "stockType": {
+        "code": "ockLotTypes-26168632"
+      },
+      "stockClass": "8",
+      "aval_qty": 1991178632.441,
+      "grood_wt": 4069982123.374,
+      "sto_no": "sto_no-14937988",
+      "plant": "t-14937988",
+      "description": "description-14937988",
+      "createdAt": "2000-08-16T00:00:00.000Z",
+      "createdBy": "createdBy.8w684@example.org",
+      "modifiedAt": "2006-07-20T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.8w684@example.org"
     }
   ],
   "invitedDealers": [
     {
-      "ID": "32289594-469c-4068-b66f-72e097c17260",
-      "customerId": "customerId-3228959",
-      "customerName": "customerName-3228959",
-      "createdAt": "2023-12-24T00:00:00.000Z",
-      "createdBy": "createdBy.1x7hb@example.org",
-      "modifiedAt": "2013-02-04T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.1x7hb@example.net"
+      "ID": "2453314c-4c83-4a68-aa76-dbf6b56b6539",
+      "customerId": "customerId-2453314",
+      "customerName": "customerName-2453314",
+      "createdAt": "2011-06-24T00:00:00.000Z",
+      "createdBy": "createdBy.1gkzm@example.net",
+      "modifiedAt": "2021-11-24T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.1gkzm@example.com"
     },
     {
-      "ID": "3228960e-d055-472d-9dda-018ec6876708",
-      "customerId": "customerId-3228960",
-      "customerName": "customerName-3228960",
-      "createdAt": "2022-12-16T00:00:00.000Z",
-      "createdBy": "createdBy.1x7hc@example.net",
-      "modifiedAt": "2021-03-31T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.1x7hc@example.com"
+      "ID": "24533152-558b-41b1-ab93-0f9942c2e6e5",
+      "customerId": "customerId-2453315",
+      "customerName": "customerName-2453315",
+      "createdAt": "2007-03-18T00:00:00.000Z",
+      "createdBy": "createdBy.1gkzn@example.org",
+      "modifiedAt": "2013-04-30T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.1gkzn@example.org"
     }
   ]
 }
@@ -271,99 +206,103 @@ Authorization: Basic {{username}}:{{password}}
 
 ### StockLotAuctions
 # @name StockLotAuctions_PATCH
-PATCH {{server}}/odata/v4/stock-lot/StockLotAuctions(referenceNo='StockLotAuctions-23513630')
+PATCH {{server}}/odata/v4/stock-lot/StockLotAuctions(referenceNo='StockLotAuctions-27554419')
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "referenceNo": "StockLotAuctions-23513630",
-  "uploadedAt": "2003-01-25T00:00:00.000Z",
-  "startDateTime": "2016-09-14T00:00:00.000Z",
-  "validityEndDateTime": "2006-11-06T00:00:00.000Z",
-  "bidsReceived": 23,
-  "status": "status-23513630",
+  "referenceNo": "StockLotAuctions-27554419",
+  "uploadedAt": "2015-01-05T00:00:00.000Z",
+  "startDateTime": "2009-12-27T00:00:00.000Z",
+  "validityEndDateTime": "2017-01-03T00:00:00.000Z",
+  "bidsReceived": 92,
+  "status": "status-27554419",
   "lots": [
     {
-      "ID": "29120384-bac1-461f-9230-876f68e18965",
-      "lotNumber": "lotNumber-29120384",
-      "machine": "machine-29120384",
-      "sloc": "sloc-29120384",
-      "category": "category-29120384",
-      "orderId": "orderId-29120384",
-      "item": "m-29120384",
-      "materialNo": "materialNo-29120384",
-      "type_code": "type_code-29120384",
-      "packing": "packing-29120384",
-      "gsm": 4412126396.969,
-      "width": 7119522820.863,
-      "length": 9775089493.274,
-      "roll_od": 6336962242.567,
-      "coreType": "coreType-29120384",
-      "rollsPerPack": 7918374529.968,
-      "net_wt": 2095446464.347,
-      "age": "age-29120384",
-      "prod_code": "prod_code-29120384",
-      "sales_office": "sales_office-29120384",
-      "stockType": "RB_ZPRO",
-      "stockClass": "4",
-      "aval_qty": 5841714509.497,
-      "grood_wt": 2847682804.891,
-      "sto_no": "sto_no-29120384",
-      "plant": "t-29120384",
-      "description": "description-29120384"
+      "ID": "14937987-b798-4dbf-82c3-2da9ba313bc4",
+      "lotNumber": "lotNumber-14937987",
+      "machine": "machine-14937987",
+      "sloc": "sloc-14937987",
+      "category": "category-14937987",
+      "orderId": "orderId-14937987",
+      "item": "m-14937987",
+      "materialNo": "materialNo-14937987",
+      "type_code": "type_code-14937987",
+      "packing": "packing-14937987",
+      "gsm": 827313824.594,
+      "width": 3124260988.913,
+      "length": 6228032338.804,
+      "roll_od": 3915799847.757,
+      "coreType": "coreType-14937987",
+      "rollsPerPack": 5084744029.155,
+      "net_wt": 7201965081.855,
+      "age": "age-14937987",
+      "prod_code": "prod_code-14937987",
+      "sales_office": "sales_office-14937987",
+      "stockType": {
+        "code": "ockLotTypes-26168632"
+      },
+      "stockClass": "7",
+      "aval_qty": 6449622370.291,
+      "grood_wt": 480370266.82,
+      "sto_no": "sto_no-14937987",
+      "plant": "t-14937987",
+      "description": "description-14937987"
     },
     {
-      "ID": "29120385-cf3f-48de-9847-5ae0ac1e10a5",
-      "lotNumber": "lotNumber-29120385",
-      "machine": "machine-29120385",
-      "sloc": "sloc-29120385",
-      "category": "category-29120385",
-      "orderId": "orderId-29120385",
-      "item": "m-29120385",
-      "materialNo": "materialNo-29120385",
-      "type_code": "type_code-29120385",
-      "packing": "packing-29120385",
-      "gsm": 6071779290.078,
-      "width": 734812893.376,
-      "length": 1918877809.658,
-      "roll_od": 7731244303.013,
-      "coreType": "coreType-29120385",
-      "rollsPerPack": 2986686439.507,
-      "net_wt": 9532821942.591,
-      "age": "age-29120385",
-      "prod_code": "prod_code-29120385",
-      "sales_office": "sales_office-29120385",
-      "stockType": "RB_ZPRO",
-      "stockClass": "5",
-      "aval_qty": 9797968703.757,
-      "grood_wt": 7623104943.633,
-      "sto_no": "sto_no-29120385",
-      "plant": "t-29120385",
-      "description": "description-29120385",
-      "createdAt": "2006-07-19T00:00:00.000Z",
-      "createdBy": "createdBy.hc5fl@example.net",
-      "modifiedAt": "2019-08-03T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.hc5fl@example.com"
+      "ID": "14937988-78bb-4a58-bad7-270ad6d848d7",
+      "lotNumber": "lotNumber-14937988",
+      "machine": "machine-14937988",
+      "sloc": "sloc-14937988",
+      "category": "category-14937988",
+      "orderId": "orderId-14937988",
+      "item": "m-14937988",
+      "materialNo": "materialNo-14937988",
+      "type_code": "type_code-14937988",
+      "packing": "packing-14937988",
+      "gsm": 6431661718.001,
+      "width": 2739303009.242,
+      "length": 2518546951.727,
+      "roll_od": 4911745412.482,
+      "coreType": "coreType-14937988",
+      "rollsPerPack": 7174471949.71,
+      "net_wt": 8359466510.94,
+      "age": "age-14937988",
+      "prod_code": "prod_code-14937988",
+      "sales_office": "sales_office-14937988",
+      "stockType": {
+        "code": "ockLotTypes-26168632"
+      },
+      "stockClass": "8",
+      "aval_qty": 1991178632.441,
+      "grood_wt": 4069982123.374,
+      "sto_no": "sto_no-14937988",
+      "plant": "t-14937988",
+      "description": "description-14937988",
+      "createdAt": "2000-08-16T00:00:00.000Z",
+      "createdBy": "createdBy.8w684@example.org",
+      "modifiedAt": "2006-07-20T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.8w684@example.org"
     }
   ],
   "invitedDealers": [
     {
-      "ID": "32289594-469c-4068-b66f-72e097c17260",
-      "customerId": "customerId-3228959",
-      "customerName": "customerName-3228959",
-      "createdAt": "2023-12-24T00:00:00.000Z",
-      "createdBy": "createdBy.1x7hb@example.org",
-      "modifiedAt": "2013-02-04T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.1x7hb@example.net"
+      "ID": "2453314c-4c83-4a68-aa76-dbf6b56b6539",
+      "customerId": "customerId-2453314",
+      "customerName": "customerName-2453314",
+      "createdAt": "2011-06-24T00:00:00.000Z",
+      "createdBy": "createdBy.1gkzm@example.net",
+      "modifiedAt": "2021-11-24T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.1gkzm@example.com"
     },
     {
-      "ID": "3228960e-d055-472d-9dda-018ec6876708",
-      "customerId": "customerId-3228960",
-      "customerName": "customerName-3228960",
-      "createdAt": "2022-12-16T00:00:00.000Z",
-      "createdBy": "createdBy.1x7hc@example.net",
-      "modifiedAt": "2021-03-31T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.1x7hc@example.com"
+      "ID": "24533152-558b-41b1-ab93-0f9942c2e6e5",
+      "customerId": "customerId-2453315",
+      "customerName": "customerName-2453315",
+      "createdAt": "2007-03-18T00:00:00.000Z",
+      "createdBy": "createdBy.1gkzn@example.org",
+      "modifiedAt": "2013-04-30T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.1gkzn@example.org"
     }
   ]
 }
@@ -371,7 +310,7 @@ Authorization: Basic {{username}}:{{password}}
 
 ### StockLotAuctions
 # @name StockLotAuctions_DELETE
-DELETE {{server}}/odata/v4/stock-lot/StockLotAuctions(referenceNo='StockLotAuctions-23513630')
+DELETE {{server}}/odata/v4/stock-lot/StockLotAuctions(referenceNo='StockLotAuctions-27554419')
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
@@ -389,51 +328,156 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "32289594-469c-4068-b66f-72e097c17260",
-  "customerId": "customerId-3228959",
-  "customerName": "customerName-3228959"
+  "ID": "2453314c-4c83-4a68-aa76-dbf6b56b6539",
+  "customerId": "customerId-2453314",
+  "customerName": "customerName-2453314"
 }
 
 
 ### StockLotInvitedDealers
 # @name StockLotInvitedDealers_PATCH
-PATCH {{server}}/odata/v4/stock-lot/StockLotInvitedDealers/32289594-469c-4068-b66f-72e097c17260
+PATCH {{server}}/odata/v4/stock-lot/StockLotInvitedDealers/2453314c-4c83-4a68-aa76-dbf6b56b6539
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "32289594-469c-4068-b66f-72e097c17260",
-  "customerId": "customerId-3228959",
-  "customerName": "customerName-3228959"
+  "ID": "2453314c-4c83-4a68-aa76-dbf6b56b6539",
+  "customerId": "customerId-2453314",
+  "customerName": "customerName-2453314"
 }
 
 
 ### StockLotInvitedDealers
 # @name StockLotInvitedDealers_DELETE
-DELETE {{server}}/odata/v4/stock-lot/StockLotInvitedDealers/32289594-469c-4068-b66f-72e097c17260
+DELETE {{server}}/odata/v4/stock-lot/StockLotInvitedDealers/2453314c-4c83-4a68-aa76-dbf6b56b6539
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 
-### uploadStockLot
-# @name uploadStockLot_POST
-POST {{server}}/odata/v4/stock-lot/uploadStockLot
+### StockLotTypes
+# @name StockLotTypes_GET
+GET {{server}}/odata/v4/stock-lot/StockLotTypes
+Authorization: Basic {{username}}:{{password}}
+
+
+### StockLotTypes
+# @name StockLotTypes_POST
+POST {{server}}/odata/v4/stock-lot/StockLotTypes
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "file": "file-29290672",
-  "fileName": "fileName-29290672",
-  "stockType": "e-29290672",
-  "invitedDealers": [
+  "code": "ockLotTypes-26168632",
+  "name": "name-26168632",
+  "stockClass": "2"
+}
+
+
+### StockLotTypes
+# @name StockLotTypes_PATCH
+PATCH {{server}}/odata/v4/stock-lot/StockLotTypes(code='ockLotTypes-26168632')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "code": "ockLotTypes-26168632",
+  "name": "name-26168632",
+  "stockClass": "2"
+}
+
+
+### StockLotTypes
+# @name StockLotTypes_DELETE
+DELETE {{server}}/odata/v4/stock-lot/StockLotTypes(code='ockLotTypes-26168632')
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### getSlotAuction
+# @name getSlotAuction_GET
+GET {{server}}/odata/v4/stock-lot/getSlotAuction(referenceNo='referenceNo-23301756',customerId='customerId-23301756')
+Authorization: Basic {{username}}:{{password}}
+
+
+### getOpenAuctionReferences
+# @name getOpenAuctionReferences_GET
+GET {{server}}/odata/v4/stock-lot/getOpenAuctionReferences(customerId='customerId-24400133')
+Authorization: Basic {{username}}:{{password}}
+
+
+### getDashboardData
+# @name getDashboardData_GET
+GET {{server}}/odata/v4/stock-lot/getDashboardData()
+Authorization: Basic {{username}}:{{password}}
+
+
+### getAuctionStockLotDetails
+# @name getAuctionStockLotDetails_GET
+GET {{server}}/odata/v4/stock-lot/getAuctionStockLotDetails(referenceNo='referenceNo-1243459')
+Authorization: Basic {{username}}:{{password}}
+
+
+### getReviewerAuctionBids
+# @name getReviewerAuctionBids_GET
+GET {{server}}/odata/v4/stock-lot/getReviewerAuctionBids(referenceNo='referenceNo-22678074',customerId='customerId-22678074')
+Authorization: Basic {{username}}:{{password}}
+
+
+### submitBid
+# @name submitBid_POST
+POST {{server}}/odata/v4/stock-lot/submitBid
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "referenceNo": "referenceNo-19411540",
+  "customerId": "customerId-19411540",
+  "bids": [
     {
-      "customerId": "customerId-29290672",
-      "customerName": "customerName-29290672"
+      "stockLotID": "19411540-703f-42d0-b01c-b942c3b40307",
+      "bidPrice": 5421130105856.15,
+      "bidQty": 8629238208.52,
+      "deliveryAddress": "deliveryAddress-19411540"
     }
-  ],
-  "plant": "t-29290672",
-  "startDateTime": "2017-04-21T00:00:00.000Z",
-  "validityEndDateTime": "2009-05-04T00:00:00.000Z"
+  ]
+}
+
+
+### approveBid
+# @name approveBid_POST
+POST {{server}}/odata/v4/stock-lot/approveBid
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "referenceNo": "referenceNo-12865818",
+  "customerId": "customerId-12865818",
+  "stockLotID": "12865818-dc06-4287-8594-d05e14722304"
+}
+
+
+### exportstocklotbid
+# @name exportstocklotbid_POST
+POST {{server}}/odata/v4/stock-lot/exportstocklotbid
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "referenceNo": "referenceNo-17766472",
+  "customerId": "customerId-17766472"
+}
+
+
+### importstocklotbid
+# @name importstocklotbid_POST
+POST {{server}}/odata/v4/stock-lot/importstocklotbid
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "referenceNo": "referenceNo-11268615",
+  "customerId": "customerId-11268615",
+  "file": "file-11268615"
 }
 
 
@@ -444,5 +488,16 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "file": "file-10142882"
+  "file": "file-12093333",
+  "fileName": "fileName-12093333",
+  "stockType": "e-12093333",
+  "invitedDealers": [
+    {
+      "customerId": "customerId-12093333",
+      "customerName": "customerName-12093333"
+    }
+  ],
+  "plant": "t-12093333",
+  "startDateTime": "2011-08-27T00:00:00.000Z",
+  "validityEndDateTime": "2022-03-21T00:00:00.000Z"
 }

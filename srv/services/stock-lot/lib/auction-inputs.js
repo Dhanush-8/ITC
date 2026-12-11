@@ -1,9 +1,10 @@
 const XLSX = require("xlsx");
 const { randomUUID } = require("node:crypto");
+const STRING = require("../../../utils/constants/stocklot-strings");
 
 function normalizeInvitedDealers(value) {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new Error("At least one invited dealer is required");
+    throw new Error(STRING.ERRORS.NO_INVITED_DEALERS);
   }
 
   const seenCustomerIds = new Set();
@@ -13,12 +14,20 @@ function normalizeInvitedDealers(value) {
 
     if (!customerId || !customerName) {
       throw new Error(
-        `Invited dealer ${index + 1} must include a customer ID and name`,
+        STRING.ERRORS.INVITED_DEALER_REQUIRED.replace(
+          "{index}",
+          String(index + 1),
+        ),
       );
     }
 
     if (seenCustomerIds.has(customerId)) {
-      throw new Error(`Customer ${customerId} was invited more than once`);
+      throw new Error(
+        STRING.ERRORS.DUPLICATE_INVITED_DEALER.replace(
+          "{customerId}",
+          customerId,
+        ),
+      );
     }
 
     seenCustomerIds.add(customerId);
@@ -35,7 +44,7 @@ function generateReferenceNo(uploadedAt) {
 function parseBidWorkbook(workbook) {
   const sheetName = workbook.SheetNames?.[0];
   if (!sheetName) {
-    throw new Error("Bid workbook does not contain any sheets");
+    throw new Error(STRING.ERRORS.BID_WORKBOOK_NO_SHEETS);
   }
 
   const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
@@ -46,7 +55,7 @@ function parseBidWorkbook(workbook) {
   });
 
   if (rows.length < 2) {
-    throw new Error("The bid workbook contains no rows");
+    throw new Error(STRING.ERRORS.BID_WORKBOOK_NO_ROWS);
   }
 
   const headers = rows[0].map((value) =>
@@ -67,7 +76,10 @@ function parseBidWorkbook(workbook) {
 
   if (missingHeaders.length > 0) {
     throw new Error(
-      `Bid workbook is missing required columns: ${missingHeaders.join(", ")}`,
+      STRING.ERRORS.BID_WORKBOOK_MISSING_COLUMNS.replace(
+        "{columns}",
+        missingHeaders.join(", "),
+      ),
     );
   }
 

@@ -95,12 +95,17 @@ service StockLotService {
         bidModifiedAt       : Timestamp;
     }
 
-    type ReviewerAuctionLotDetailsList : array of ReviewerAuctionLotDetails;
-
-    type BidWorkbookDownload {
-        fileName    : String(255);
-        fileContent : LargeString;
+    type ReviewerAuctionLotDetailsList : {
+       lots :  array of ReviewerAuctionLotDetails;
+        totalInvitedDealers : Integer;
+        totalBidsReceived   : Integer;
+        status              : String(30);
     }
+
+      function getReviewerAuctionBids(referenceNo: String(30),
+                                    @Core.OptionalParameter: true
+                                    customerId: String(40))
+        returns ReviewerAuctionLotDetailsList;
 
     type AuctionReference {
         referenceNo : String(30);
@@ -174,6 +179,8 @@ service StockLotService {
 
     type AuctionStockLotDetailList : array of AuctionStockLotDetail;
 
+    
+
     type AuctionStockLotDetails {
         referenceNo         : String(30);
         status              : String(30);
@@ -197,15 +204,12 @@ service StockLotService {
     function getOpenAuctionReferences(customerId: String(40))
         returns AuctionReferenceList;
 
-    function getDashboardData() returns StockLotDashboardResult;
+    function getstocklotdashboard() returns StockLotDashboardResult;
 
     function getAuctionStockLotDetails(referenceNo: String(30))
         returns AuctionStockLotDetails;
 
-    function getReviewerAuctionBids(referenceNo: String(30),
-                                    @Core.OptionalParameter: true
-                                    customerId: String(40))
-        returns ReviewerAuctionLotDetailsList;
+  
 
     action submitBid(referenceNo: String(30),
                      customerId: String(40),
@@ -215,10 +219,10 @@ service StockLotService {
                       customerId: String(40),
                       stockLotID: UUID) returns BidApprovalResult;
 
-    action downloadBidExcel(referenceNo: String(30),
-                            customerId: String(40)) returns BidWorkbookDownload;
+    function exportstocklotbid(referenceNo: String(30),
+                              customerId: String(40)) returns LargeBinary;
 
-    action uploadBidExcel(referenceNo: String(30),
+    action importstocklotbid(referenceNo: String(30),
                           customerId: String(40),
                           file: LargeString) returns BidSubmissionResult;
 

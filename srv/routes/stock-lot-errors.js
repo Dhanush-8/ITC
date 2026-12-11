@@ -1,3 +1,9 @@
+const STRING = require("../utils/constants/stocklot-strings");
+
+function formatMessage(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
+}
+
 function getErrorDetails(error) {
   if (
     typeof error?.details !== "string" &&
@@ -58,21 +64,29 @@ function formatDetail(detail = {}) {
     if (code === "ASSERT_DATA_TYPE") {
       const received = describeValue(detail.args?.[0]);
       const expected = detail.args?.[1] || "the expected data type";
-      message = `${field} received ${received}; expected ${expected}`;
+      message = formatMessage(STRING.ERRORS.FIELD_RECEIVED_EXPECTED, {
+        field,
+        received,
+        expected,
+      });
       if (expected === "Timestamp") {
-        message +=
-          " in ISO 8601 format (for example 2026-12-09T00:00:00.000Z)";
+        message += STRING.ERRORS.TIMESTAMP_FORMAT_HINT;
       }
     } else if (code === "ASSERT_NOT_NULL") {
-      message = `${field} is required`;
+      message = formatMessage(STRING.ERRORS.FIELD_REQUIRED, { field });
     } else if (code === "ASSERT_ENUM") {
-      message = `${field} has an unsupported value`;
+      message = formatMessage(STRING.ERRORS.FIELD_UNSUPPORTED_VALUE, {
+        field,
+      });
     } else if (code === "ASSERT_RANGE") {
-      message = `${field} is outside the allowed range`;
+      message = formatMessage(STRING.ERRORS.FIELD_OUTSIDE_RANGE, { field });
     } else if (code === "ASSERT_FORMAT") {
-      message = `${field} has an invalid format`;
+      message = formatMessage(STRING.ERRORS.FIELD_INVALID_FORMAT, { field });
     } else {
-      message = `${field} failed validation (${code})`;
+      message = formatMessage(STRING.ERRORS.FIELD_VALIDATION_FAILED, {
+        field,
+        code,
+      });
     }
   }
 
@@ -88,8 +102,8 @@ function formatStockLotError(error) {
     status,
     body: {
       error: aggregateValidationError
-        ? "Request validation failed"
-        : error?.message || "Stock-lot request failed",
+        ? STRING.ERRORS.REQUEST_VALIDATION_FAILED
+        : error?.message || STRING.ERRORS.REQUEST_FAILED,
       code: aggregateValidationError
         ? "INVALID_REQUEST"
         : error?.code || (status < 500 ? "INVALID_REQUEST" : "STOCK_LOT_ERROR"),

@@ -19,6 +19,47 @@ const {
   createStockLotsWorkbook,
 } = require("./lib/workbooks");
 
+const STRING = require("../../utils/constants/stocklot-strings");
+const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
+const { getLogger } = require("../../lib/logging/logger");
+
+const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
+
+function formatStockLotMessage(template, values = {}) {
+  return template.replace(/\{(\w+)\}/g, (_, key) =>
+    String(values[key] ?? ""),
+  );
+}
+
+function rejectStockLotRequest(
+  req,
+  status,
+  message,
+  reason = STRING.LOG_REASONS.VALIDATION_FAILED,
+) {
+  const isFailure = status >= 500;
+  stockLotLogger[isFailure ? "error" : "warn"](
+    isFailure
+      ? STRING.LOG_MESSAGES.REQUEST_FAILED
+      : STRING.LOG_MESSAGES.REQUEST_REJECTED,
+    {
+      event: isFailure
+        ? STRING.LOG_EVENTS.REQUEST_FAILED
+        : STRING.LOG_EVENTS.REQUEST_REJECTED,
+      operation: req.event || null,
+      outcome: isFailure
+        ? STRING.LOG_OUTCOMES.FAILURE
+        : STRING.LOG_OUTCOMES.DENIED,
+      reason,
+      status,
+      userId: req.user?.id || null,
+      referenceNo: req.data?.referenceNo || null,
+    },
+  );
+
+  return req.reject(status, message);
+}
+
 module.exports = cds.service.impl(async function () {
   const { salesLot, stockLotItem } = cds.entities;
 
@@ -59,10 +100,14 @@ module.exports = cds.service.impl(async function () {
     cds.spawn({ every: 60_000 }, updateAuctionStatuses);
   });
 
-  this.on("getOpenAuctionReferences", async (req) => {
+  this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
     const customerId = String(req.data.customerId ?? "").trim();
     if (!customerId) {
-      return req.reject(400, "Customer ID is required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.CUSTOMER_ID_REQUIRED,
+      );
     }
 
     const invitations = await SELECT.from(StockLotInvitedDealers)
@@ -91,12 +136,12 @@ module.exports = cds.service.impl(async function () {
       });
   });
 
-  this.on("getDashboardData", async () => {
+  this.on(STRING.EVENTS.GET_STOCK_DASHBOARD, async () => {
     const bidCount = await SELECT.one.from(StockLotBids).columns({
       func: "count",
       args: [{ ref: ["invitedDealer_ID"] }],
       as: "count",
-    });   //  SELECT COUNT(invitedDealer_ID) AS count FROM StockLotBids;
+    }); //  SELECT COUNT(invitedDealer_ID) AS count FROM StockLotBids;
 
     const invitationCounts = await SELECT.from(StockLotInvitedDealers)
       .columns(
@@ -107,7 +152,7 @@ module.exports = cds.service.impl(async function () {
           as: "count",
         },
       )
-      .groupBy("auction_referenceNo");  //SELECT auction_referenceNo, COUNT(ID) AS count FROM StockLotInvitedDealers GROUP BY auction_referenceNo;
+      .groupBy("auction_referenceNo"); //SELECT auction_referenceNo, COUNT(ID) AS count FROM StockLotInvitedDealers GROUP BY auction_referenceNo;
 
     const auctions = await SELECT.from(StockLotAuctions).columns(
       "referenceNo",
@@ -160,28 +205,41 @@ module.exports = cds.service.impl(async function () {
   this.on("getAuctionStockLotDetails", async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     if (!referenceNo) {
-      return req.reject(400, "Reference number is required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
     }
 
     const auction = await SELECT.one.from(StockLotAuctions).where({
       referenceNo,
     });
     if (!auction) {
-      return req.reject(404, "Auction was not found");
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
     }
 
     const [stockLots, invitationCount] = await Promise.all([
       SELECT.from(StockLots).where({ auction_referenceNo: referenceNo }),
-      SELECT.one.from(StockLotInvitedDealers).columns({
-        func: "count",
-        args: [{ ref: ["ID"] }],
-        as: "count",
-      }).where({ auction_referenceNo: referenceNo }),
+      SELECT.one
+        .from(StockLotInvitedDealers)
+        .columns({
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
+        })
+        .where({ auction_referenceNo: referenceNo }),
     ]);
 
     const stockLotIds = stockLots.map(({ ID }) => ID);
     const bidCount = stockLotIds.length
-      ? await SELECT.one.from(StockLotBids)
+      ? await SELECT.one
+          .from(StockLotBids)
           .columns({
             func: "count",
             args: [{ ref: ["stockLot_ID"] }],
@@ -199,21 +257,30 @@ module.exports = cds.service.impl(async function () {
     };
   });
 
-  this.on("getSlotAuction", async (req) => {
+  this.on(STRING.EVENTS.GET_SLOT_AUCTION, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
 
     if (!referenceNo || !customerId) {
-      return req.reject(400, "Reference number and customer ID are required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+      );
     }
 
     const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
       auction_referenceNo: referenceNo,
-      customerId,
+      customerId:customerId,
     });
 
     if (!invitation) {
-      return req.reject(404, "Auction not found or customer is not invited");
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+        STRING.LOG_REASONS.NOT_INVITED,
+      );
     }
 
     return SELECT.from(StockLots).where({
@@ -221,19 +288,28 @@ module.exports = cds.service.impl(async function () {
     });
   });
 
-  this.on("getReviewerAuctionBids", async (req) => {
+  this.on(STRING.EVENTS.GET_AUCTION_BIDS, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
 
     if (!referenceNo) {
-      return req.reject(400, "Reference number is required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
     }
 
     const auction = await SELECT.one.from(StockLotAuctions).where({
       referenceNo,
     });
     if (!auction) {
-      return req.reject(404, "Auction was not found");
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
     }
 
     let invitations;
@@ -242,7 +318,12 @@ module.exports = cds.service.impl(async function () {
         .from(StockLotInvitedDealers)
         .where({ auction_referenceNo: referenceNo, customerId });
       if (!invitation) {
-        return req.reject(404, "Customer was not invited to this auction");
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.CUSTOMER_NOT_INVITED,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
       }
       invitations = [invitation];
     } else {
@@ -251,56 +332,81 @@ module.exports = cds.service.impl(async function () {
       });
     }
 
+    const invitedDealerCount = await SELECT.one
+      .from(StockLotInvitedDealers)
+      .columns({
+        func: "count",
+        args: [{ ref: ["ID"] }],
+        as: "count",
+      })
+      .where({ auction_referenceNo: referenceNo });
+
     const lots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
     });
+    const stockLotIDs = lots.map(({ ID }) => ID);
     const invitationIds = invitations.map((invitation) => invitation.ID);
     const bids = invitationIds.length
       ? await SELECT.from(StockLotBids).where({
           invitedDealer_ID: { in: invitationIds },
         })
       : [];
+    const totalBidCount = stockLotIDs.length
+      ? await SELECT.one
+          .from(StockLotBids)
+          .columns({
+            func: "count",
+            args: [{ ref: ["stockLot_ID"] }],
+            as: "count",
+          })
+          .where({ stockLot_ID: { in: stockLotIDs } })
+      : null;
     const bidsByDealerAndLot = new Map(
-      bids.map((bid) => [
-        `${bid.stockLot_ID}:${bid.invitedDealer_ID}`,
-        bid,
-      ]),
+      bids.map((bid) => [`${bid.stockLot_ID}:${bid.invitedDealer_ID}`, bid]),
     );
     const resultInvitations = invitations.length ? invitations : [null];
 
-    return lots.flatMap((lot) =>
-      resultInvitations.map((invitation) => {
-        const bid = invitation
-          ? bidsByDealerAndLot.get(`${lot.ID}:${invitation.ID}`)
-          : null;
-        return {
-          ...lot,
-          customerId: invitation?.customerId ?? null,
-          customerName: invitation?.customerName ?? null,
-          bidPrice: bid?.bidPrice ?? null,
-          bidQty: bid?.bidQty ?? null,
-          deliveryAddress: bid?.deliveryAddress ?? null,
-          bidStatus: bid ? bid.status || "SUBMITTED" : "NOT_SUBMITTED",
-          bidCreatedAt: bid?.createdAt ?? null,
-          bidModifiedAt: bid?.modifiedAt ?? null,
-        };
-      }),
-    );
+    return {
+      lots: lots.flatMap((lot) =>
+        resultInvitations.map((invitation) => {
+          const bid = invitation
+            ? bidsByDealerAndLot.get(`${lot.ID}:${invitation.ID}`)
+            : null;
+          const { stockType_code, ...lotDetails } = lot;
+          return {
+            ...lotDetails,
+            stockType: stockType_code ?? null,
+            customerId: invitation?.customerId ?? null,
+            customerName: invitation?.customerName ?? null,
+            bidPrice: bid?.bidPrice ?? null,
+            bidQty: bid?.bidQty ?? null,
+            deliveryAddress: bid?.deliveryAddress ?? null,
+            bidStatus: bid ? bid.status || "SUBMITTED" : "NOT_SUBMITTED",
+            bidCreatedAt: bid?.createdAt ?? null,
+            bidModifiedAt: bid?.modifiedAt ?? null,
+          };
+        }),
+      ),
+      totalInvitedDealers: Number(invitedDealerCount?.count || 0),
+      totalBidsReceived: Number(totalBidCount?.count || 0),
+      status: auction.status,
+    };
   });
 
-  this.on("approveBid", async (req) => {
+  this.on(STRING.EVENTS.APPROVE_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
     const stockLotID = String(req.data.stockLotID ?? "").trim();
 
     if (!referenceNo || !customerId || !stockLotID) {
-      return req.reject(
+      return rejectStockLotRequest(
+        req,
         400,
-        "Reference number, customer ID, and stock lot ID are required",
+        STRING.ERRORS.REFERENCE_CUSTOMER_AND_STOCK_LOT_REQUIRED,
       );
     }
 
-    return cds.tx(async (tx) => {
+    const approval = await cds.tx(async (tx) => {
       const invitation = await tx.run(
         SELECT.one.from(StockLotInvitedDealers).where({
           auction_referenceNo: referenceNo,
@@ -308,7 +414,12 @@ module.exports = cds.service.impl(async function () {
         }),
       );
       if (!invitation) {
-        return req.reject(404, "Customer was not invited to this auction");
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.CUSTOMER_NOT_INVITED,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
       }
 
       const stockLot = await tx.run(
@@ -318,18 +429,26 @@ module.exports = cds.service.impl(async function () {
         }),
       );
       if (!stockLot) {
-        return req.reject(404, "Stock lot was not found in this auction");
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.STOCK_LOT_NOT_FOUND,
+          STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
       }
 
       const bidKey = {
         invitedDealer_ID: invitation.ID,
         stockLot_ID: stockLotID,
       };
-      const bid = await tx.run(
-        SELECT.one.from(StockLotBids).where(bidKey),
-      );
+      const bid = await tx.run(SELECT.one.from(StockLotBids).where(bidKey));
       if (!bid) {
-        return req.reject(404, "Bid was not found for this customer and lot");
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.BID_NOT_FOUND,
+          STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
       }
 
       await tx.run(
@@ -343,21 +462,36 @@ module.exports = cds.service.impl(async function () {
         status: "APPROVED",
       };
     });
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_APPROVAL_COMPLETED, {
+      event: STRING.LOG_EVENTS.BID_APPROVAL_COMPLETED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      stockLotID,
+    });
+
+    return approval;
   });
 
-  this.on("submitBid", async (req) => {
+  this.on(STRING.EVENTS.SUBMIT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
     const bids = req.data.bids;
 
     if (!referenceNo || !customerId) {
-      return req.reject(
+      return rejectStockLotRequest(
+        req,
         400,
-        "Reference number and customer ID are required",
+        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
       );
     }
     if (!Array.isArray(bids) || bids.length === 0) {
-      return req.reject(400, "At least one lot bid is required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.AT_LEAST_ONE_BID_REQUIRED,
+      );
     }
 
     const normalizedBids = [];
@@ -370,28 +504,49 @@ module.exports = cds.service.impl(async function () {
       const deliveryAddress = String(bid?.deliveryAddress ?? "").trim();
 
       if (!stockLotID) {
-        return req.reject(400, `Bid ${index + 1} must include a stock lot ID`);
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_STOCK_LOT_ID_REQUIRED, {
+            index: index + 1,
+          }),
+        );
       }
       if (seenStockLotIDs.has(stockLotID)) {
-        return req.reject(
+        return rejectStockLotRequest(
+          req,
           400,
-          `Stock lot ${stockLotID} appears more than once in the bid list`,
+          formatStockLotMessage(STRING.ERRORS.DUPLICATE_BID_STOCK_LOT, {
+            stockLotID,
+          }),
         );
       }
       if (!Number.isFinite(bidPrice) || bidPrice <= 0) {
-        return req.reject(
+        return rejectStockLotRequest(
+          req,
           400,
-          `Bid ${index + 1} price must be greater than zero`,
+          formatStockLotMessage(STRING.ERRORS.BID_PRICE_MUST_BE_POSITIVE, {
+            index: index + 1,
+          }),
         );
       }
       if (!Number.isFinite(bidQty) || bidQty <= 0) {
-        return req.reject(
+        return rejectStockLotRequest(
+          req,
           400,
-          `Bid ${index + 1} quantity must be greater than zero`,
+          formatStockLotMessage(STRING.ERRORS.BID_QUANTITY_MUST_BE_POSITIVE, {
+            index: index + 1,
+          }),
         );
       }
       if (!deliveryAddress) {
-        return req.reject(400, `Bid ${index + 1} requires a delivery address`);
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_DELIVERY_ADDRESS_REQUIRED, {
+            index: index + 1,
+          }),
+        );
       }
 
       seenStockLotIDs.add(stockLotID);
@@ -405,7 +560,7 @@ module.exports = cds.service.impl(async function () {
 
     const submission = await cds.tx(async (tx) => {
       const auction = await tx.run(
-        SELECT.one.from(StockLotAuctions).where({ referenceNo }),
+        SELECT.one.from(StockLotAuctions).where({ referenceNo: referenceNo }),
       );
       const invitation = await tx.run(
         SELECT.one.from(StockLotInvitedDealers).where({
@@ -415,7 +570,12 @@ module.exports = cds.service.impl(async function () {
       );
 
       if (!auction || !invitation) {
-        return req.reject(404, "Auction not found or customer is not invited");
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
       }
 
       const biddingPeriodEnded =
@@ -441,29 +601,44 @@ module.exports = cds.service.impl(async function () {
         );
 
         if (!stockLot) {
-          return req.reject(
+          return rejectStockLotRequest(
+            req,
             404,
-            `Stock lot ${bid.stockLotID} was not found in this auction`,
+            formatStockLotMessage(STRING.ERRORS.BID_STOCK_LOT_NOT_FOUND, {
+              stockLotID: bid.stockLotID,
+            }),
+            STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
           );
         }
         if (stockLot.aval_qty == null) {
-          return req.reject(
+          return rejectStockLotRequest(
+            req,
             400,
-            `Stock lot ${bid.stockLotID} has no available quantity`,
+            formatStockLotMessage(
+              STRING.ERRORS.STOCK_LOT_QUANTITY_MISSING,
+              { stockLotID: bid.stockLotID },
+            ),
           );
         }
 
         const availableQty = Number(stockLot.aval_qty);
         if (!Number.isFinite(availableQty)) {
-          return req.reject(
+          return rejectStockLotRequest(
+            req,
             400,
-            `Stock lot ${bid.stockLotID} has an invalid available quantity`,
+            formatStockLotMessage(STRING.ERRORS.STOCK_LOT_QUANTITY_INVALID, {
+              stockLotID: bid.stockLotID,
+            }),
           );
         }
         if (bid.bidQty > availableQty) {
-          return req.reject(
+          return rejectStockLotRequest(
+            req,
             400,
-            `Bid quantity for stock lot ${bid.stockLotID} cannot exceed its available quantity`,
+            formatStockLotMessage(
+              STRING.ERRORS.BID_QUANTITY_EXCEEDS_AVAILABLE,
+              { stockLotID: bid.stockLotID },
+            ),
           );
         }
       }
@@ -533,24 +708,42 @@ module.exports = cds.service.impl(async function () {
 
       return {
         referenceNo,
-        bidsReceived: Number(auction.bidsReceived || 0) + (dealerHasBid ? 0 : 1),
+        bidsReceived:
+          Number(auction.bidsReceived || 0) + (dealerHasBid ? 0 : 1),
         results,
       };
     });
 
     if (submission.biddingPeriodClosed) {
-      return req.reject(409, "The bidding period is closed");
+      return rejectStockLotRequest(
+        req,
+        409,
+        STRING.ERRORS.BIDDING_PERIOD_CLOSED,
+        STRING.LOG_REASONS.BID_PERIOD_CLOSED,
+      );
     }
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_SUBMISSION_COMPLETED, {
+      event: STRING.LOG_EVENTS.BID_SUBMISSION_COMPLETED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      bidCount: normalizedBids.length,
+    });
 
     return submission;
   });
 
-  this.on("downloadBidExcel", async (req) => {
+  this.on(STRING.EVENTS.EXPORT_STOCK_LOT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
 
     if (!referenceNo || !customerId) {
-      return req.reject(400, "Reference number and customer ID are required");
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+      );
     }
 
     const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
@@ -558,23 +751,45 @@ module.exports = cds.service.impl(async function () {
       customerId,
     });
     if (!invitation) {
-      return req.reject(404, "Auction not found or customer is not invited");
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+        STRING.LOG_REASONS.NOT_INVITED,
+      );
     }
 
     const lots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
     });
+
     const existingBids = await SELECT.from(StockLotBids).where({
       invitedDealer_ID: invitation.ID,
     });
     const buffer = await createBidWorkbook(lots, existingBids);
-    return {
-      fileName: `Stock_Lot_Bids_${referenceNo}.xlsx`,
-      fileContent: buffer.toString("base64"),
-    };
+    const fileName = `Stock_Lot_Bids_${referenceNo.replace(
+      /[^A-Za-z0-9_-]/g,
+      "_",
+    )}.xlsx`;
+    const res = req.http.res;
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_WORKBOOK_EXPORTED, {
+      event: STRING.LOG_EVENTS.BID_WORKBOOK_EXPORTED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+    return res.status(200).send(Buffer.from(buffer));
   });
 
-  this.on("uploadBidExcel", async (req) => {
+  this.on(STRING.EVENTS.IMPORT_STOCK_LOT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
     let bids;
@@ -583,177 +798,22 @@ module.exports = cds.service.impl(async function () {
       const workbook = validateAndReadExcel(req.data.file);
       bids = parseBidWorkbook(workbook);
     } catch (error) {
-      return req.reject(400, error.message);
-    }
-
-    return this.send("submitBid", { referenceNo, customerId, bids });
-  });
-
-  this.on("downloadExcel", async (req) => {
-    // Read actual Sales Lots from the database
-    const lots = await SELECT.from(salesLot).columns("*", {
-      ref: ["stockType"],
-      expand: ["*"],
-    });
-
-    // Read actual Stock Lot Items
-    const items = await SELECT.from(stockLotItem);
-
-    // Create workbook
-    const workbook = new ExcelJS.Workbook();
-
-    const worksheet = workbook.addWorksheet("Stock Lots");
-
-    // Excel columns
-    worksheet.columns = [
-      { header: "Reference No", key: "referenceNo", width: 18 },
-      { header: "Plant", key: "plant", width: 15 },
-      { header: "Stock Type", key: "stockType", width: 15 },
-      { header: "Start Date", key: "startDate", width: 20 },
-      { header: "Validity", key: "validity", width: 20 },
-      { header: "Sales Office", key: "salesOffice", width: 15 },
-      { header: "STO No", key: "stoNo", width: 18 },
-      { header: "Rejection Reason", key: "rejReason", width: 20 },
-
-      { header: "Item", key: "item", width: 10 },
-      { header: "Order ID", key: "orderId", width: 15 },
-      { header: "Material No", key: "matNo", width: 15 },
-      { header: "Description", key: "description", width: 25 },
-      { header: "Product Code", key: "prodCode", width: 15 },
-      { header: "Type Code", key: "typeCode", width: 15 },
-      { header: "Paper Machine", key: "paperMachine", width: 18 },
-      { header: "SLoc", key: "sloc", width: 12 },
-      { header: "Packing", key: "packing", width: 15 },
-      { header: "GSM", key: "gsm", width: 10 },
-      { header: "Width", key: "width", width: 10 },
-      { header: "Length", key: "length", width: 10 },
-      { header: "Roll OD", key: "rollOd", width: 10 },
-      { header: "Core Type", key: "coreType", width: 15 },
-      { header: "Rolls Per ID", key: "rollsPerId", width: 12 },
-      { header: "Age", key: "age", width: 10 },
-      { header: "No Of Batch", key: "noOfBatch", width: 12 },
-
-      // Editable fields
-      { header: "Available Quantity", key: "avalQty", width: 20 },
-      { header: "Net Weight", key: "netWt", width: 15 },
-      { header: "Gross Weight", key: "grossWt", width: 15 },
-    ];
-
-    // Header styling
-    worksheet.getRow(1).font = {
-      bold: true,
-    };
-
-    worksheet.getRow(1).alignment = {
-      vertical: "middle",
-      horizontal: "center",
-    };
-
-    // Create Excel rows
-    for (const lot of lots) {
-      const lotItems = items.filter(
-        (item) => item.lot_referenceNo === lot.referenceNo,
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
       );
-
-      for (const item of lotItems) {
-        worksheet.addRow({
-          referenceNo: lot.referenceNo,
-
-          // Plant is currently optional in our test data
-          plant: lot.plant_ID || "",
-
-          // Stock Type
-          stockType: lot.stockType ? lot.stockType.type : "",
-
-          startDate: lot.startDate,
-          validity: lot.validity,
-          salesOffice: lot.salesOffice,
-          stoNo: lot.stoNo,
-          rejReason: lot.rejReason,
-
-          item: item.item,
-          orderId: item.orderId,
-          matNo: item.matNo,
-          description: item.description,
-          prodCode: item.prodCode,
-          typeCode: item.typeCode,
-          paperMachine: item.paperMachine,
-          sloc: item.sloc,
-          packing: item.packing,
-          gsm: item.gsm,
-          width: item.width,
-          length: item.length,
-          rollOd: item.rollOd,
-          coreType: item.coreType,
-          rollsPerId: item.rollsPerId,
-          age: item.age,
-          noOfBatch: item.noOfBatch,
-
-          avalQty: item.avalQty,
-          netWt: item.netWt,
-          grossWt: item.grossWt,
-        });
-      }
     }
 
-    // Protect all cells first
-    worksheet.eachRow((row) => {
-      row.eachCell((cell) => {
-        cell.protection = {
-          locked: true,
-        };
-      });
+    return this.send(STRING.EVENTS.SUBMIT_BID, {
+      referenceNo,
+      customerId,
+      bids,
     });
-
-    // Unlock only editable columns
-    const editableColumns = ["avalQty", "netWt", "grossWt"];
-
-    for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
-      for (const columnKey of editableColumns) {
-        const column = worksheet.getColumn(columnKey);
-        const cell = worksheet.getCell(rowNumber, column.number);
-
-        cell.protection = {
-          locked: false,
-        };
-
-        // Highlight editable cells
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: {
-            argb: "FFF2CC",
-          },
-        };
-      }
-    }
-
-    // Protect worksheet
-    await worksheet.protect("StockLotPOC", {
-      selectLockedCells: true,
-      selectUnlockedCells: true,
-    });
-
-    // Generate XLSX buffer
-    const buffer = await workbook.xlsx.writeBuffer();
-
-    // Return Excel file
-    req._.res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    );
-
-    req._.res.setHeader(
-      "Content-Disposition",
-      'attachment; filename="Stock_Lots.xlsx"',
-    );
-
-    req._.res.setHeader("Content-Length", buffer.length);
-
-    req._.res.end(buffer);
   });
 
-  this.on("uploadStockLot", async (req) => {
+  this.on(STRING.EVENTS.UPLOAD_STOCK_LOT, async (req) => {
     const {
       file,
       fileName,
@@ -775,9 +835,10 @@ module.exports = cds.service.impl(async function () {
       !Number.isFinite(endTime) ||
       endTime <= startTime
     ) {
-      return req.reject(
+      return rejectStockLotRequest(
+        req,
         400,
-        "A valid bidding start and end time are required; the end must be after the start",
+        STRING.ERRORS.VALID_BIDDING_TIMES_REQUIRED,
       );
     }
 
@@ -788,7 +849,12 @@ module.exports = cds.service.impl(async function () {
     try {
       normalizedInvitedDealers = normalizeInvitedDealers(invitedDealers);
     } catch (error) {
-      return req.reject(400, error.message);
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.VALIDATION_FAILED,
+      );
     }
 
     let rows;
@@ -804,12 +870,21 @@ module.exports = cds.service.impl(async function () {
       }
 
       if (!rows.length) {
-        return req.reject(400, "Excel file contains no data rows");
+        return rejectStockLotRequest(
+          req,
+          400,
+          STRING.ERRORS.EXCEL_FILE_EMPTY,
+          STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+        );
       }
     } catch (error) {
-      return req.reject(400, error.message);
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+      );
     }
-
 
     // --------------------------------------------------
     // 2. Create upload batch and perform validations
@@ -819,7 +894,7 @@ module.exports = cds.service.impl(async function () {
     const uploadedAt = new Date();
     const uploadedBy = req.user?.id || "UNKNOWN";
 
-    return cds.tx(async (tx) => {
+    const uploadResult = await cds.tx(async (tx) => {
       const batch = {
         ID: batchID,
         fileName: fileName || "stock-lot-upload.xlsx",
@@ -853,7 +928,7 @@ module.exports = cds.service.impl(async function () {
           batchID,
           rows.length,
           errors,
-          "Duplicate records exist in the file please remove and upload",
+          STRING.ERRORS.DUPLICATE_STOCK_LOTS,
         );
       }
 
@@ -868,11 +943,7 @@ module.exports = cds.service.impl(async function () {
           active: true,
         }),
       );
-      const stockErrors = validateStockRows(
-        rows,
-        stockType,
-        stockTypeRecord,
-      );
+      const stockErrors = validateStockRows(rows, stockType, stockTypeRecord);
 
       errors.push(...stockErrors);
 
@@ -886,7 +957,7 @@ module.exports = cds.service.impl(async function () {
           batchID,
           rows.length,
           errors,
-          "Stock lot upload validation failed",
+          STRING.ERRORS.STOCK_LOT_UPLOAD_VALIDATION_FAILED,
         );
       }
 
@@ -971,7 +1042,7 @@ module.exports = cds.service.impl(async function () {
           batchID,
           rows.length,
           errors,
-          "Unable to generate stock lot numbers",
+          STRING.ERRORS.STOCK_LOT_NUMBER_GENERATION_FAILED,
         );
       }
 
@@ -1029,10 +1100,23 @@ module.exports = cds.service.impl(async function () {
         totalRows: rows.length,
         acceptedRows: stockLotEntries.length,
         rejectedRows: 0,
-        message: "Stock lots uploaded successfully",
+        message: STRING.ERRORS.STOCK_LOTS_UPLOADED,
         referenceNo,
       };
     });
+
+    if (uploadResult.status === "COMPLETED") {
+      stockLotLogger.info(STRING.LOG_MESSAGES.UPLOAD_COMPLETED, {
+        event: STRING.LOG_EVENTS.UPLOAD_COMPLETED,
+        outcome: STRING.LOG_OUTCOMES.SUCCESS,
+        userId: uploadedBy,
+        uploadBatchID: batchID,
+        referenceNo: uploadResult.referenceNo,
+        totalRows: rows.length,
+      });
+    }
+
+    return uploadResult;
 
     // --------------------------------------------------
     // Helper: Save validation failures
@@ -1067,6 +1151,17 @@ module.exports = cds.service.impl(async function () {
           .map((error) => error.excelRow)
           .filter((rowNumber) => rowNumber > 0),
       ).size;
+
+      stockLotLogger.warn(STRING.LOG_MESSAGES.UPLOAD_VALIDATION_FAILED, {
+        event: STRING.LOG_EVENTS.UPLOAD_VALIDATION_FAILED,
+        outcome: STRING.LOG_OUTCOMES.FAILURE,
+        reason: STRING.LOG_REASONS.UPLOAD_VALIDATION_FAILED,
+        userId: uploadedBy,
+        uploadBatchID: batchID,
+        totalRows,
+        rejectedRows,
+        errorCount: errors.length,
+      });
 
       await tx.run(
         UPDATE(UploadBatches)

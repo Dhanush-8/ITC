@@ -16,6 +16,8 @@ function normalizeItem(value) {
     .replace(/^0+(?=\d)/, "");
 }
 
+const STRING = require("../../../utils/constants/stocklot-strings");
+
 async function validateERPOrders(rows) {
   const orderNumbers = getUniqueOrders(rows);
   if (orderNumbers.length === 0) {
@@ -35,7 +37,7 @@ async function validateERPOrders(rows) {
         excelRow: row.excelRow,
         fieldName: "orderId",
         errorCode: "ORDER_NOT_FOUND",
-        message: "Sales order does not exist",
+        message: STRING.ERRORS.SALES_ORDER_NOT_FOUND,
       });
       continue;
     }
@@ -48,7 +50,7 @@ async function validateERPOrders(rows) {
         excelRow: row.excelRow,
         fieldName: "item",
         errorCode: "ITEM_NOT_FOUND",
-        message: "Sales order item does not exist",
+        message: STRING.ERRORS.SALES_ORDER_ITEM_NOT_FOUND,
       });
     }
 
@@ -61,7 +63,7 @@ async function validateERPOrders(rows) {
         excelRow: row.excelRow,
         fieldName: "customerCode",
         errorCode: "CUSTOMER_MISMATCH",
-        message: "Customer does not match sales order",
+        message: STRING.ERRORS.CUSTOMER_MISMATCH,
       });
     }
   }
