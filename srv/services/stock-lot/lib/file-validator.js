@@ -1,10 +1,11 @@
 const XLSX = require("xlsx");
+const STRING = require("../../../utils/constants/stocklot-strings");
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 function validateAndReadExcel(base64File) {
   if (!base64File) {
-    throw new Error("Please upload an Excel file");
+    throw new Error(STRING.ERRORS.UPLOAD_FILE_REQUIRED);
   }
 
   // Handle data URL format if the UI sends one
@@ -13,11 +14,11 @@ function validateAndReadExcel(base64File) {
   const buffer = Buffer.from(base64, "base64");
 
   if (!buffer.length) {
-    throw new Error("Uploaded file is empty");
+    throw new Error(STRING.ERRORS.UPLOADED_FILE_EMPTY);
   }
 
   if (buffer.length > MAX_FILE_SIZE) {
-    throw new Error("File size cannot exceed 10 MB");
+    throw new Error(STRING.ERRORS.FILE_SIZE_EXCEEDED);
   }
 
   let workbook;
@@ -28,11 +29,11 @@ function validateAndReadExcel(base64File) {
       cellDates: false,
     });
   } catch (error) {
-    throw new Error("Invalid Excel file");
+    throw new Error(STRING.ERRORS.INVALID_EXCEL_FILE);
   }
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-    throw new Error("Excel file does not contain any sheets");
+    throw new Error(STRING.ERRORS.EXCEL_NO_SHEETS);
   }
 
   return workbook;

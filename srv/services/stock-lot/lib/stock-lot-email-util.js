@@ -1,4 +1,5 @@
 const SapCfMailer = require("sap-cf-mailer").default;
+const STRING = require("../../../utils/constants/stocklot-strings");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -19,18 +20,18 @@ class StockLotEmailUtil {
     approvedAt,
   }) {
     if (!to) {
-      throw new Error("Cannot send bid approval email without a recipient");
+      throw new Error(STRING.ERRORS.BID_APPROVAL_EMAIL_RECIPIENT_REQUIRED);
     }
 
     const price = Number(bidPrice);
     if (!Number.isFinite(price)) {
-      throw new Error("Cannot send bid approval email with an invalid quote");
+      throw new Error(STRING.ERRORS.BID_APPROVAL_EMAIL_QUOTE_INVALID);
     }
 
     const approvalDate = new Date(approvedAt);
     if (Number.isNaN(approvalDate.getTime())) {
       throw new Error(
-        "Cannot send bid approval email with an invalid approval time",
+        STRING.ERRORS.BID_APPROVAL_EMAIL_TIME_INVALID,
       );
     }
 

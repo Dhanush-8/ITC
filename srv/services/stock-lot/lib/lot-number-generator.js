@@ -1,4 +1,5 @@
 const cds = require("@sap/cds");
+const STRING = require("../../../utils/constants/stocklot-strings");
 
 const { SELECT, INSERT, UPDATE } = cds.ql;
 
@@ -9,7 +10,7 @@ async function generateLotNumber(tx, row) {
   const stockClass = String(row.stockClass || "").trim();
 
   if (!plant || !stockClass) {
-    throw new Error("Plant and Stock Class are mandatory");
+    throw new Error(STRING.ERRORS.PLANT_AND_STOCK_CLASS_REQUIRED);
   }
 
   // CDS Date must use YYYY-MM-DD
@@ -70,7 +71,7 @@ async function reserveNextSequence(tx, plant, stockClass, businessDate) {
 
   // 4. Check whether the update actually affected a record
   if (affectedRows === 0) {
-    throw new Error("Failed to update stock lot number range");
+    throw new Error(STRING.ERRORS.STOCK_LOT_NUMBER_RANGE_UPDATE_FAILED);
   }
 
   return nextNumber;

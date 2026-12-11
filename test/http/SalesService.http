@@ -28,137 +28,160 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "10736015-55ce-4dc1-aba6-210c28b3c194",
-  "portalRefNo": "portalRefNo-10736015",
+  "ID": "15133228-1788-49d6-8954-5f371b35fb03",
+  "portalRefNo": "portalRefNo-15133228",
+  "orderType": {
+    "ID": "27644588-ad7b-4c9e-9a67-fd5f432f663f"
+  },
   "customer": {
-    "ID": "36426311-4d0d-4865-a1f5-4f93310ffd5c"
+    "ID": "29141721-b19a-4760-b365-c87baf621ad5"
   },
   "consignee": {
-    "ID": "10534710-9911-441f-915e-999460ac0ea3"
+    "ID": "17834580-d6dc-473e-9a88-c938ccf87d9b"
   },
-  "poNumber": "poNumber-10736015",
-  "poDate": "2013-12-17",
-  "documentDate": "2005-12-21",
-  "convertingPartner": "convertingPartner-10736015",
-  "orderMethod": "orderMethod-10736015",
-  "fullTruck": false,
-  "loadingPattern": "loadingPattern-10736015",
-  "vehiclePreference": "vehiclePreference-10736015",
-  "paymentTerms": "paymentTerms-10736015",
-  "creditStatus": "creditStatus-10736015",
-  "commission": 6404218939001.31,
-  "incoterms": "s-10736015",
-  "freight": "freight-10736015",
-  "status": "status-10736015",
-  "fileName": "fileName-10736015",
-  "fileType": "fileType-10736015",
-  "content": "jRi32dFt6a0=",
+  "document": {
+    "ID": "19356037-7a59-43f5-af7e-61778a0bf7b0"
+  },
+  "poNumber": "poNumber-15133228",
+  "poDate": "2007-02-10",
+  "documentDate": "2008-05-20",
+  "endUseSegment": {
+    "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+  },
+  "convertingPartner": "convertingPartner-15133228",
+  "orderMethod": "MTS",
+  "fullTruck": true,
+  "loadingPattern": "AnyPattern",
+  "vehiclePreference": "vehiclePreference-15133228",
+  "paymentTerms": "paymentTerms-15133228",
+  "creditStatus": "creditStatus-15133228",
+  "commission": 3975182885771.49,
+  "incoterms": "s-15133228",
+  "freight": "freight-15133228",
+  "status": "status-15133228",
+  "fileName": "fileName-15133228",
+  "fileType": "fileType-15133228",
+  "content": "qWcXd7hpSXw=",
   "items": [
     {
-      "ID": "89621638-6921-4e86-ae4a-ced8ee045ad4",
-      "itemNumber": "962163",
+      "ID": "20057328-39c4-44a2-951a-f0bc3d39a725",
+      "itemNumber": "057328",
       "billingPlant": {
-        "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+        "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
       },
-      "orderQty": 272877825771.319,
-      "uom": "62163",
-      "reqDeliveryDate": "2008-07-20",
-      "deliveryAddress": "deliveryAddress-8962163",
-      "endUse": "endUse-8962163",
-      "convertingPartner": "convertingPartner-8962163",
-      "price": 2192578940829.14,
-      "currency": "62163",
-      "paymentTerms": "paymentTerms-8962163",
-      "itemStatus": "itemStatus-8962163",
+      "paperMachine": {
+        "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+      },
+      "orderQty": 930926467665.16,
+      "uom": "57328",
+      "reqDeliveryDate": "2017-01-15",
+      "deliveryAddress": "deliveryAddress-20057328",
+      "endUse": "endUse-20057328",
+      "endUseSegment": {
+        "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+      },
+      "convertingPartner": "convertingPartner-20057328",
+      "packingType": "BP-Bulk Pallet",
+      "price": 2217789187241.06,
+      "currency": "57328",
+      "paymentTerms": "paymentTerms-20057328",
+      "itemStatus": "itemStatus-20057328",
       "specification": [
         {
-          "ID": "18004258-0521-498f-a596-1dea8051b7ca",
-          "width": 29472438.76,
-          "length": 41357883.34,
-          "reelInnerDiameter": 43883162.82,
-          "reelOuterDiameter": 32482175.3,
-          "grainAnyWay": true,
-          "vehiclePreference": "vehiclePreference-18004258",
-          "subPacking": "subPacking-18004258",
-          "secPacking": "secPacking-18004258",
-          "rollOD": 16156395.23
+          "ID": "22289247-520a-4036-9135-b291e9391a11",
+          "width": 62728447.49,
+          "length": 37519705.39,
+          "reelInnerDiameter": 3058009.47,
+          "reelOuterDiameter": 67705714.31,
+          "grainAnyWay": false,
+          "vehiclePreference": "vehiclePreference-22289247",
+          "subPacking": "subPacking-22289247",
+          "secPacking": "secPacking-22289247",
+          "rollOD": 31816365.1
         }
       ],
       "pricingConditions": [
         {
-          "ID": "28345687-7c51-47d0-96b1-a6b687c6d4e8",
-          "conditionType": "e-28345687",
-          "amount": 2032715886278.93,
-          "currency": "45687",
-          "conditionUnit": "nditionUnit-28345687",
-          "conditionValue": 5819110353072.47
+          "ID": "30467884-e9e5-4aa3-a422-01c24ef703ac",
+          "conditionType": "e-30467884",
+          "amount": 5124739532619.58,
+          "currency": "67884",
+          "conditionUnit": "nditionUnit-30467884",
+          "conditionValue": 8030382584.46
         },
         {
-          "ID": "28345688-8ef5-426f-b3b7-2c465e141191",
-          "conditionType": "e-28345688",
-          "amount": 2467462112090.38,
-          "currency": "45688",
-          "conditionUnit": "nditionUnit-28345688",
-          "conditionValue": 1015931986999.32
+          "ID": "30467885-7545-47ca-9c11-c76cec98cef4",
+          "conditionType": "e-30467885",
+          "amount": 4911266113478.61,
+          "currency": "67885",
+          "conditionUnit": "nditionUnit-30467885",
+          "conditionValue": 6728388713191.37
         }
       ],
-      "createdAt": "2005-10-24T00:00:00.000Z",
-      "createdBy": "createdBy.5c38z@example.net",
-      "modifiedAt": "2009-05-15T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.5c38z@example.org"
+      "createdAt": "2015-09-25T00:00:00.000Z",
+      "createdBy": "createdBy.bxwc0@example.org",
+      "modifiedAt": "2003-05-11T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.bxwc0@example.org"
     },
     {
-      "ID": "8962164a-62fb-4d54-8ddf-38fb9649dd2e",
-      "itemNumber": "962164",
+      "ID": "20057329-63e8-49d5-b8ef-6e067db643c4",
+      "itemNumber": "057329",
       "billingPlant": {
-        "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+        "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
       },
-      "orderQty": 48646771803.195,
-      "uom": "62164",
-      "reqDeliveryDate": "2003-03-16",
-      "deliveryAddress": "deliveryAddress-8962164",
-      "endUse": "endUse-8962164",
-      "convertingPartner": "convertingPartner-8962164",
-      "price": 4642847971391.35,
-      "currency": "62164",
-      "paymentTerms": "paymentTerms-8962164",
-      "itemStatus": "itemStatus-8962164",
+      "paperMachine": {
+        "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+      },
+      "orderQty": 882161145675.048,
+      "uom": "57329",
+      "reqDeliveryDate": "2015-06-16",
+      "deliveryAddress": "deliveryAddress-20057329",
+      "endUse": "endUse-20057329",
+      "endUseSegment": {
+        "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+      },
+      "convertingPartner": "convertingPartner-20057329",
+      "packingType": "RSA-STR WRP DEC PM1(R6A)",
+      "price": 6624631965712.52,
+      "currency": "57329",
+      "paymentTerms": "paymentTerms-20057329",
+      "itemStatus": "itemStatus-20057329",
       "specification": [
         {
-          "ID": "29628356-d7bf-4206-aadc-61e6f4d91d56",
-          "width": 1666399.59,
-          "length": 71883788.58,
-          "reelInnerDiameter": 27167325.26,
-          "reelOuterDiameter": 11182747.55,
+          "ID": "73419783-ca08-4ca7-88ff-2a9b8e765e77",
+          "width": 58946359.8,
+          "length": 92202566.79,
+          "reelInnerDiameter": 51475595.78,
+          "reelOuterDiameter": 49377096.97,
           "grainAnyWay": true,
-          "vehiclePreference": "vehiclePreference-29628356",
-          "subPacking": "subPacking-29628356",
-          "secPacking": "secPacking-29628356",
-          "rollOD": 72611687.36
+          "vehiclePreference": "vehiclePreference-7341978",
+          "subPacking": "subPacking-7341978",
+          "secPacking": "secPacking-7341978",
+          "rollOD": 67438166.02
         }
       ],
       "pricingConditions": [
         {
-          "ID": "19933432-4c3c-44a3-ba66-9d0c512e4d4d",
-          "conditionType": "e-19933432",
-          "amount": 7308240745438.03,
-          "currency": "33432",
-          "conditionUnit": "nditionUnit-19933432",
-          "conditionValue": 1058507145048.4
+          "ID": "23892406-34e4-4311-a5de-1c94d1e2ec1a",
+          "conditionType": "e-23892406",
+          "amount": 2413454901771.71,
+          "currency": "92406",
+          "conditionUnit": "nditionUnit-23892406",
+          "conditionValue": 1992626600081.34
         },
         {
-          "ID": "19933433-0666-40d7-95b3-d8dd616a9d61",
-          "conditionType": "e-19933433",
-          "amount": 3739590903351.79,
-          "currency": "33433",
-          "conditionUnit": "nditionUnit-19933433",
-          "conditionValue": 4762622369158.29
+          "ID": "23892407-8e52-4f89-a12a-4a5b002a6a1e",
+          "conditionType": "e-23892407",
+          "amount": 3557280101834.2,
+          "currency": "92407",
+          "conditionUnit": "nditionUnit-23892407",
+          "conditionValue": 5631734969239.89
         }
       ],
-      "createdAt": "2011-09-29T00:00:00.000Z",
-      "createdBy": "createdBy.5c390@example.net",
-      "modifiedAt": "2013-12-15T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.5c390@example.com"
+      "createdAt": "2020-09-03T00:00:00.000Z",
+      "createdBy": "createdBy.bxwc1@example.org",
+      "modifiedAt": "2011-09-05T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.bxwc1@example.org"
     }
   ]
 }
@@ -166,142 +189,165 @@ Authorization: Basic {{username}}:{{password}}
 
 ### SalesOrders
 # @name SalesOrders_PATCH
-PATCH {{server}}/odata/v4/sales/SalesOrders/10736015-55ce-4dc1-aba6-210c28b3c194
+PATCH {{server}}/odata/v4/sales/SalesOrders/15133228-1788-49d6-8954-5f371b35fb03
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "10736015-55ce-4dc1-aba6-210c28b3c194",
-  "portalRefNo": "portalRefNo-10736015",
+  "ID": "15133228-1788-49d6-8954-5f371b35fb03",
+  "portalRefNo": "portalRefNo-15133228",
+  "orderType": {
+    "ID": "27644588-ad7b-4c9e-9a67-fd5f432f663f"
+  },
   "customer": {
-    "ID": "36426311-4d0d-4865-a1f5-4f93310ffd5c"
+    "ID": "29141721-b19a-4760-b365-c87baf621ad5"
   },
   "consignee": {
-    "ID": "10534710-9911-441f-915e-999460ac0ea3"
+    "ID": "17834580-d6dc-473e-9a88-c938ccf87d9b"
   },
-  "poNumber": "poNumber-10736015",
-  "poDate": "2013-12-17",
-  "documentDate": "2005-12-21",
-  "convertingPartner": "convertingPartner-10736015",
-  "orderMethod": "orderMethod-10736015",
-  "fullTruck": false,
-  "loadingPattern": "loadingPattern-10736015",
-  "vehiclePreference": "vehiclePreference-10736015",
-  "paymentTerms": "paymentTerms-10736015",
-  "creditStatus": "creditStatus-10736015",
-  "commission": 6404218939001.31,
-  "incoterms": "s-10736015",
-  "freight": "freight-10736015",
-  "status": "status-10736015",
-  "fileName": "fileName-10736015",
-  "fileType": "fileType-10736015",
-  "content": "jRi32dFt6a0=",
+  "document": {
+    "ID": "19356037-7a59-43f5-af7e-61778a0bf7b0"
+  },
+  "poNumber": "poNumber-15133228",
+  "poDate": "2007-02-10",
+  "documentDate": "2008-05-20",
+  "endUseSegment": {
+    "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+  },
+  "convertingPartner": "convertingPartner-15133228",
+  "orderMethod": "MTS",
+  "fullTruck": true,
+  "loadingPattern": "AnyPattern",
+  "vehiclePreference": "vehiclePreference-15133228",
+  "paymentTerms": "paymentTerms-15133228",
+  "creditStatus": "creditStatus-15133228",
+  "commission": 3975182885771.49,
+  "incoterms": "s-15133228",
+  "freight": "freight-15133228",
+  "status": "status-15133228",
+  "fileName": "fileName-15133228",
+  "fileType": "fileType-15133228",
+  "content": "qWcXd7hpSXw=",
   "items": [
     {
-      "ID": "89621638-6921-4e86-ae4a-ced8ee045ad4",
-      "itemNumber": "962163",
+      "ID": "20057328-39c4-44a2-951a-f0bc3d39a725",
+      "itemNumber": "057328",
       "billingPlant": {
-        "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+        "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
       },
-      "orderQty": 272877825771.319,
-      "uom": "62163",
-      "reqDeliveryDate": "2008-07-20",
-      "deliveryAddress": "deliveryAddress-8962163",
-      "endUse": "endUse-8962163",
-      "convertingPartner": "convertingPartner-8962163",
-      "price": 2192578940829.14,
-      "currency": "62163",
-      "paymentTerms": "paymentTerms-8962163",
-      "itemStatus": "itemStatus-8962163",
+      "paperMachine": {
+        "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+      },
+      "orderQty": 930926467665.16,
+      "uom": "57328",
+      "reqDeliveryDate": "2017-01-15",
+      "deliveryAddress": "deliveryAddress-20057328",
+      "endUse": "endUse-20057328",
+      "endUseSegment": {
+        "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+      },
+      "convertingPartner": "convertingPartner-20057328",
+      "packingType": "BP-Bulk Pallet",
+      "price": 2217789187241.06,
+      "currency": "57328",
+      "paymentTerms": "paymentTerms-20057328",
+      "itemStatus": "itemStatus-20057328",
       "specification": [
         {
-          "ID": "18004258-0521-498f-a596-1dea8051b7ca",
-          "width": 29472438.76,
-          "length": 41357883.34,
-          "reelInnerDiameter": 43883162.82,
-          "reelOuterDiameter": 32482175.3,
-          "grainAnyWay": true,
-          "vehiclePreference": "vehiclePreference-18004258",
-          "subPacking": "subPacking-18004258",
-          "secPacking": "secPacking-18004258",
-          "rollOD": 16156395.23
+          "ID": "22289247-520a-4036-9135-b291e9391a11",
+          "width": 62728447.49,
+          "length": 37519705.39,
+          "reelInnerDiameter": 3058009.47,
+          "reelOuterDiameter": 67705714.31,
+          "grainAnyWay": false,
+          "vehiclePreference": "vehiclePreference-22289247",
+          "subPacking": "subPacking-22289247",
+          "secPacking": "secPacking-22289247",
+          "rollOD": 31816365.1
         }
       ],
       "pricingConditions": [
         {
-          "ID": "28345687-7c51-47d0-96b1-a6b687c6d4e8",
-          "conditionType": "e-28345687",
-          "amount": 2032715886278.93,
-          "currency": "45687",
-          "conditionUnit": "nditionUnit-28345687",
-          "conditionValue": 5819110353072.47
+          "ID": "30467884-e9e5-4aa3-a422-01c24ef703ac",
+          "conditionType": "e-30467884",
+          "amount": 5124739532619.58,
+          "currency": "67884",
+          "conditionUnit": "nditionUnit-30467884",
+          "conditionValue": 8030382584.46
         },
         {
-          "ID": "28345688-8ef5-426f-b3b7-2c465e141191",
-          "conditionType": "e-28345688",
-          "amount": 2467462112090.38,
-          "currency": "45688",
-          "conditionUnit": "nditionUnit-28345688",
-          "conditionValue": 1015931986999.32
+          "ID": "30467885-7545-47ca-9c11-c76cec98cef4",
+          "conditionType": "e-30467885",
+          "amount": 4911266113478.61,
+          "currency": "67885",
+          "conditionUnit": "nditionUnit-30467885",
+          "conditionValue": 6728388713191.37
         }
       ],
-      "createdAt": "2005-10-24T00:00:00.000Z",
-      "createdBy": "createdBy.5c38z@example.net",
-      "modifiedAt": "2009-05-15T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.5c38z@example.org"
+      "createdAt": "2015-09-25T00:00:00.000Z",
+      "createdBy": "createdBy.bxwc0@example.org",
+      "modifiedAt": "2003-05-11T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.bxwc0@example.org"
     },
     {
-      "ID": "8962164a-62fb-4d54-8ddf-38fb9649dd2e",
-      "itemNumber": "962164",
+      "ID": "20057329-63e8-49d5-b8ef-6e067db643c4",
+      "itemNumber": "057329",
       "billingPlant": {
-        "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+        "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
       },
-      "orderQty": 48646771803.195,
-      "uom": "62164",
-      "reqDeliveryDate": "2003-03-16",
-      "deliveryAddress": "deliveryAddress-8962164",
-      "endUse": "endUse-8962164",
-      "convertingPartner": "convertingPartner-8962164",
-      "price": 4642847971391.35,
-      "currency": "62164",
-      "paymentTerms": "paymentTerms-8962164",
-      "itemStatus": "itemStatus-8962164",
+      "paperMachine": {
+        "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+      },
+      "orderQty": 882161145675.048,
+      "uom": "57329",
+      "reqDeliveryDate": "2015-06-16",
+      "deliveryAddress": "deliveryAddress-20057329",
+      "endUse": "endUse-20057329",
+      "endUseSegment": {
+        "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+      },
+      "convertingPartner": "convertingPartner-20057329",
+      "packingType": "RSA-STR WRP DEC PM1(R6A)",
+      "price": 6624631965712.52,
+      "currency": "57329",
+      "paymentTerms": "paymentTerms-20057329",
+      "itemStatus": "itemStatus-20057329",
       "specification": [
         {
-          "ID": "29628356-d7bf-4206-aadc-61e6f4d91d56",
-          "width": 1666399.59,
-          "length": 71883788.58,
-          "reelInnerDiameter": 27167325.26,
-          "reelOuterDiameter": 11182747.55,
+          "ID": "73419783-ca08-4ca7-88ff-2a9b8e765e77",
+          "width": 58946359.8,
+          "length": 92202566.79,
+          "reelInnerDiameter": 51475595.78,
+          "reelOuterDiameter": 49377096.97,
           "grainAnyWay": true,
-          "vehiclePreference": "vehiclePreference-29628356",
-          "subPacking": "subPacking-29628356",
-          "secPacking": "secPacking-29628356",
-          "rollOD": 72611687.36
+          "vehiclePreference": "vehiclePreference-7341978",
+          "subPacking": "subPacking-7341978",
+          "secPacking": "secPacking-7341978",
+          "rollOD": 67438166.02
         }
       ],
       "pricingConditions": [
         {
-          "ID": "19933432-4c3c-44a3-ba66-9d0c512e4d4d",
-          "conditionType": "e-19933432",
-          "amount": 7308240745438.03,
-          "currency": "33432",
-          "conditionUnit": "nditionUnit-19933432",
-          "conditionValue": 1058507145048.4
+          "ID": "23892406-34e4-4311-a5de-1c94d1e2ec1a",
+          "conditionType": "e-23892406",
+          "amount": 2413454901771.71,
+          "currency": "92406",
+          "conditionUnit": "nditionUnit-23892406",
+          "conditionValue": 1992626600081.34
         },
         {
-          "ID": "19933433-0666-40d7-95b3-d8dd616a9d61",
-          "conditionType": "e-19933433",
-          "amount": 3739590903351.79,
-          "currency": "33433",
-          "conditionUnit": "nditionUnit-19933433",
-          "conditionValue": 4762622369158.29
+          "ID": "23892407-8e52-4f89-a12a-4a5b002a6a1e",
+          "conditionType": "e-23892407",
+          "amount": 3557280101834.2,
+          "currency": "92407",
+          "conditionUnit": "nditionUnit-23892407",
+          "conditionValue": 5631734969239.89
         }
       ],
-      "createdAt": "2011-09-29T00:00:00.000Z",
-      "createdBy": "createdBy.5c390@example.net",
-      "modifiedAt": "2013-12-15T00:00:00.000Z",
-      "modifiedBy": "modifiedBy.5c390@example.com"
+      "createdAt": "2020-09-03T00:00:00.000Z",
+      "createdBy": "createdBy.bxwc1@example.org",
+      "modifiedAt": "2011-09-05T00:00:00.000Z",
+      "modifiedBy": "modifiedBy.bxwc1@example.org"
     }
   ]
 }
@@ -309,7 +355,7 @@ Authorization: Basic {{username}}:{{password}}
 
 ### SalesOrders
 # @name SalesOrders_DELETE
-DELETE {{server}}/odata/v4/sales/SalesOrders/10736015-55ce-4dc1-aba6-210c28b3c194
+DELETE {{server}}/odata/v4/sales/SalesOrders/15133228-1788-49d6-8954-5f371b35fb03
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
@@ -317,6 +363,51 @@ Authorization: Basic {{username}}:{{password}}
 ### Consignees
 # @name Consignees_GET
 GET {{server}}/odata/v4/sales/Consignees
+Authorization: Basic {{username}}:{{password}}
+
+
+### OrderDocuments
+# @name OrderDocuments_GET
+GET {{server}}/odata/v4/sales/OrderDocuments
+Authorization: Basic {{username}}:{{password}}
+
+
+### OrderDocuments
+# @name OrderDocuments_POST
+POST {{server}}/odata/v4/sales/OrderDocuments
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "19356037-7a59-43f5-af7e-61778a0bf7b0",
+  "documentNumber": "19356037",
+  "date": "2016-04-02",
+  "fileName": "fileName-19356037",
+  "mimeType": "mimeType-19356037",
+  "dmsObjectId": "dmsObjectId-19356037"
+}
+
+
+### OrderDocuments
+# @name OrderDocuments_PATCH
+PATCH {{server}}/odata/v4/sales/OrderDocuments/19356037-7a59-43f5-af7e-61778a0bf7b0
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "19356037-7a59-43f5-af7e-61778a0bf7b0",
+  "documentNumber": "19356037",
+  "date": "2016-04-02",
+  "fileName": "fileName-19356037",
+  "mimeType": "mimeType-19356037",
+  "dmsObjectId": "dmsObjectId-19356037"
+}
+
+
+### OrderDocuments
+# @name OrderDocuments_DELETE
+DELETE {{server}}/odata/v4/sales/OrderDocuments/19356037-7a59-43f5-af7e-61778a0bf7b0
+Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 
@@ -333,51 +424,58 @@ Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "89621638-6921-4e86-ae4a-ced8ee045ad4",
-  "itemNumber": "962163",
+  "ID": "20057328-39c4-44a2-951a-f0bc3d39a725",
+  "itemNumber": "057328",
   "billingPlant": {
-    "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+    "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
   },
-  "orderQty": 272877825771.319,
-  "uom": "62163",
-  "reqDeliveryDate": "2008-07-20",
-  "deliveryAddress": "deliveryAddress-8962163",
-  "endUse": "endUse-8962163",
-  "convertingPartner": "convertingPartner-8962163",
-  "price": 2192578940829.14,
-  "currency": "62163",
-  "paymentTerms": "paymentTerms-8962163",
-  "itemStatus": "itemStatus-8962163",
+  "paperMachine": {
+    "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+  },
+  "orderQty": 930926467665.16,
+  "uom": "57328",
+  "reqDeliveryDate": "2017-01-15",
+  "deliveryAddress": "deliveryAddress-20057328",
+  "endUse": "endUse-20057328",
+  "endUseSegment": {
+    "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+  },
+  "convertingPartner": "convertingPartner-20057328",
+  "packingType": "BP-Bulk Pallet",
+  "price": 2217789187241.06,
+  "currency": "57328",
+  "paymentTerms": "paymentTerms-20057328",
+  "itemStatus": "itemStatus-20057328",
   "specification": [
     {
-      "ID": "18004258-0521-498f-a596-1dea8051b7ca",
-      "width": 29472438.76,
-      "length": 41357883.34,
-      "reelInnerDiameter": 43883162.82,
-      "reelOuterDiameter": 32482175.3,
-      "grainAnyWay": true,
-      "vehiclePreference": "vehiclePreference-18004258",
-      "subPacking": "subPacking-18004258",
-      "secPacking": "secPacking-18004258",
-      "rollOD": 16156395.23
+      "ID": "22289247-520a-4036-9135-b291e9391a11",
+      "width": 62728447.49,
+      "length": 37519705.39,
+      "reelInnerDiameter": 3058009.47,
+      "reelOuterDiameter": 67705714.31,
+      "grainAnyWay": false,
+      "vehiclePreference": "vehiclePreference-22289247",
+      "subPacking": "subPacking-22289247",
+      "secPacking": "secPacking-22289247",
+      "rollOD": 31816365.1
     }
   ],
   "pricingConditions": [
     {
-      "ID": "28345687-7c51-47d0-96b1-a6b687c6d4e8",
-      "conditionType": "e-28345687",
-      "amount": 2032715886278.93,
-      "currency": "45687",
-      "conditionUnit": "nditionUnit-28345687",
-      "conditionValue": 5819110353072.47
+      "ID": "30467884-e9e5-4aa3-a422-01c24ef703ac",
+      "conditionType": "e-30467884",
+      "amount": 5124739532619.58,
+      "currency": "67884",
+      "conditionUnit": "nditionUnit-30467884",
+      "conditionValue": 8030382584.46
     },
     {
-      "ID": "28345688-8ef5-426f-b3b7-2c465e141191",
-      "conditionType": "e-28345688",
-      "amount": 2467462112090.38,
-      "currency": "45688",
-      "conditionUnit": "nditionUnit-28345688",
-      "conditionValue": 1015931986999.32
+      "ID": "30467885-7545-47ca-9c11-c76cec98cef4",
+      "conditionType": "e-30467885",
+      "amount": 4911266113478.61,
+      "currency": "67885",
+      "conditionUnit": "nditionUnit-30467885",
+      "conditionValue": 6728388713191.37
     }
   ]
 }
@@ -385,56 +483,63 @@ Authorization: Basic {{username}}:{{password}}
 
 ### SalesOrderItems
 # @name SalesOrderItems_PATCH
-PATCH {{server}}/odata/v4/sales/SalesOrderItems/89621638-6921-4e86-ae4a-ced8ee045ad4
+PATCH {{server}}/odata/v4/sales/SalesOrderItems/20057328-39c4-44a2-951a-f0bc3d39a725
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "89621638-6921-4e86-ae4a-ced8ee045ad4",
-  "itemNumber": "962163",
+  "ID": "20057328-39c4-44a2-951a-f0bc3d39a725",
+  "itemNumber": "057328",
   "billingPlant": {
-    "ID": "10519122-3eb2-4865-97fb-8bc3a8f6d8ee"
+    "ID": "16876569-daae-468e-8f63-0c5f6ac4870d"
   },
-  "orderQty": 272877825771.319,
-  "uom": "62163",
-  "reqDeliveryDate": "2008-07-20",
-  "deliveryAddress": "deliveryAddress-8962163",
-  "endUse": "endUse-8962163",
-  "convertingPartner": "convertingPartner-8962163",
-  "price": 2192578940829.14,
-  "currency": "62163",
-  "paymentTerms": "paymentTerms-8962163",
-  "itemStatus": "itemStatus-8962163",
+  "paperMachine": {
+    "ID": "12058349-c42e-4833-ae41-3b087ad8f99e"
+  },
+  "orderQty": 930926467665.16,
+  "uom": "57328",
+  "reqDeliveryDate": "2017-01-15",
+  "deliveryAddress": "deliveryAddress-20057328",
+  "endUse": "endUse-20057328",
+  "endUseSegment": {
+    "ID": "21817340-ab67-47bc-be5c-65131a8adfdb"
+  },
+  "convertingPartner": "convertingPartner-20057328",
+  "packingType": "BP-Bulk Pallet",
+  "price": 2217789187241.06,
+  "currency": "57328",
+  "paymentTerms": "paymentTerms-20057328",
+  "itemStatus": "itemStatus-20057328",
   "specification": [
     {
-      "ID": "18004258-0521-498f-a596-1dea8051b7ca",
-      "width": 29472438.76,
-      "length": 41357883.34,
-      "reelInnerDiameter": 43883162.82,
-      "reelOuterDiameter": 32482175.3,
-      "grainAnyWay": true,
-      "vehiclePreference": "vehiclePreference-18004258",
-      "subPacking": "subPacking-18004258",
-      "secPacking": "secPacking-18004258",
-      "rollOD": 16156395.23
+      "ID": "22289247-520a-4036-9135-b291e9391a11",
+      "width": 62728447.49,
+      "length": 37519705.39,
+      "reelInnerDiameter": 3058009.47,
+      "reelOuterDiameter": 67705714.31,
+      "grainAnyWay": false,
+      "vehiclePreference": "vehiclePreference-22289247",
+      "subPacking": "subPacking-22289247",
+      "secPacking": "secPacking-22289247",
+      "rollOD": 31816365.1
     }
   ],
   "pricingConditions": [
     {
-      "ID": "28345687-7c51-47d0-96b1-a6b687c6d4e8",
-      "conditionType": "e-28345687",
-      "amount": 2032715886278.93,
-      "currency": "45687",
-      "conditionUnit": "nditionUnit-28345687",
-      "conditionValue": 5819110353072.47
+      "ID": "30467884-e9e5-4aa3-a422-01c24ef703ac",
+      "conditionType": "e-30467884",
+      "amount": 5124739532619.58,
+      "currency": "67884",
+      "conditionUnit": "nditionUnit-30467884",
+      "conditionValue": 8030382584.46
     },
     {
-      "ID": "28345688-8ef5-426f-b3b7-2c465e141191",
-      "conditionType": "e-28345688",
-      "amount": 2467462112090.38,
-      "currency": "45688",
-      "conditionUnit": "nditionUnit-28345688",
-      "conditionValue": 1015931986999.32
+      "ID": "30467885-7545-47ca-9c11-c76cec98cef4",
+      "conditionType": "e-30467885",
+      "amount": 4911266113478.61,
+      "currency": "67885",
+      "conditionUnit": "nditionUnit-30467885",
+      "conditionValue": 6728388713191.37
     }
   ]
 }
@@ -442,7 +547,7 @@ Authorization: Basic {{username}}:{{password}}
 
 ### SalesOrderItems
 # @name SalesOrderItems_DELETE
-DELETE {{server}}/odata/v4/sales/SalesOrderItems/89621638-6921-4e86-ae4a-ced8ee045ad4
+DELETE {{server}}/odata/v4/sales/SalesOrderItems/20057328-39c4-44a2-951a-f0bc3d39a725
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
@@ -453,9 +558,94 @@ GET {{server}}/odata/v4/sales/Plants
 Authorization: Basic {{username}}:{{password}}
 
 
+### PaperMachines
+# @name PaperMachines_GET
+GET {{server}}/odata/v4/sales/PaperMachines
+Authorization: Basic {{username}}:{{password}}
+
+
+### StockLogFiles
+# @name StockLogFiles_GET
+GET {{server}}/odata/v4/sales/StockLogFiles
+Authorization: Basic {{username}}:{{password}}
+
+
+### StockLogFiles
+# @name StockLogFiles_POST
+POST {{server}}/odata/v4/sales/StockLogFiles
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "41994761-63b8-4fc4-9cfd-0f751b3c79ad",
+  "stockLogRef": "stockLogRef-4199476",
+  "fileName": "fileName-4199476",
+  "mediaType": "mediaType-4199476",
+  "content": "5PcKYUqsC3A=",
+  "importStatus": "importStatus-4199476",
+  "rowsImported": 44,
+  "errorText": "errorText-4199476"
+}
+
+
+### StockLogFiles
+# @name StockLogFiles_PATCH
+PATCH {{server}}/odata/v4/sales/StockLogFiles/41994761-63b8-4fc4-9cfd-0f751b3c79ad
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "41994761-63b8-4fc4-9cfd-0f751b3c79ad",
+  "stockLogRef": "stockLogRef-4199476",
+  "fileName": "fileName-4199476",
+  "mediaType": "mediaType-4199476",
+  "content": "5PcKYUqsC3A=",
+  "importStatus": "importStatus-4199476",
+  "rowsImported": 44,
+  "errorText": "errorText-4199476"
+}
+
+
+### StockLogFiles
+# @name StockLogFiles_DELETE
+DELETE {{server}}/odata/v4/sales/StockLogFiles/41994761-63b8-4fc4-9cfd-0f751b3c79ad
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### StockLogFiles importExcel
+# @name StockLogFiles_importExcel_POST
+POST {{server}}/odata/v4/sales/StockLogFiles(ID=41994761-63b8-4fc4-9cfd-0f751b3c79ad)/SalesService.importExcel
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### StockList
+# @name StockList_GET
+GET {{server}}/odata/v4/sales/StockList
+Authorization: Basic {{username}}:{{password}}
+
+
+### PackingTypes
+# @name PackingTypes_GET
+GET {{server}}/odata/v4/sales/PackingTypes
+Authorization: Basic {{username}}:{{password}}
+
+
 ### scheduleEmail
 # @name scheduleEmail_POST
 POST {{server}}/odata/v4/sales/scheduleEmail
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{}
+
+
+### exportStocks
+# @name exportStocks_POST
+POST {{server}}/odata/v4/sales/exportStocks
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
