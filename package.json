@@ -5,6 +5,7 @@
   "scripts": {
     "start": "cds-serve",
     "hybrid": "cds watch --profile hybrid",
+    "hybrid-hana": "cds watch --profile hybrid,hana",
     "build": "cds build --production",
     "test": "echo \"Error: no test specified\" && exit 1",
     "watch-project1": "cds watch --open project1/index.html?sap-ui-xx-viewCache=false --livereload false",
@@ -19,40 +20,77 @@
   "dependencies": {
     "@cap-js-community/odata-v2-adapter": "^1.16.2",
     "@cap-js/hana": "^3",
+    "@cap-js/openapi": "^1.7.1",
     "@cap-js/sqlite": "^3.1.2",
     "@sap/cds": "^10.2.2",
     "@sap/xssec": "^4.16.0",
+    "cds-swagger-ui-express": "^0.11.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
-    "sap-cf-mailer": "^0.0.5"
+    "hana": "^0.0.2",
+    "multer": "^2.5.0",
+    "sap-cf-mailer": "^0.0.5",
+    "xlsx": "^0.18.5",
+    "@sap-cloud-sdk/connectivity": "^4",
+    "@sap-cloud-sdk/http-client": "^4",
+    "@sap-cloud-sdk/resilience": "^4"
   },
   "devDependencies": {
     "@sap/cds-dk": "^10.2.0",
-    "cds-plugin-ui5": "^0.17.0"
+    "cds-plugin-ui5": "^0.17.0",
+    "cds-swagger-ui-express": "^0.11.0"
   },
   "cds": {
+    "folders": {
+      "serviceModels": "srv/services/*"
+    },
     "requires": {
       "ECC_API": {
         "kind": "rest",
-        "credentials": { "url": "https://jsonplaceholder.typicode.com" }
+        "credentials": {
+          "url": "https://jsonplaceholder.typicode.com"
+        }
       },
       "S4_API": {
         "kind": "rest",
-        "credentials": { "url": "https://jsonplaceholder.typicode.com" }
+        "credentials": {
+          "url": "https://jsonplaceholder.typicode.com"
+        }
+      },
+      "logging": {
+        "level": "info"
       },
       "[hybrid]": {
         "auth": "xsuaa",
         "db": {
           "kind": "sqlite",
           "credentials": {
-            "url": ":memory:"
+            "url": "db.sqlite"
           }
+        }
+      },
+      "[hana]": {
+        "db": {
+          "kind": "hana"
         }
       },
       "[production]": {
         "auth": "xsuaa",
-        "db": "hana"
+        "db": {
+          "kind": "hana"
+        }
+      },
+      "ZDEALER_PORTAL_SRV": {
+        "kind": "odata-v2",
+        "model": "srv/external/ZDEALER_PORTAL_SRV",
+        "credentials": {
+          "destination": "ZDEALER_PORTAL_SRV"
+        }
       }
+    },
+    "swagger": {
+      "basePath": "/$api-docs",
+      "odataVersion": "4.0"
     }
   }
 }

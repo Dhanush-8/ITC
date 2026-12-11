@@ -1,0 +1,14 @@
+using itc.migration as db from '../../../db/codelists';
+
+service CodeListService @(requires: 'authenticated-user') {
+
+    @readonly entity Coasts       as projection on db.Coasts;
+    @readonly entity Coret        as projection on db.Coret;
+    @readonly entity Cwtbs        as projection on db.Cwtbs;
+    @readonly entity Dblwidth     as projection on db.Dblwidth;
+    @readonly entity Fshbs        as projection on db.Fshbs;
+    @readonly entity PalletHeight as projection on db.PalletHeight;
+    @readonly entity Pallettype   as projection on db.Pallettype;
+    @readonly entity Revw         as projection on db.Revw;
+    @readonly entity Secpack      as projection on db.Secpack;
+}

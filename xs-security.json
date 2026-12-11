@@ -1,55 +1,486 @@
+
 {
-  "xsappname": "itc-dealer-portal",
+  "xsappname": "com-itc-dealerportal-auth-service",
   "tenant-mode": "dedicated",
+
   "scopes": [
     {
-      "name": "$XSAPPNAME.Viewer",
-      "description": "View"
+      "name": "$XSAPPNAME.Order.Read",
+      "description": "Read permitted sales orders and order details"
     },
     {
-      "name": "$XSAPPNAME.Admin",
-      "description": "Manage"
+      "name": "$XSAPPNAME.Order.Create",
+      "description": "Create sales orders"
     },
     {
-      "name": "$XSAPPNAME.JobScheduler",
-      "description": "Allows Job Scheduler to call the app",
-      "grant-as-authority-to-apps": ["$XSSERVICENAME(itc-scheduler)"]
+      "name": "$XSAPPNAME.Order.Monitor",
+      "description": "Monitor sales order status and progress"
+    },
+    {
+      "name": "$XSAPPNAME.DeliveryConfirmation.Read",
+      "description": "Read delivery confirmation information"
+    },
+    {
+      "name": "$XSAPPNAME.DeliveryConfirmation.Update",
+      "description": "Update or confirm delivery information"
+    },
+    {
+      "name": "$XSAPPNAME.Dispatch.Read",
+      "description": "Read dispatch details"
+    },
+    {
+      "name": "$XSAPPNAME.Planning.Read",
+      "description": "Read planning information"
+    },
+    {
+      "name": "$XSAPPNAME.Planning.Update",
+      "description": "Update planning information"
+    },
+    {
+      "name": "$XSAPPNAME.StockLot.Read",
+      "description": "View stock lot and finished inventory information"
+    },
+    {
+      "name": "$XSAPPNAME.StockLot.Bid",
+      "description": "Participate in stock lot sale or bidding activities"
+    },
+    {
+      "name": "$XSAPPNAME.DealerFGStock.Read",
+      "description": "View dealer finished goods stock"
+    },
+    {
+      "name": "$XSAPPNAME.Payment.Read",
+      "description": "View payment information"
+    },
+    {
+      "name": "$XSAPPNAME.Payment.Initiate",
+      "description": "Initiate payment instructions and capture payment details"
+    },
+    {
+      "name": "$XSAPPNAME.Adjustment.Read",
+      "description": "View invoice and adjustment information"
+    },
+    {
+      "name": "$XSAPPNAME.Adjustment.Process",
+      "description": "Process permitted invoice, credit note and debit note adjustments"
+    },
+    {
+      "name": "$XSAPPNAME.FinanceOverview.Read",
+      "description": "View finance overview and account information"
+    },
+    {
+      "name": "$XSAPPNAME.Invoice.Read",
+      "description": "View and download invoices, credit notes and debit notes"
+    },
+    {
+      "name": "$XSAPPNAME.TestCertificate.Read",
+      "description": "View and download test certificates"
+    },
+    {
+      "name": "$XSAPPNAME.SalesOrderAcknowledgement.Read",
+      "description": "View and download sales order acknowledgement documents"
+    },
+    {
+      "name": "$XSAPPNAME.Complaint.Read",
+      "description": "View complaint status"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Read",
+      "description": "View permitted claims and claim information"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Submit",
+      "description": "Lodge or submit claims"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Rework",
+      "description": "Rework and resubmit claims"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Approve",
+      "description": "Approve or reject claims assigned to the user"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.SendForRework",
+      "description": "Send claims back to the dealer for rework"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.ChangeSubClaimType",
+      "description": "Change sub-claim type during claim approval where permitted"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Transfer",
+      "description": "Transfer an individual claim work item"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.BulkTransfer",
+      "description": "Transfer claims in bulk when an approver is replaced"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.PortalLock",
+      "description": "Enable or disable claim lodging through the portal lock"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.AccountManagerMaster.Manage",
+      "description": "Maintain the Accounts Manager master data"
+    },
+    {
+      "name": "$XSAPPNAME.Claim.Escalation.Read",
+      "description": "View pending claim escalation information"
     }
   ],
-  "attributes": [],
+
   "role-templates": [
     {
-      "name": "Viewer",
-      "description": "Viewer",
+      "name": "Dealer",
+      "description": "Dealer access to orders, claims and dealer-facing applications",
       "scope-references": [
-        "$XSAPPNAME.Viewer"
+        "$XSAPPNAME.Order.Read",
+        "$XSAPPNAME.Order.Create",
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Submit",
+        "$XSAPPNAME.Claim.Rework",
+        "$XSAPPNAME.DealerFGStock.Read",
+        "$XSAPPNAME.Payment.Read",
+        "$XSAPPNAME.Adjustment.Read",
+        "$XSAPPNAME.FinanceOverview.Read",
+        "$XSAPPNAME.Invoice.Read",
+        "$XSAPPNAME.TestCertificate.Read",
+        "$XSAPPNAME.SalesOrderAcknowledgement.Read",
+        "$XSAPPNAME.Complaint.Read"
       ]
     },
     {
-      "name": "Admin",
-      "description": "Admin",
+      "name": "Branch",
+      "description": "Branch access to order-related applications",
       "scope-references": [
-        "$XSAPPNAME.Admin"
+        "$XSAPPNAME.Order.Read",
+        "$XSAPPNAME.Order.Create",
+        "$XSAPPNAME.Order.Monitor",
+        "$XSAPPNAME.Dispatch.Read"
+      ]
+    },
+    {
+      "name": "SalesAdmin",
+      "description": "ITC Sales Administration access",
+      "scope-references": [
+        "$XSAPPNAME.Order.Read",
+        "$XSAPPNAME.Order.Monitor",
+        "$XSAPPNAME.DeliveryConfirmation.Read",
+        "$XSAPPNAME.DeliveryConfirmation.Update",
+        "$XSAPPNAME.Dispatch.Read",
+        "$XSAPPNAME.StockLot.Read",
+        "$XSAPPNAME.StockLot.Bid",
+        "$XSAPPNAME.TestCertificate.Read",
+        "$XSAPPNAME.SalesOrderAcknowledgement.Read"
+      ]
+    },
+    {
+      "name": "FinanceAdmin",
+      "description": "ITC Finance Administration access",
+      "scope-references": [
+        "$XSAPPNAME.Payment.Read",
+        "$XSAPPNAME.Payment.Initiate",
+        "$XSAPPNAME.Adjustment.Read",
+        "$XSAPPNAME.Adjustment.Process",
+        "$XSAPPNAME.FinanceOverview.Read",
+        "$XSAPPNAME.Invoice.Read",
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Submit",
+        "$XSAPPNAME.Claim.Rework",
+        "$XSAPPNAME.SalesOrderAcknowledgement.Read"
+      ]
+    },
+    {
+      "name": "Planner",
+      "description": "Planning application access",
+      "scope-references": [
+        "$XSAPPNAME.Planning.Read",
+        "$XSAPPNAME.Planning.Update"
+      ]
+    },
+    {
+      "name": "DesignatedITCUser",
+      "description": "Designated ITC user access for claims activities",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Submit",
+        "$XSAPPNAME.Claim.Rework"
+      ]
+    },
+    {
+      "name": "NSM",
+      "description": "NSM access for stock lot sale and assigned claims approval",
+      "scope-references": [
+        "$XSAPPNAME.StockLot.Read",
+        "$XSAPPNAME.StockLot.Bid",
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "AccountManager",
+      "description": "Account Manager claims approval and rework access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve",
+        "$XSAPPNAME.Claim.SendForRework",
+        "$XSAPPNAME.Claim.ChangeSubClaimType"
+      ]
+    },
+    {
+      "name": "OfficerFinance",
+      "description": "Officer Finance claims approval and rework access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve",
+        "$XSAPPNAME.Claim.SendForRework",
+        "$XSAPPNAME.Claim.ChangeSubClaimType"
+      ]
+    },
+    {
+      "name": "RegionalManager",
+      "description": "Regional Manager claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "HeadOfMarketing",
+      "description": "Head of Marketing claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "DHQFinance",
+      "description": "DHQ Finance claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "HoFOperations",
+      "description": "HoF Operations claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "CreditControlManager",
+      "description": "Credit Control Manager claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "HoDMarketingFinance",
+      "description": "HoD Marketing Finance claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "Fin4VPFinance",
+      "description": "Fin4 or VP Finance claims approval access",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Approve"
+      ]
+    },
+    {
+      "name": "HoDWorkItemTransfer",
+      "description": "HoD access for claim work-item transfer",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.Transfer"
+      ]
+    },
+    {
+      "name": "DesignatedManager",
+      "description": "Designated Manager access for bulk claim transfer",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.BulkTransfer"
+      ]
+    },
+    {
+      "name": "SuperUser",
+      "description": "Super User access for claim portal lock management",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Read",
+        "$XSAPPNAME.Claim.PortalLock"
+      ]
+    },
+    {
+      "name": "MDMTeam",
+      "description": "MDM Team access for Accounts Manager master maintenance",
+      "scope-references": [
+        "$XSAPPNAME.Claim.AccountManagerMaster.Manage"
+      ]
+    },
+    {
+      "name": "ReportingManager",
+      "description": "Reporting Manager access to claim escalation information",
+      "scope-references": [
+        "$XSAPPNAME.Claim.Escalation.Read"
       ]
     }
   ],
+
   "role-collections": [
     {
-      "name": "DealerPortal_Viewer",
-      "description": "Dealer Portal viewer",
-      "role-template-references": ["$XSAPPNAME.Viewer"]
+      "name": "ITC_Dealer_RC",
+      "description": "Dealer role collection",
+      "role-template-references": [
+        "$XSAPPNAME.Dealer"
+      ]
     },
     {
-      "name": "DealerPortal_Admin",
-      "description": "Dealer Portal admin",
-      "role-template-references": ["$XSAPPNAME.Admin"]
+      "name": "ITC_Branch_RC",
+      "description": "Branch role collection",
+      "role-template-references": [
+        "$XSAPPNAME.Branch"
+      ]
+    },
+    {
+      "name": "ITC_Sales_Admin_RC",
+      "description": "Sales Admin role collection",
+      "role-template-references": [
+        "$XSAPPNAME.SalesAdmin"
+      ]
+    },
+    {
+      "name": "ITC_Finance_Admin_RC",
+      "description": "Finance Admin role collection",
+      "role-template-references": [
+        "$XSAPPNAME.FinanceAdmin"
+      ]
+    },
+    {
+      "name": "ITC_Planner_RC",
+      "description": "Planner role collection",
+      "role-template-references": [
+        "$XSAPPNAME.Planner"
+      ]
+    },
+    {
+      "name": "ITC_Designated_ITC_User_RC",
+      "description": "Designated ITC User role collection",
+      "role-template-references": [
+        "$XSAPPNAME.DesignatedITCUser"
+      ]
+    },
+    {
+      "name": "ITC_NSM_RC",
+      "description": "NSM role collection",
+      "role-template-references": [
+        "$XSAPPNAME.NSM"
+      ]
+    },
+    {
+      "name": "ITC_Account_Manager_RC",
+      "description": "Account Manager role collection",
+      "role-template-references": [
+        "$XSAPPNAME.AccountManager"
+      ]
+    },
+    {
+      "name": "ITC_Officer_Finance_RC",
+      "description": "Officer Finance role collection",
+      "role-template-references": [
+        "$XSAPPNAME.OfficerFinance"
+      ]
+    },
+    {
+      "name": "ITC_Regional_Manager_RC",
+      "description": "Regional Manager role collection",
+      "role-template-references": [
+        "$XSAPPNAME.RegionalManager"
+      ]
+    },
+    {
+      "name": "ITC_Head_Of_Marketing_RC",
+      "description": "Head of Marketing role collection",
+      "role-template-references": [
+        "$XSAPPNAME.HeadOfMarketing"
+      ]
+    },
+    {
+      "name": "ITC_DHQ_Finance_RC",
+      "description": "DHQ Finance role collection",
+      "role-template-references": [
+        "$XSAPPNAME.DHQFinance"
+      ]
+    },
+    {
+      "name": "ITC_HoF_Operations_RC",
+      "description": "HoF Operations role collection",
+      "role-template-references": [
+        "$XSAPPNAME.HoFOperations"
+      ]
+    },
+    {
+      "name": "ITC_Credit_Control_Manager_RC",
+      "description": "Credit Control Manager role collection",
+      "role-template-references": [
+        "$XSAPPNAME.CreditControlManager"
+      ]
+    },
+    {
+      "name": "ITC_HoD_Marketing_Finance_RC",
+      "description": "HoD Marketing Finance role collection",
+      "role-template-references": [
+        "$XSAPPNAME.HoDMarketingFinance"
+      ]
+    },
+    {
+      "name": "ITC_Fin4_VP_Finance_RC",
+      "description": "Fin4 or VP Finance role collection",
+      "role-template-references": [
+        "$XSAPPNAME.Fin4VPFinance"
+      ]
+    },
+    {
+      "name": "ITC_HoD_Work_Item_Transfer_RC",
+      "description": "HoD Work-item Transfer role collection",
+      "role-template-references": [
+        "$XSAPPNAME.HoDWorkItemTransfer"
+      ]
+    },
+    {
+      "name": "ITC_Designated_Manager_RC",
+      "description": "Designated Manager role collection",
+      "role-template-references": [
+        "$XSAPPNAME.DesignatedManager"
+      ]
+    },
+    {
+      "name": "ITC_Super_User_RC",
+      "description": "Super User role collection",
+      "role-template-references": [
+        "$XSAPPNAME.SuperUser"
+      ]
+    },
+    {
+      "name": "ITC_MDM_Team_RC",
+      "description": "MDM Team role collection",
+      "role-template-references": [
+        "$XSAPPNAME.MDMTeam"
+      ]
+    },
+    {
+      "name": "ITC_Reporting_Manager_RC",
+      "description": "Reporting Manager role collection",
+      "role-template-references": [
+        "$XSAPPNAME.ReportingManager"
+      ]
     }
-  ],
-  "oauth2-configuration": {
-    "redirect-uris": [
-      "https://*.hana.ondemand.com/**",
-      "http://localhost:5000/**",
-      "https://*.cfapps.us10-001.hana.ondemand.com/**"
-    ]
-  }
+  ]
 }
