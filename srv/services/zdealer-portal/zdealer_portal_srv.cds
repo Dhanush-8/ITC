@@ -2,7 +2,7 @@ using {
     ZDEALER_PORTAL_SRV as erp
 } from '../../external/ZDEALER_PORTAL_SRV';
 
-service CustomerService {
+service zdealerportalService {
 
     entity Customers as projection on erp.CustomerSet;
 

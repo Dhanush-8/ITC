@@ -68,12 +68,7 @@ entity StockLots : cuid, managed {
     age          : String(40) not null;
     prod_code    : String(50);
     sales_office : String(50);
-    stockType    : String(10) not null enum {
-        ZOPN = 'RB_ZOPN';
-        ZPRO = 'RB_ZPRO';
-        ZPUC = 'RB_ZPUC';
-        ZSLO = 'RB_ZSLO';
-    };
+    stockType    : Association to one StockLotTypes not null;
     stockClass   : String(1);
 
     aval_qty     : Decimal(13, 3);
@@ -128,10 +123,10 @@ entity StockLotNumberRanges {
         lastNumber   : Integer not null default 0;
 }
 
-/** Internal rule lookup; values are from ITC's supplied mapping. */
-entity StockTypeMappings {
-    key stockTypeCode : String(20);
-        stockClass    : String(1) not null;
-        description   : String(100);
-        active        : Boolean not null default true;
+/** Values displayed in the Stock Lot upload dropdown. */
+entity StockLotTypes : managed {
+    key code       : String(20);
+        name       : String(100) not null;
+        stockClass : String(1) not null;
+        active     : Boolean not null default true;
 }
