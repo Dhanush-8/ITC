@@ -222,6 +222,18 @@ service StockLotService {
     function exportstocklotbid(referenceNo: String(30),
                               customerId: String(40)) returns LargeBinary;
 
+    function downloadStockLots(referenceNo: String(30),
+                               @Core.OptionalParameter: true
+                               plant: String(10),
+                               @Core.OptionalParameter: true
+                               packing: String(50),
+                               @Core.OptionalParameter: true
+                               paperMachine: String(50),
+                               @Core.OptionalParameter: true
+                               customerId: String(40),
+                               @Core.OptionalParameter: true
+                               status: String(30)) returns LargeBinary;
+
     action importstocklotbid(referenceNo: String(30),
                           customerId: String(40),
                           file: LargeString) returns BidSubmissionResult;
