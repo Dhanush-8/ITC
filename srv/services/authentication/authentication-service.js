@@ -2,8 +2,12 @@
 "use strict";
 
 const cds = require("@sap/cds");
+
 const erp = require("../../lib/erp-context");
-const STRINGS = require("../../utils/constants/authentication-strings");
+
+const STRINGS = require(
+  "../../utils/constants/authentication-strings"
+);
 
 const {
   getApplicationRoles
@@ -23,6 +27,11 @@ const authzLogger = getLogger(
 
 module.exports = cds.service.impl(function () {
 
+  const { SELECT, UPSERT } = cds.ql;
+
+  // Resolve the database entity from your existing namespace.
+  const { UserErpPreferences } = cds.entities("itc.dealer");
+
   /**
    * Normalizes an ERP code.
    *
@@ -39,43 +48,103 @@ module.exports = cds.service.impl(function () {
   }
 
   /**
-   * Builds the current user's portal context.
+   * Retrieves the saved ERP preference for a user.
    *
-   * @param {object} req - CAP request context.
-   * @param {string|null} chosenCode - Explicitly selected ERP code.
-   * @returns {object} UserContext.
+   * @param {string} userId
+   * @returns {Promise<object|null>}
    */
-  function buildUserContext(req, chosenCode = null) {
+  async function getUserErpPreference(userId) {
+
+    return SELECT.one
+      .from(UserErpPreferences)
+      .where({ userId });
+  }
+
+  /**
+   * Saves or updates the ERP preference for a user.
+   *
+   * @param {string} userId
+   * @param {string} erpCode
+   * @returns {Promise<void>}
+   */
+  async function saveUserErpPreference(userId, erpCode) {
+
+    await UPSERT
+      .into(UserErpPreferences)
+      .entries({
+        userId,
+        selectedErp: erpCode
+      });
+
+    authLogger.info(
+      STRINGS.LOG_MESSAGES.ERP_SELECTION_SUCCESS,
+      {
+        event: STRINGS.EVENTS.UPDATE_ERP_PREFERENCE,
+        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+        userId,
+        selectedErp: erpCode
+      }
+    );
+  }
+
+  /**
+   * Builds the authenticated user's portal context.
+   *
+   * @param {object} req
+   * @param {string|null} chosenCode
+   * @returns {Promise<object>}
+   */
+  async function buildUserContext(req, chosenCode = null) {
 
     const userId = req.user.id;
 
+    // Resolve ERP systems authorized for the user.
     const allowedErps = erp.getAllowedErps(req.user);
 
-    const requestedErp = normalizeErpCode(
-      chosenCode ?? req.headers?.[STRINGS.HEADERS.ERP]
+    // Retrieve the user's previously saved ERP preference.
+    const preference = await getUserErpPreference(userId);
+
+    const lastErp = normalizeErpCode(
+      preference?.selectedErp
     );
 
+    // Explicit selection > request header > saved preference.
+    const requestedErp = normalizeErpCode(
+      chosenCode
+        ?? req.headers?.[STRINGS.HEADERS.ERP]
+        ?? lastErp
+    );
+
+    // Resolve the selected ERP against authorized systems.
     const selectedErp = erp.pickErp(
       allowedErps,
       requestedErp
     );
 
+    // Resolve application roles and scopes.
     const applicationRoles = getApplicationRoles(req.user);
 
     const scopes = erp.scopesFor(req.user);
 
     const userContext = {
+
       userId,
+
       roles: applicationRoles,
+
       scopes,
+
       erpOptions: allowedErps.map((system) => ({
         code: system.code,
         label: system.label,
-        service: system.service,
-        enabled: true
+        enabled: true,
+        service: system.service
       })),
+
       selectedErp: selectedErp?.code ?? null,
-      lastErp: null,
+
+      lastErp,
+
       needsSelection: selectedErp === null
     };
 
@@ -88,6 +157,7 @@ module.exports = cds.service.impl(function () {
         roleCount: applicationRoles.length,
         allowedErpCount: allowedErps.length,
         selectedErp: userContext.selectedErp,
+        lastErp: userContext.lastErp,
         needsSelection: userContext.needsSelection
       }
     );
@@ -96,113 +166,111 @@ module.exports = cds.service.impl(function () {
   }
 
   /**
-   * Retrieves the current user's portal context.
+   * Retrieves the authenticated user's portal context.
+   *
+   * Function: getUserContext()
    */
-  this.on(STRINGS.EVENTS.GET_USER_CONTEXT, (req) => {
+  this.on(
+    STRINGS.EVENTS.GET_USER_CONTEXT,
+    async (req) => {
 
-    const userId = req.user.id;
+      const userId = req.user.id;
 
-    authLogger.debug(
-      STRINGS.LOG_MESSAGES.USER_CONTEXT_REQUESTED,
-      {
-        event: STRINGS.LOG_EVENTS.USER_CONTEXT_REQUEST,
-        userId
-      }
-    );
-
-    authLogger.debug(
-      STRINGS.LOG_MESSAGES.AUTHENTICATED_USER_ACCEPTED,
-      {
-        event: STRINGS.LOG_EVENTS.AUTHENTICATION_SUCCESS,
-        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
-        userId
-      }
-    );
-
-    return buildUserContext(req);
-  });
-
-  /**
-   * Updates the ERP preference for the current user.
-   */
-  this.on(STRINGS.EVENTS.UPDATE_ERP_PREFERENCE, (req) => {
-
-    const userId = req.user.id;
-
-    const requestedCode = req.data?.erp;
-
-    // Validate ERP input.
-    if (
-      typeof requestedCode !== "string" ||
-      !requestedCode.trim()
-    ) {
-
-      authzLogger.warn(
-        STRINGS.LOG_MESSAGES.ERP_SELECTION_REJECTED,
+      authLogger.debug(
+        STRINGS.LOG_MESSAGES.USER_CONTEXT_REQUESTED,
         {
-          event: STRINGS.LOG_EVENTS.ERP_SELECTION_REJECTED,
-          outcome: STRINGS.LOG_OUTCOMES.DENIED,
-          reason: STRINGS.LOG_REASONS.ERP_REQUIRED,
+          event: STRINGS.LOG_EVENTS.USER_CONTEXT_REQUEST,
           userId
         }
       );
 
-      return req.reject(
-        400,
-        STRINGS.ERRORS.ERP_REQUIRED
-      );
-    }
-
-    const selectedCode = normalizeErpCode(requestedCode);
-
-    // Resolve ERP systems permitted for the current user.
-    const allowedErps = erp.getAllowedErps(req.user);
-
-    const isAuthorized = allowedErps.some(
-      (system) => system.code === selectedCode
-    );
-
-    // Reject unauthorized ERP selection.
-    if (!isAuthorized) {
-
-      authzLogger.warn(
-        STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_DENIED,
+      authLogger.debug(
+        STRINGS.LOG_MESSAGES.AUTHENTICATED_USER_ACCEPTED,
         {
-          event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_DENIED,
-          outcome: STRINGS.LOG_OUTCOMES.DENIED,
-          reason: STRINGS.LOG_REASONS.ERP_NOT_ALLOWED,
-          userId,
-          requestedErp: selectedCode
+          event: STRINGS.LOG_EVENTS.AUTHENTICATION_SUCCESS,
+          outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+          userId
         }
       );
 
-      return req.reject(
-        403,
-        STRINGS.ERRORS.ERP_NOT_ALLOWED
+      return buildUserContext(req);
+    }
+  );
+
+  /**
+   * Updates the selected ERP preference for the authenticated user.
+   *
+   * Action: updateErpPreference(erp)
+   */
+  this.on(
+    STRINGS.EVENTS.UPDATE_ERP_PREFERENCE,
+    async (req) => {
+
+      const userId = req.user.id;
+
+      const selectedCode = normalizeErpCode(
+        req.data?.erp
+      );
+
+      // Step 1: Validate ERP input.
+      if (!selectedCode) {
+
+        authzLogger.warn(
+          STRINGS.LOG_MESSAGES.ERP_SELECTION_REJECTED,
+          {
+            event: STRINGS.LOG_EVENTS.ERP_SELECTION_REJECTED,
+            outcome: STRINGS.LOG_OUTCOMES.DENIED,
+            reason: STRINGS.LOG_REASONS.ERP_REQUIRED,
+            userId
+          }
+        );
+
+        return req.reject(
+          400,
+          STRINGS.ERRORS.ERP_REQUIRED
+        );
+      }
+
+      // Step 2: Resolve ERP systems authorized for this user.
+      const allowedErps = erp.getAllowedErps(req.user);
+
+      // Step 3: Verify the requested ERP is authorized.
+      const authorizedErp = allowedErps.find(
+        (system) =>
+          normalizeErpCode(system.code) === selectedCode
+      );
+
+      if (!authorizedErp) {
+
+        authzLogger.warn(
+          STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_DENIED,
+          {
+            event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_DENIED,
+            outcome: STRINGS.LOG_OUTCOMES.DENIED,
+            reason: STRINGS.LOG_REASONS.ERP_NOT_ALLOWED,
+            userId,
+            requestedErp: selectedCode
+          }
+        );
+
+        return req.reject(
+          403,
+          STRINGS.ERRORS.ERP_NOT_ALLOWED
+        );
+      }
+
+      // Step 4: Persist the authorized ERP preference.
+      await saveUserErpPreference(
+        userId,
+        authorizedErp.code
+      );
+
+      // Step 5: Return the updated user context.
+      return buildUserContext(
+        req,
+        authorizedErp.code
       );
     }
-
-    // ERP authorization successful.
-    authzLogger.info(
-      STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_GRANTED,
-      {
-        event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_GRANTED,
-        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
-        userId,
-        selectedErp: selectedCode
-      }
-    );
-
-    authLogger.info(
-      STRINGS.LOG_MESSAGES.ERP_SELECTION_SUCCESS,
-      {
-        event: STRINGS.EVENTS.UPDATE_ERP_PREFERENCE,
-        userId,
-        selectedErp: selectedCode
-      }
-    );
-
-    return buildUserContext(req, selectedCode);
-  });
+  );
 
 });
