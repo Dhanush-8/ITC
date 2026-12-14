@@ -5,6 +5,7 @@ module.exports = Object.freeze({
     UPLOAD_STOCK_LOT: "uploadStockLot",
     GET_STOCK_DASHBOARD: "getstocklotdashboard",
     EXPORT_STOCK_LOT_BID: "exportstocklotbid",
+    DOWNLOAD_STOCK_LOTS: "downloadStockLots",
     IMPORT_STOCK_LOT_BID: "importstocklotbid",
     SUBMIT_BID: "submitBid",
     APPROVE_BID: "approveBid",
@@ -25,6 +26,7 @@ module.exports = Object.freeze({
     BID_SUBMISSION_COMPLETED: "STOCK_LOT_BID_SUBMISSION_COMPLETED",
     BID_APPROVAL_COMPLETED: "STOCK_LOT_BID_APPROVAL_COMPLETED",
     BID_WORKBOOK_EXPORTED: "STOCK_LOT_BID_WORKBOOK_EXPORTED",
+    STOCK_LOTS_DOWNLOADED: "STOCK_LOTS_DOWNLOADED",
   }),
 
   LOG_MESSAGES: Object.freeze({
@@ -35,6 +37,7 @@ module.exports = Object.freeze({
     BID_SUBMISSION_COMPLETED: "Stock lot bid submission completed",
     BID_APPROVAL_COMPLETED: "Stock lot bid approval completed",
     BID_WORKBOOK_EXPORTED: "Stock lot bid workbook exported",
+    STOCK_LOTS_DOWNLOADED: "Stock lots downloaded",
   }),
 
   LOG_OUTCOMES: Object.freeze({
@@ -61,6 +64,8 @@ module.exports = Object.freeze({
     REFERENCE_CUSTOMER_AND_STOCK_LOT_REQUIRED:
       "Reference number, customer ID, and stock lot ID are required",
     AUCTION_NOT_FOUND: "Auction was not found",
+    INVALID_AUCTION_STATUS:
+      "Status must be one of UPLOADED, OPEN, or CLOSED",
     AUCTION_OR_INVITATION_NOT_FOUND:
       "Auction not found or customer is not invited",
     CUSTOMER_NOT_INVITED: "Customer was not invited to this auction",

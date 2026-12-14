@@ -82,6 +82,95 @@ async function createBidWorkbook(lots, existingBids) {
   return workbook.xlsx.writeBuffer();
 }
 
+async function createStockLotsWorkbook(lots, auction, invitation, bids) {
+  const bidsByStockLot = new Map(
+    bids.map((bid) => [bid.stockLot_ID, bid]),
+  );
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Stock Lots");
+
+  worksheet.columns = [
+    { header: "Reference No", key: "referenceNo", width: 22 },
+    { header: "Auction Status", key: "status", width: 18 },
+    { header: "Customer ID", key: "customerId", width: 20 },
+    { header: "Customer Name", key: "customerName", width: 28 },
+    { header: "Stock Lot ID", key: "stockLotID", width: 38 },
+    { header: "Lot Number", key: "lotNumber", width: 20 },
+    { header: "Plant", key: "plant", width: 12 },
+    { header: "Paper Machine", key: "paperMachine", width: 20 },
+    { header: "Package", key: "packing", width: 20 },
+    { header: "SLOC", key: "sloc", width: 14 },
+    { header: "Category", key: "category", width: 16 },
+    { header: "Order ID", key: "orderId", width: 18 },
+    { header: "Item", key: "item", width: 12 },
+    { header: "Material No", key: "materialNo", width: 18 },
+    { header: "Description", key: "description", width: 30 },
+    { header: "Product Code", key: "productCode", width: 18 },
+    { header: "Type Code", key: "typeCode", width: 16 },
+    { header: "Stock Type", key: "stockType", width: 16 },
+    { header: "Stock Class", key: "stockClass", width: 14 },
+    { header: "GSM", key: "gsm", width: 12 },
+    { header: "Width", key: "width", width: 12 },
+    { header: "Length", key: "length", width: 12 },
+    { header: "Roll OD", key: "rollOD", width: 12 },
+    { header: "Core Type", key: "coreType", width: 16 },
+    { header: "Rolls Per Pack", key: "rollsPerPack", width: 18 },
+    { header: "Net Weight", key: "netWeight", width: 16 },
+    { header: "Available Quantity", key: "availableQty", width: 20 },
+    { header: "Gross Weight", key: "grossWeight", width: 16 },
+    { header: "Age", key: "age", width: 14 },
+    { header: "STO No", key: "stoNo", width: 18 },
+    { header: "Bid Status", key: "bidStatus", width: 16 },
+    { header: "Bid Quantity", key: "bidQty", width: 16 },
+    { header: "Bid Price", key: "bidPrice", width: 16 },
+    { header: "Delivery Address", key: "deliveryAddress", width: 40 },
+  ];
+  worksheet.getRow(1).font = { bold: true };
+
+  for (const lot of lots) {
+    const bid = bidsByStockLot.get(lot.ID);
+    worksheet.addRow({
+      referenceNo: auction.referenceNo,
+      status: auction.status,
+      customerId: invitation?.customerId ?? "",
+      customerName: invitation?.customerName ?? "",
+      stockLotID: lot.ID,
+      lotNumber: lot.lotNumber,
+      plant: lot.plant,
+      paperMachine: lot.machine,
+      packing: lot.packing,
+      sloc: lot.sloc,
+      category: lot.category,
+      orderId: lot.orderId,
+      item: lot.item,
+      materialNo: lot.materialNo,
+      description: lot.description,
+      productCode: lot.prod_code,
+      typeCode: lot.type_code,
+      stockType: lot.stockType_code,
+      stockClass: lot.stockClass,
+      gsm: lot.gsm,
+      width: lot.width,
+      length: lot.length,
+      rollOD: lot.roll_od,
+      coreType: lot.coreType,
+      rollsPerPack: lot.rollsPerPack,
+      netWeight: lot.net_wt,
+      availableQty: lot.aval_qty,
+      grossWeight: lot.grood_wt,
+      age: lot.age,
+      stoNo: lot.sto_no,
+      bidStatus: bid?.status ?? "",
+      bidQty: bid?.bidQty ?? "",
+      bidPrice: bid?.bidPrice ?? "",
+      deliveryAddress: bid?.deliveryAddress ?? "",
+    });
+  }
+
+  return workbook.xlsx.writeBuffer();
+}
+
 module.exports = {
   createBidWorkbook,
+  createStockLotsWorkbook,
 };

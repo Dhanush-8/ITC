@@ -789,6 +789,112 @@ module.exports = cds.service.impl(async function () {
     return res.status(200).send(Buffer.from(buffer));
   });
 
+  this.on(STRING.EVENTS.DOWNLOAD_STOCK_LOTS, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    const plant = String(req.data.plant ?? "").trim();
+    const packing = String(req.data.packing ?? "").trim();
+    const paperMachine = String(req.data.paperMachine ?? "").trim();
+    const customerId = String(req.data.customerId ?? "").trim();
+    const status = String(req.data.status ?? "").trim().toUpperCase();
+
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    if (status && !["UPLOADED", "OPEN", "CLOSED"].includes(status)) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.INVALID_AUCTION_STATUS,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    if (!auction) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
+    }
+
+    let invitation = null;
+    if (customerId) {
+      invitation = await SELECT.one
+        .from(StockLotInvitedDealers)
+        .where({ auction_referenceNo: referenceNo, customerId });
+      if (!invitation) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
+      }
+    }
+
+    const matchesStatus =
+      !status || String(auction.status ?? "").toUpperCase() === status;
+    const lotFilters = { auction_referenceNo: referenceNo };
+    if (plant) {
+      lotFilters.plant = plant;
+    }
+    if (packing) {
+      lotFilters.packing = packing;
+    }
+    if (paperMachine) {
+      lotFilters.machine = paperMachine;
+    }
+
+    const lots = matchesStatus
+      ? await SELECT.from(StockLots).where(lotFilters)
+      : [];
+    const bids =
+      invitation && lots.length
+        ? await SELECT.from(StockLotBids).where({
+            invitedDealer_ID: invitation.ID,
+            stockLot_ID: { in: lots.map(({ ID }) => ID) },
+          })
+        : [];
+    const buffer = await createStockLotsWorkbook(
+      lots,
+      auction,
+      invitation,
+      bids,
+    );
+    const safeReferenceNo = referenceNo.replace(/[^A-Za-z0-9_-]/g, "_");
+    const fileName = `Stock_Lots_${safeReferenceNo}.xlsx`;
+    const res = req.http.res;
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.STOCK_LOTS_DOWNLOADED, {
+      event: STRING.LOG_EVENTS.STOCK_LOTS_DOWNLOADED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      plant: plant || null,
+      packing: packing || null,
+      paperMachine: paperMachine || null,
+      customerIdProvided: Boolean(customerId),
+      status: status || null,
+      exportedLotCount: lots.length,
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+    return res.status(200).send(Buffer.from(buffer));
+  });
+
   this.on(STRING.EVENTS.IMPORT_STOCK_LOT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
