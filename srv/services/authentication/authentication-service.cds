@@ -4,6 +4,7 @@ service PortalService @(path: '/portal') {
         code    : String;
         label   : String;
         enabled : Boolean;
+        service : String;
     }
 
     type UserContext {

@@ -358,3 +358,11 @@ entity OrderDocuments : cuid, managed {
     mimeType       : String(100) default 'application/pdf';
     dmsObjectId    : String(100); // CMIS objectId
 }
+
+entity UserErpPreferences : managed {
+
+    key userId : String(255);
+
+    selectedErp : String(50) not null;
+
+}
