@@ -18,4 +18,13 @@ service zdealerportalService {
 
     entity User_DetailsSet as projection on erp.User_DetailsSet;
 
+    entity SO_HeaderSet as projection on erp.SO_HeaderSet;
+
+    entity SO_ItemSet as projection on erp.SO_ItemSet;
+
+    entity Sal_Ord_HeaderSet as projection on erp.Sal_Ord_HeaderSet;
+
+    entity Sal_Ord_ItemSet as projection on erp.Sal_Ord_ItemSet;
+
+    entity ConsigneeSet as projection on erp.ConsigneeSet;
 }
