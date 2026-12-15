@@ -61,6 +61,16 @@ type ClaimRow : {
 
 service FinanceService {
 
+    entity Payments         as projection on db.Payments {
+        *,
+        virtual null as documentCount : Integer
+    };
+
+    entity PaymentDocuments as projection on db.PaymentDocuments;
+
+    @readonly
+    entity PaymentTypes     as projection on db.PaymentTypes where active = true;
+
     function getPayments() returns array of PaymentRow;
 
     function getPayment(ID: UUID) returns PaymentRow;

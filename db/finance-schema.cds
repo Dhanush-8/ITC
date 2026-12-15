@@ -1,5 +1,7 @@
 namespace itc.finance;
 
+using {cuid, managed} from '@sap/cds/common';
+
 type PaymentType : String(30) enum {
     ADVANCE     = 'Advance';
     INVOICE     = 'Invoice';
@@ -24,4 +26,35 @@ type PaymentStatus : String(20) enum {
     PENDING   = 'Pending';
     APPROVED  = 'Approved';
     REJECTED  = 'Rejected';
+}
+
+
+entity PaymentTypes {
+    key code        : String(30);
+        description : String(100) not null;
+        active      : Boolean not null default true;
+}
+
+entity Payments : cuid, managed {
+    refNo           : String(30);
+    customer        : String(255) not null;
+    paymentType     : Association to one PaymentTypes not null;
+    instrumentType  : InstrumentType not null;
+    instrumentUtrNo : String(50);
+    paymentDate     : Date not null;
+    submittedOn     : Date;
+    amount          : Decimal(15, 2) not null;
+    currency        : String(5) default 'INR';
+    status          : PaymentStatus not null default 'Pending';
+    remarks         : String(500);
+    documents       : Composition of many PaymentDocuments on documents.payment = $self;
+}
+
+entity PaymentDocuments : cuid, managed {
+    payment      : Association to one Payments not null;
+    fileName     : String(255) not null;
+    documentType : String(50);
+    mediaType    : String(100);
+    size         : Integer;
+    content      : LargeBinary @Core.MediaType: mediaType;
 }
