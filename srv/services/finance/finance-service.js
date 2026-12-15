@@ -5,6 +5,58 @@ const claims = require("../../mock/claims");
 
 module.exports = class FinanceService extends cds.ApplicationService {
   async init() {
+    const { Payments, PaymentTypes } = this.entities;
+    const db = await cds.connect.to("db");
+
+    const validate = async (req) => {
+      const d = req.data;
+      if (d.amount !== undefined && !(Number(d.amount) > 0)) {
+        req.error(400, "Amount must be greater than 0", "amount");
+      }
+      if (d.paymentType_code !== undefined) {
+        const type = await SELECT.one.from(PaymentTypes).where({ code: d.paymentType_code });
+        if (!type) req.error(400, `Invalid payment type '${d.paymentType_code}'`, "paymentType_code");
+      }
+    };
+
+    this.before("CREATE", Payments, async (req) => {
+      await validate(req);
+      if (req.errors) return;
+
+      const d = req.data;
+      const year = new Date().getFullYear();
+      const prefix = `PAY-${year}-`;
+      const last = await db.run(
+        SELECT.one.from("itc.finance.Payments").columns("refNo")
+          .where("refNo like", `${prefix}%`).orderBy("refNo desc")
+      );
+      const next = last ? Number(last.refNo.slice(prefix.length)) + 1 : 1;
+
+      d.refNo = prefix + String(next).padStart(6, "0");
+      d.submittedOn = new Date().toISOString().slice(0, 10);
+      d.status = "Pending";
+    });
+
+    this.before("UPDATE", Payments, async (req) => {
+      delete req.data.refNo;
+      delete req.data.submittedOn;
+      await validate(req);
+    });
+
+    this.after("READ", Payments, async (result) => {
+      const rows = Array.isArray(result) ? result : result ? [result] : [];
+      const ids = rows.map((r) => r.ID).filter(Boolean);
+      if (!ids.length) return;
+      const counts = await db.run(
+        SELECT.from("itc.finance.PaymentDocuments")
+          .columns("payment_ID", "count(*) as cnt")
+          .where({ payment_ID: { in: ids } })
+          .groupBy("payment_ID")
+      );
+      const byId = Object.fromEntries(counts.map((c) => [c.payment_ID, c.cnt]));
+      for (const r of rows) r.documentCount = byId[r.ID] || 0;
+    });
+
     this.on("getPayments", () => payments.list());
 
     this.on("getPayment", (req) => {
