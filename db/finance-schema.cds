@@ -39,6 +39,15 @@ entity ClaimTypes {
     key code        : String(2);
         description : String(100) not null;
         active      : Boolean not null default true;
+        subTypes    : Composition of many SubClaimTypes
+                          on subTypes.claimType = $self;
+}
+
+entity SubClaimTypes {
+    key claimType   : Association to one ClaimTypes;
+    key code        : String(2);
+        description : String(100) not null;
+        active      : Boolean not null default true;
 }
 
 entity Payments : cuid, managed {

@@ -1,0 +1,17 @@
+claimType_code;code;description;active
+01;01;Price Difference W/O GST;true
+01;02;Price Difference with GST;true
+02;01;Quality;true
+02;02;Blanket Damages;true
+02;03;Unjustified;true
+02;04;Quality with GST;true
+03;01;Short Shipment W/O GST;true
+03;02;Short Shipment with GST;true
+04;00;Not Applicable;true
+04;02;ODI Waiver;true
+04;03;ODI Reversals;true
+05;06;Volumn;true
+06;01;Offline Spl Disc W/O GST;true
+06;02;Offline Special  Discount GST;true
+07;01;Offline Dealer Incentive GST;true
+07;02;Offline Dealer Inc W/O GST;true
