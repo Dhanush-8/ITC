@@ -1,4 +1,3 @@
-
 _schema-version: '3.1'
 ID: itc-dealer-portal
 version: 1.0.0
@@ -32,6 +31,8 @@ modules:
       - name: com-itc-dealerportal-auth-service
       - name: itc-dealer-portal-hdi
       - name: com-itc-cloud-logging
+      - name: itc-dealer-portal-destination
+      - name: itc-dealer-portal-connectivity
 
   # Database deployer
   - name: itc-dealer-portal-db-deployer
@@ -41,6 +42,11 @@ modules:
       buildpack: nodejs_buildpack
     requires:
       - name: itc-dealer-portal-hdi
+  - name: itc-dealer-portal-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: itc-dealer-portal-destination
 
 resources:
   # XSUAA
@@ -63,3 +69,13 @@ resources:
     type: org.cloudfoundry.existing-service
     parameters:
       service-name: com-itc-cloud-logging
+  - name: itc-dealer-portal-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+  - name: itc-dealer-portal-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
