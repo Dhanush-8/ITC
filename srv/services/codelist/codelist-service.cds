@@ -1,6 +1,6 @@
 using itc.migration as db from '../../../db/codelists';
 
-service CodeListService @(requires: 'authenticated-user') {
+service CodeListService  {
 
     @readonly entity Coasts       as projection on db.Coasts;
     @readonly entity Coret        as projection on db.Coret;

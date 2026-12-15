@@ -68,7 +68,7 @@ entity StockLots : cuid, managed {
     age          : String(40) not null;
     prod_code    : String(50);
     sales_office : String(50);
-    stockType    : Association to one StockLotTypes not null;
+    stockType    : Association to one StockLotTypes;
     stockClass   : String(1);
 
     aval_qty     : Decimal(13, 3);

@@ -21,17 +21,26 @@ const STRING = require("../../../utils/constants/stocklot-strings");
 async function validateERPOrders(rows) {
   const orderNumbers = getUniqueOrders(rows);
   if (orderNumbers.length === 0) {
-    return [];
+    return { errors: [], customerByOrder: new Map() };
   }
 
   const erpOrders = await fetchSalesOrders(orderNumbers);
   const ordersByNumber = new Map(
     erpOrders.map((order) => [String(order.orderId ?? "").trim(), order]),
   );
+  const customerByOrder = new Map(
+    erpOrders
+      .filter((order) => order.customerCode != null)
+      .map((order) => [
+        String(order.orderId ?? "").trim(),
+        String(order.customerCode).trim(),
+      ]),
+  );
   const errors = [];
 
   for (const row of rows) {
-    const order = ordersByNumber.get(String(row.orderId ?? "").trim());
+    const orderNumber = String(row.orderId ?? "").trim();
+    const order = ordersByNumber.get(orderNumber);
     if (!order) {
       errors.push({
         excelRow: row.excelRow,
@@ -56,8 +65,7 @@ async function validateERPOrders(rows) {
 
     if (
       row.customerCode &&
-      String(order.customerCode ?? "").trim() !==
-        String(row.customerCode).trim()
+      customerByOrder.get(orderNumber) !== String(row.customerCode).trim()
     ) {
       errors.push({
         excelRow: row.excelRow,
@@ -68,7 +76,7 @@ async function validateERPOrders(rows) {
     }
   }
 
-  return errors;
+  return { errors, customerByOrder };
 }
 
 module.exports = {

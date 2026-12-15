@@ -4,6 +4,7 @@ const ExcelJS = require("exceljs");
 const { validateAndReadExcel } = require("./lib/file-validator");
 const { parseExcel } = require("./lib/excel-parser");
 const { validateDuplicates } = require("./lib/duplicate-validator");
+const { validateERPOrders } = require("./lib/erp-validator");
 const {
   validateStockRows,
   normalizeStockType,
@@ -992,6 +993,24 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
+    let erpValidation;
+    try {
+      erpValidation = await validateERPOrders(rows);
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        502,
+        STRING.ERRORS.SALES_ORDER_LOOKUP_FAILED,
+        error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+      );
+    }
+
+    for (const row of rows) {
+      row.erpCustomerId = erpValidation.customerByOrder.get(
+        String(row.orderId ?? "").trim(),
+      );
+    }
+
     // --------------------------------------------------
     // 2. Create upload batch and perform validations
     // --------------------------------------------------
@@ -1052,6 +1071,7 @@ module.exports = cds.service.impl(async function () {
       const stockErrors = validateStockRows(rows, stockType, stockTypeRecord);
 
       errors.push(...stockErrors);
+      errors.push(...erpValidation.errors);
 
       // --------------------------------------------------
       // 5. Stop if any validation errors exist
