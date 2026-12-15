@@ -2,10 +2,11 @@ const cds = require("@sap/cds");
 const payments = require("../../mock/payments");
 const invoiceStatus = require("../../mock/invoice-status");
 const claims = require("../../mock/claims");
+const claimFlags = require("./claim-flags");
 
 module.exports = class FinanceService extends cds.ApplicationService {
   async init() {
-    const { Payments, PaymentTypes } = this.entities;
+    const { Payments, PaymentTypes, ClaimFlags } = this.entities;
     const db = await cds.connect.to("db");
 
     const validate = async (req) => {
@@ -80,6 +81,8 @@ module.exports = class FinanceService extends cds.ApplicationService {
 
       return invoice;
     });
+
+    claimFlags.register(this, ClaimFlags);
 
     this.on("getClaims", () => claims.list());
 

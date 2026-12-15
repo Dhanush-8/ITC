@@ -59,6 +59,14 @@ type ClaimRow : {
     status        : String(30);
 };
 
+type ClaimPortalStatus : {
+    locked        : Boolean;
+    flagID        : UUID;
+    startDateTime : Timestamp;
+    endDateTime   : Timestamp;
+    remarks       : String(500);
+};
+
 service FinanceService {
 
     entity Payments         as projection on db.Payments {
@@ -82,5 +90,14 @@ service FinanceService {
     function getClaims() returns array of ClaimRow;
 
     function getClaim(ID: UUID) returns ClaimRow;
+
+    entity ClaimFlags       as projection on db.ClaimFlags {
+        *,
+        virtual null as status : db.ClaimFlagStatus
+    } actions {
+        action cancel() returns ClaimFlags;
+    };
+
+    function getClaimPortalStatus() returns ClaimPortalStatus;
 
 }

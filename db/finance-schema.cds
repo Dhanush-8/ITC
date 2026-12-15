@@ -58,3 +58,17 @@ entity PaymentDocuments : cuid, managed {
     size         : Integer;
     content      : LargeBinary @Core.MediaType: mediaType;
 }
+
+type ClaimFlagStatus : String(20) enum {
+    SCHEDULED = 'Scheduled';
+    ACTIVE    = 'Active';
+    EXPIRED   = 'Expired';
+    CANCELLED = 'Cancelled';
+}
+
+entity ClaimFlags : cuid, managed {
+    startDateTime : Timestamp not null;
+    endDateTime   : Timestamp not null;
+    remarks       : String(500) not null;
+    cancelled     : Boolean default false;
+}
