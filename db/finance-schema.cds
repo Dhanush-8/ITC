@@ -35,6 +35,12 @@ entity PaymentTypes {
         active      : Boolean not null default true;
 }
 
+entity ClaimTypes {
+    key code        : String(2);
+        description : String(100) not null;
+        active      : Boolean not null default true;
+}
+
 entity Payments : cuid, managed {
     refNo           : String(30);
     customer        : String(255) not null;

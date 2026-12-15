@@ -79,6 +79,9 @@ service FinanceService {
     @readonly
     entity PaymentTypes     as projection on db.PaymentTypes where active = true;
 
+    @readonly
+    entity ClaimTypes       as projection on db.ClaimTypes where active = true;
+
     function getPayments() returns array of PaymentRow;
 
     function getPayment(ID: UUID) returns PaymentRow;
