@@ -14,6 +14,7 @@
 </Key>
 <Property Name="Plant_ID" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Name" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Persona" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 </EntityType>
 <EntityType Name="Material" sap:content-version="1">
 <Key>
@@ -57,6 +58,82 @@
 <Property Name="Email_id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Email_serach" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 </EntityType>
+<EntityType Name="SO_Header" sap:content-version="1">
+<Key>
+<PropertyRef Name="Sales_Doc"/>
+</Key>
+<Property Name="Sales_Doc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Created_On" Type="Edm.String" Nullable="false" MaxLength="8" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Sales_Doc_Type" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Sold_To_Party" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<NavigationProperty Name="ToItems" Relationship="ZDEALER_PORTAL_SRV.HeaderToItem" FromRole="FromRole_HeaderToItem" ToRole="ToRole_HeaderToItem"/>
+</EntityType>
+<EntityType Name="SO_Item" sap:content-version="1">
+<Key>
+<PropertyRef Name="Sales_Doc"/>
+<PropertyRef Name="Item_No"/>
+</Key>
+<Property Name="Sales_Doc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Item_No" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Material_No" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Material_Desc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="Sal_Ord_Header" sap:content-version="1">
+<Key>
+<PropertyRef Name="Sales_Doc"/>
+</Key>
+<Property Name="Sales_Doc" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Sales_Doc_Type" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PO_Number" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<NavigationProperty Name="HDRTOITMNAV" Relationship="ZDEALER_PORTAL_SRV.Hdr_To_Itm" FromRole="FromRole_Hdr_To_Itm" ToRole="ToRole_Hdr_To_Itm"/>
+</EntityType>
+<EntityType Name="Sal_Ord_Item" sap:content-version="1">
+<Key>
+<PropertyRef Name="Sales_Doc"/>
+<PropertyRef Name="Item_No"/>
+</Key>
+<Property Name="Sales_Doc" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Item_No" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Material_No" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Material_Desc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="UoM" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Ord_Quantity" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="3" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Incoterms" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Incoterms_2" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="Consignee" sap:content-version="1">
+<Key>
+<PropertyRef Name="Customer_Id"/>
+</Key>
+<Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Name" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="App" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<Association Name="HeaderToItem" sap:content-version="1">
+<End Type="ZDEALER_PORTAL_SRV.SO_Header" Multiplicity="1" Role="FromRole_HeaderToItem"/>
+<End Type="ZDEALER_PORTAL_SRV.SO_Item" Multiplicity="*" Role="ToRole_HeaderToItem"/>
+<ReferentialConstraint>
+<Principal Role="FromRole_HeaderToItem">
+<PropertyRef Name="Sales_Doc"/>
+</Principal>
+<Dependent Role="ToRole_HeaderToItem">
+<PropertyRef Name="Sales_Doc"/>
+</Dependent>
+</ReferentialConstraint>
+</Association>
+<Association Name="Hdr_To_Itm" sap:content-version="1">
+<End Type="ZDEALER_PORTAL_SRV.Sal_Ord_Header" Multiplicity="1" Role="FromRole_Hdr_To_Itm"/>
+<End Type="ZDEALER_PORTAL_SRV.Sal_Ord_Item" Multiplicity="*" Role="ToRole_Hdr_To_Itm"/>
+<ReferentialConstraint>
+<Principal Role="FromRole_Hdr_To_Itm">
+<PropertyRef Name="Sales_Doc"/>
+</Principal>
+<Dependent Role="ToRole_Hdr_To_Itm">
+<PropertyRef Name="Sales_Doc"/>
+</Dependent>
+</ReferentialConstraint>
+</Association>
 <EntityContainer Name="ZDEALER_PORTAL_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
 <EntitySet Name="CustomerSet" EntityType="ZDEALER_PORTAL_SRV.Customer" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="PlantSet" EntityType="ZDEALER_PORTAL_SRV.Plant" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
@@ -65,9 +142,22 @@
 <EntitySet Name="Business_AreaSet" EntityType="ZDEALER_PORTAL_SRV.Business_Area" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Sales_DocumentSet" EntityType="ZDEALER_PORTAL_SRV.Sales_Document" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="User_DetailsSet" EntityType="ZDEALER_PORTAL_SRV.User_Details" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="SO_HeaderSet" EntityType="ZDEALER_PORTAL_SRV.SO_Header" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="SO_ItemSet" EntityType="ZDEALER_PORTAL_SRV.SO_Item" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="Sal_Ord_HeaderSet" EntityType="ZDEALER_PORTAL_SRV.Sal_Ord_Header" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="Sal_Ord_ItemSet" EntityType="ZDEALER_PORTAL_SRV.Sal_Ord_Item" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="ConsigneeSet" EntityType="ZDEALER_PORTAL_SRV.Consignee" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<AssociationSet Name="HeaderToItemSet" Association="ZDEALER_PORTAL_SRV.HeaderToItem" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+<End EntitySet="SO_HeaderSet" Role="FromRole_HeaderToItem"/>
+<End EntitySet="SO_ItemSet" Role="ToRole_HeaderToItem"/>
+</AssociationSet>
+<AssociationSet Name="Hdr_To_ItmSet" Association="ZDEALER_PORTAL_SRV.Hdr_To_Itm" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+<End EntitySet="Sal_Ord_HeaderSet" Role="FromRole_Hdr_To_Itm"/>
+<End EntitySet="Sal_Ord_ItemSet" Role="ToRole_Hdr_To_Itm"/>
+</AssociationSet>
 </EntityContainer>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
 </Schema>
 </edmx:DataServices>
 </edmx:Edmx>

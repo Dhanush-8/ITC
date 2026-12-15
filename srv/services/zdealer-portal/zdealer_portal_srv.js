@@ -1,14 +1,43 @@
 const cds = require('@sap/cds');
+const { getApplicationRoles } = require('../../utils/commons/jwt-claims');
 
 module.exports = cds.service.impl(async function () {
 
     const  erp = cds.connect.to('ZDEALER_PORTAL_SRV');
 
+    this.on("READ", "Plants", async (req) => {
+        let query = req.query;
+
+        if (getApplicationRoles(req.user).includes("Dealer")) {
+            const where = req.query.SELECT.where;
+            query = {
+                ...req.query,
+                SELECT: {
+                    ...req.query.SELECT,
+                    where: where?.length
+                        ? [
+                            { xpr: where },
+                            "and",
+                            { ref: ["Persona"] },
+                            "=",
+                            { val: "Dealer" },
+                        ]
+                        : [
+                            { ref: ["Persona"] },
+                            "=",
+                            { val: "Dealer" },
+                        ],
+                },
+            };
+        }
+
+        return (await erp).run(query);
+    });
+
     this.on(
         "READ",
         [
             "Customers",
-            "Plants",
             "Materials",
             "Converting_Partners",
             "Business_AreaSet",

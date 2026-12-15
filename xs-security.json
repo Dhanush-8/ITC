@@ -157,7 +157,10 @@
         "$XSAPPNAME.Order.Read",
         "$XSAPPNAME.Order.Create",
         "$XSAPPNAME.Order.Monitor",
-        "$XSAPPNAME.Dispatch.Read"
+        "$XSAPPNAME.Dispatch.Read",
+        "$XSAPPNAME.StockLot.Read",
+        "$XSAPPNAME.StockLot.Bid"
+
       ]
     },
     {
