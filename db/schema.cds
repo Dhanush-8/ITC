@@ -360,9 +360,15 @@ entity OrderDocuments : cuid, managed {
 }
 
 entity UserErpPreferences : managed {
-
     key userId : String(255);
-
     selectedErp : String(50) not null;
+}
 
+entity PortalLocks : managed {
+    key ID            : UUID;
+    StartDateTime     : Timestamp not null;
+    EndDateTime       : Timestamp not null;
+    Remarks           : String(500) not null;
+    Status            : String(20) not null;
+    SalesOffice       : String(10);
 }
