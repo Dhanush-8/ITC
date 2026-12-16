@@ -95,8 +95,6 @@ service StockLotService {
         createdBy           : String(255);
         modifiedAt          : Timestamp;
         modifiedBy          : String(255);
-        customerId          : String(40);
-        customerName        : String(120);
         bidPrice            : Decimal(15, 2);
         bidQty              : Decimal(13, 3);
         deliveryAddress     : String(255);
@@ -105,8 +103,16 @@ service StockLotService {
         bidModifiedAt       : Timestamp;
     }
 
+    type ReviewerCustomerAuctionBids {
+        customerId   : String(40);
+        customerName : String(120);
+        lots         : array of ReviewerAuctionLotDetails;
+    }
+
+    type ReviewerCustomerAuctionBidsList : array of ReviewerCustomerAuctionBids;
+
     type ReviewerAuctionLotDetailsList : {
-       lots :  array of ReviewerAuctionLotDetails;
+       bids :  ReviewerCustomerAuctionBidsList;
         totalInvitedDealers : Integer;
         totalBidsReceived   : Integer;
         status              : String(30);

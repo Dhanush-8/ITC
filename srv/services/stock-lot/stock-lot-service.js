@@ -379,23 +379,31 @@ module.exports = cds.service.impl(async function () {
           .where({ stockLot_ID: { in: stockLotIDs } })
       : null;
     const lotById = new Map(lots.map((lot) => [lot.ID, lot]));
-    const lotsWithBids = bids.map((bid) => {
+    const bidsByCustomer = new Map();
+    for (const bid of bids) {
       const invitation = invitationById.get(bid.invitedDealer_ID);
-      return {
+      const customerKey = invitation?.customerId ?? bid.invitedDealer_ID;
+      if (!bidsByCustomer.has(customerKey)) {
+        bidsByCustomer.set(customerKey, {
+          customerId: invitation?.customerId ?? null,
+          customerName: invitation?.customerName ?? null,
+          lots: [],
+        });
+      }
+
+      bidsByCustomer.get(customerKey).lots.push({
         ...lotById.get(bid.stockLot_ID),
-        customerId: invitation?.customerId ?? null,
-        customerName: invitation?.customerName ?? null,
         bidPrice: bid.bidPrice,
         bidQty: bid.bidQty,
         deliveryAddress: bid.deliveryAddress,
         bidStatus: bid.status || "SUBMITTED",
         bidCreatedAt: bid.createdAt,
         bidModifiedAt: bid.modifiedAt,
-      };
-    });
+      });
+    }
 
     return {
-      lots: lotsWithBids,
+      bids: [...bidsByCustomer.values()],
       totalInvitedDealers: Number(invitedDealerCount?.count || 0),
       totalBidsReceived: Number(totalBidCount?.count || 0),
       status: auction.status,
