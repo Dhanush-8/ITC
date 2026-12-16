@@ -121,6 +121,8 @@ module.exports = Object.freeze({
     AGE_REQUIRED: "AGE is mandatory",
     SLOC_REQUIRED: "SLOC is mandatory",
     MATERIAL_REQUIRED: "Material is mandatory",
+    PAPER_MACHINE_NOT_FOUND: "Paper machine does not exist in the machine list",
+    SUB_PACKING_NOT_FOUND: "Packing type does not exist in the packing list",
     FIELD_MUST_BE_NUMERIC: "{field} must be numeric",
     FIELD_REQUIRED_FOR_MATERIAL:
       "{field} is mandatory for this material",

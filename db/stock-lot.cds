@@ -1,6 +1,7 @@
 namespace itc.stockbidding;
 
 using {cuid, managed} from '@sap/cds/common';
+using {itc.migration.PaperMachine, itc.migration.SubPacking} from './codelists';
 
 /**
  * Upload batch lifecycle:
@@ -50,14 +51,14 @@ entity StockLots : cuid, managed {
     lotNumber    : String(50) not null;
     uploadBatch  : Association to one UploadBatches not null;
     auction      : Association to one StockLotAuctions not null;
-    machine      : String(50);
+    machine      : Association to one PaperMachine;
     sloc         : String(20) not null;
     category     : String(20);
     orderId      : String(20) not null;
     item         : String(10) not null;
     materialNo   : String(20);
     type_code    : String(20);
-    packing      : String(50);
+    packing      : Association to one SubPacking;
 
     gsm          : Decimal(13, 3);
     width        : Decimal(13, 3);

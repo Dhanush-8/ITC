@@ -30,6 +30,24 @@ function formatStockLotMessage(template, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 }
 
+function formatStockLotForResponse(lot) {
+  const { machine_code, packing_code, ...lotDetails } = lot;
+  return {
+    ...lotDetails,
+    machine: machine_code ?? lot.machine ?? null,
+    packing: packing_code ?? lot.packing ?? null,
+  };
+}
+
+function createCodeDescriptionIndex(records) {
+  const index = new Map();
+  for (const record of records) {
+    index.set(String(record.code).trim().toUpperCase(), record);
+    index.set(String(record.description).trim().toUpperCase(), record);
+  }
+  return index;
+}
+
 function rejectStockLotRequest(
   req,
   status,
@@ -72,6 +90,7 @@ module.exports = cds.service.impl(async function () {
     StockLotUploadErrors,
     StockLotTypes,
   } = cds.entities("itc.stockbidding");
+  const { PaperMachine, SubPacking } = cds.entities("itc.migration");
 
   const updateAuctionStatuses = async (tx) => {
     const now = new Date();
@@ -253,7 +272,7 @@ module.exports = cds.service.impl(async function () {
       totalInvitedDealers: Number(invitationCount?.count || 0),
       totalBidsReceived: Number(bidCount?.count || 0),
       stockType: auction.stockType_code ?? null,
-      stockLots,
+      stockLots: stockLots.map(formatStockLotForResponse),
     };
   });
 
@@ -303,7 +322,7 @@ module.exports = cds.service.impl(async function () {
     return lots.map((lot) => {
       const bid = bidsByStockLot.get(lot.ID);
       return {
-        ...lot,
+        ...formatStockLotForResponse(lot),
         stockType: auction?.stockType_code ?? null,
         bidPrice: bid?.bidPrice ?? null,
         bidQty: bid?.bidQty ?? null,
@@ -392,7 +411,7 @@ module.exports = cds.service.impl(async function () {
       }
 
       bidsByCustomer.get(customerKey).lots.push({
-        ...lotById.get(bid.stockLot_ID),
+        ...formatStockLotForResponse(lotById.get(bid.stockLot_ID)),
         bidPrice: bid.bidPrice,
         bidQty: bid.bidQty,
         deliveryAddress: bid.deliveryAddress,
@@ -866,10 +885,10 @@ module.exports = cds.service.impl(async function () {
       lotFilters.plant = plant;
     }
     if (packing) {
-      lotFilters.packing = packing;
+      lotFilters.packing_code = packing;
     }
     if (paperMachine) {
-      lotFilters.machine = paperMachine;
+      lotFilters.machine_code = paperMachine;
     }
 
     const lots = matchesStatus
@@ -1089,6 +1108,72 @@ module.exports = cds.service.impl(async function () {
       const stockErrors = validateStockRows(rows, stockType, stockTypeRecord);
 
       errors.push(...stockErrors);
+      const machineValues = rows
+        .map((row) => String(row.machine ?? "").trim())
+        .filter(Boolean);
+      const paperMachines = machineValues.length
+        ? await tx.run(
+            SELECT.from(PaperMachine).columns("code", "description"),
+          )
+        : [];
+      const paperMachineByValue = createCodeDescriptionIndex(paperMachines);
+
+      for (const row of rows) {
+        const machineValue = String(row.machine ?? "").trim();
+        if (!machineValue) {
+          row.machineCode = null;
+          continue;
+        }
+
+        const paperMachine = paperMachineByValue.get(
+          machineValue.toUpperCase(),
+        );
+        if (!paperMachine) {
+          errors.push({
+            excelRow: row.excelRow,
+            fieldName: "machine",
+            errorCode: "PAPER_MACHINE_NOT_FOUND",
+            message: STRING.ERRORS.PAPER_MACHINE_NOT_FOUND,
+            sourceValue: machineValue,
+          });
+          continue;
+        }
+
+        row.machineCode = paperMachine.code;
+      }
+
+      const packingValues = rows
+        .map((row) => String(row.packing ?? "").trim())
+        .filter(Boolean);
+      const subPackings = packingValues.length
+        ? await tx.run(SELECT.from(SubPacking).columns("code", "description"))
+        : [];
+      const subPackingByValue = createCodeDescriptionIndex(subPackings);
+
+      for (const row of rows) {
+        const packingValue = String(row.packing ?? "").trim();
+        if (!packingValue) {
+          row.packingCode = null;
+          continue;
+        }
+
+        const subPacking = subPackingByValue.get(
+          packingValue.toUpperCase(),
+        );
+        if (!subPacking) {
+          errors.push({
+            excelRow: row.excelRow,
+            fieldName: "packing",
+            errorCode: "SUB_PACKING_NOT_FOUND",
+            message: STRING.ERRORS.SUB_PACKING_NOT_FOUND,
+            sourceValue: packingValue,
+          });
+          continue;
+        }
+
+        row.packingCode = subPacking.code;
+      }
+
       errors.push(...erpValidation.errors);
 
       // --------------------------------------------------
@@ -1123,7 +1208,7 @@ module.exports = cds.service.impl(async function () {
 
             uploadBatch_ID: batchID,
 
-            machine: row.machine,
+            machine_code: row.machineCode,
 
             sloc: row.sloc,
 
@@ -1137,7 +1222,7 @@ module.exports = cds.service.impl(async function () {
 
             type_code: row.type_code,
 
-            packing: row.packing,
+            packing_code: row.packingCode,
 
             gsm: row.gsm,
 
