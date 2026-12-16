@@ -491,6 +491,11 @@ module.exports = cds.service.impl(async function () {
       await tx.run(
         UPDATE(StockLotBids).set({ status: "APPROVED" }).where(bidKey),
       );
+      await tx.run(
+        UPDATE(StockLotAuctions)
+          .set({ status: "CLOSED" })
+          .where({ referenceNo }),
+      );
 
       return {
         referenceNo,
