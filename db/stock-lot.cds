@@ -52,6 +52,8 @@ entity StockLots : cuid, managed {
     uploadBatch  : Association to one UploadBatches not null;
     auction      : Association to one StockLotAuctions not null;
     machine      : Association to one PaperMachine;
+    bids         : Association to many StockLotBids
+                       on bids.stockLot = $self;
     sloc         : String(20) not null;
     category     : String(20);
     orderId      : String(20) not null;
