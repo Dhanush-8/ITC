@@ -366,7 +366,7 @@ module.exports = cds.service.impl(async function () {
             stockLot_ID: { in: stockLotIDs },
             invitedDealer_ID: { in: invitationIds },
           })
-      : [];
+        : [];
 
     const totalBidCount = stockLotIDs.length
       ? await SELECT.one
@@ -378,13 +378,13 @@ module.exports = cds.service.impl(async function () {
           })
           .where({ stockLot_ID: { in: stockLotIDs } })
       : null;
-    const lotById = new Map(lots.map((lot) => [lot.ID, lot]));
-    const lotsWithBids = bids.map((bid) => {
-      const lot = lotById.get(bid.stockLot_ID);
+    const bidsByLot = new Map();
+    for (const bid of bids) {
       const invitation = invitationById.get(bid.invitedDealer_ID);
-
-      return {
-        ...lot,
+      if (!bidsByLot.has(bid.stockLot_ID)) {
+        bidsByLot.set(bid.stockLot_ID, []);
+      }
+      bidsByLot.get(bid.stockLot_ID).push({
         customerId: invitation?.customerId ?? null,
         customerName: invitation?.customerName ?? null,
         bidPrice: bid.bidPrice,
@@ -393,7 +393,11 @@ module.exports = cds.service.impl(async function () {
         bidStatus: bid.status || "SUBMITTED",
         bidCreatedAt: bid.createdAt,
         bidModifiedAt: bid.modifiedAt,
-      };
+      });
+    }
+    const lotsWithBids = lots.flatMap((lot) => {
+      const lotBids = bidsByLot.get(lot.ID) || [];
+      return lotBids.length ? [{ ...lot, bids: lotBids }] : [];
     });
 
     return {
