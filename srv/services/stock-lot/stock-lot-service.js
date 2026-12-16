@@ -27,9 +27,7 @@ const { getLogger } = require("../../lib/logging/logger");
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
 
 function formatStockLotMessage(template, values = {}) {
-  return template.replace(/\{(\w+)\}/g, (_, key) =>
-    String(values[key] ?? ""),
-  );
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 }
 
 function rejectStockLotRequest(
@@ -103,17 +101,16 @@ module.exports = cds.service.impl(async function () {
 
   this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
     const customerId = String(req.data.customerId ?? "").trim();
-    if (!customerId) {
-      return rejectStockLotRequest(
-        req,
-        400,
-        STRING.ERRORS.CUSTOMER_ID_REQUIRED,
+    let invitations;
+    if (customerId) {
+      invitations = await SELECT.from(StockLotInvitedDealers)
+        .columns("auction_referenceNo")
+        .where({ customerId });
+    } else {
+      invitations = await SELECT.from(StockLotInvitedDealers).columns(
+        "auction_referenceNo",
       );
     }
-
-    const invitations = await SELECT.from(StockLotInvitedDealers)
-      .columns("auction_referenceNo")
-      .where({ customerId });
 
     const referenceNos = [
       ...new Set(
@@ -195,6 +192,7 @@ module.exports = cds.service.impl(async function () {
         uploadedAt: auction.uploadedAt,
         startDateTime: auction.startDateTime,
         validityEndDateTime: auction.validityEndDateTime,
+        stockType: auction.stockType_code ?? null,
         invitedDealersCount:
           invitedCountsByAuction.get(auction.referenceNo) || 0,
         bidsReceived: Number(auction.bidsReceived || 0),
@@ -254,6 +252,7 @@ module.exports = cds.service.impl(async function () {
       status: auction.status,
       totalInvitedDealers: Number(invitationCount?.count || 0),
       totalBidsReceived: Number(bidCount?.count || 0),
+      stockType: auction.stockType_code ?? null,
       stockLots,
     };
   });
@@ -272,7 +271,7 @@ module.exports = cds.service.impl(async function () {
 
     const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
       auction_referenceNo: referenceNo,
-      customerId:customerId,
+      customerId: customerId,
     });
 
     if (!invitation) {
@@ -284,8 +283,32 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
-    return SELECT.from(StockLots).where({
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    const lots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
+    });
+
+    const bids = lots.length
+      ? await SELECT.from(StockLotBids).where({
+          invitedDealer_ID: invitation.ID,
+          stockLot_ID: { in: lots.map(({ ID }) => ID) },
+        })
+      : [];
+    const bidsByStockLot = new Map(
+      bids.map((bid) => [bid.stockLot_ID, bid]),
+    );
+
+    return lots.map((lot) => {
+      const bid = bidsByStockLot.get(lot.ID);
+      return {
+        ...lot,
+        stockType: auction?.stockType_code ?? null,
+        bidPrice: bid?.bidPrice ?? null,
+        bidQty: bid?.bidQty ?? null,
+        deliveryAddress: bid?.deliveryAddress ?? null,
+      };
     });
   });
 
@@ -313,45 +336,38 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
-    let invitations;
-    if (customerId) {
-      const invitation = await SELECT.one
-        .from(StockLotInvitedDealers)
-        .where({ auction_referenceNo: referenceNo, customerId });
-      if (!invitation) {
-        return rejectStockLotRequest(
-          req,
-          404,
-          STRING.ERRORS.CUSTOMER_NOT_INVITED,
-          STRING.LOG_REASONS.NOT_INVITED,
-        );
-      }
-      invitations = [invitation];
-    } else {
-      invitations = await SELECT.from(StockLotInvitedDealers).where({
-        auction_referenceNo: referenceNo,
-      });
-    }
-
-    const invitedDealerCount = await SELECT.one
-      .from(StockLotInvitedDealers)
-      .columns({
-        func: "count",
-        args: [{ ref: ["ID"] }],
-        as: "count",
-      })
-      .where({ auction_referenceNo: referenceNo });
-
     const lots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
     });
     const stockLotIDs = lots.map(({ ID }) => ID);
-    const invitationIds = invitations.map((invitation) => invitation.ID);
-    const bids = invitationIds.length
-      ? await SELECT.from(StockLotBids).where({
-          invitedDealer_ID: { in: invitationIds },
+
+    const [invitations, invitedDealerCount] = await Promise.all([
+      SELECT.from(StockLotInvitedDealers).where({
+        auction_referenceNo: referenceNo,
+        ...(customerId ? { customerId } : {}),
+      }),
+      SELECT.one
+        .from(StockLotInvitedDealers)
+        .columns({
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
         })
+        .where({ auction_referenceNo: referenceNo }),
+    ]);
+
+    const invitationById = new Map(
+      invitations.map((invitation) => [invitation.ID, invitation]),
+    );
+    const invitationIds = invitations.map(({ ID }) => ID);
+    const bids =
+      stockLotIDs.length && invitationIds.length
+        ? await SELECT.from(StockLotBids).where({
+            stockLot_ID: { in: stockLotIDs },
+            invitedDealer_ID: { in: invitationIds },
+          })
       : [];
+
     const totalBidCount = stockLotIDs.length
       ? await SELECT.one
           .from(StockLotBids)
@@ -362,35 +378,30 @@ module.exports = cds.service.impl(async function () {
           })
           .where({ stockLot_ID: { in: stockLotIDs } })
       : null;
-    const bidsByDealerAndLot = new Map(
-      bids.map((bid) => [`${bid.stockLot_ID}:${bid.invitedDealer_ID}`, bid]),
-    );
-    const resultInvitations = invitations.length ? invitations : [null];
+    const lotById = new Map(lots.map((lot) => [lot.ID, lot]));
+    const lotsWithBids = bids.map((bid) => {
+      const lot = lotById.get(bid.stockLot_ID);
+      const invitation = invitationById.get(bid.invitedDealer_ID);
+
+      return {
+        ...lot,
+        customerId: invitation?.customerId ?? null,
+        customerName: invitation?.customerName ?? null,
+        bidPrice: bid.bidPrice,
+        bidQty: bid.bidQty,
+        deliveryAddress: bid.deliveryAddress,
+        bidStatus: bid.status || "SUBMITTED",
+        bidCreatedAt: bid.createdAt,
+        bidModifiedAt: bid.modifiedAt,
+      };
+    });
 
     return {
-      lots: lots.flatMap((lot) =>
-        resultInvitations.map((invitation) => {
-          const bid = invitation
-            ? bidsByDealerAndLot.get(`${lot.ID}:${invitation.ID}`)
-            : null;
-          const { stockType_code, ...lotDetails } = lot;
-          return {
-            ...lotDetails,
-            stockType: stockType_code ?? null,
-            customerId: invitation?.customerId ?? null,
-            customerName: invitation?.customerName ?? null,
-            bidPrice: bid?.bidPrice ?? null,
-            bidQty: bid?.bidQty ?? null,
-            deliveryAddress: bid?.deliveryAddress ?? null,
-            bidStatus: bid ? bid.status || "SUBMITTED" : "NOT_SUBMITTED",
-            bidCreatedAt: bid?.createdAt ?? null,
-            bidModifiedAt: bid?.modifiedAt ?? null,
-          };
-        }),
-      ),
+      lots: lotsWithBids,
       totalInvitedDealers: Number(invitedDealerCount?.count || 0),
       totalBidsReceived: Number(totalBidCount?.count || 0),
       status: auction.status,
+      stockType: auction.stockType_code ?? null,
     };
   });
 
@@ -615,10 +626,9 @@ module.exports = cds.service.impl(async function () {
           return rejectStockLotRequest(
             req,
             400,
-            formatStockLotMessage(
-              STRING.ERRORS.STOCK_LOT_QUANTITY_MISSING,
-              { stockLotID: bid.stockLotID },
-            ),
+            formatStockLotMessage(STRING.ERRORS.STOCK_LOT_QUANTITY_MISSING, {
+              stockLotID: bid.stockLotID,
+            }),
           );
         }
 
@@ -796,7 +806,9 @@ module.exports = cds.service.impl(async function () {
     const packing = String(req.data.packing ?? "").trim();
     const paperMachine = String(req.data.paperMachine ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
-    const status = String(req.data.status ?? "").trim().toUpperCase();
+    const status = String(req.data.status ?? "")
+      .trim()
+      .toUpperCase();
 
     if (!referenceNo) {
       return rejectStockLotRequest(
@@ -1141,8 +1153,6 @@ module.exports = cds.service.impl(async function () {
 
             sales_office: row.sales_office,
 
-            stockType_code: row.stockType,
-
             stockClass: row.stockClass,
 
             aval_qty: row.aval_qty,
@@ -1184,6 +1194,7 @@ module.exports = cds.service.impl(async function () {
           validityEndDateTime,
           bidsReceived: 0,
           status: "UPLOADED",
+          stockType_code: normalizedStockType,
           uploadBatch_ID: batchID,
         }),
       );
@@ -1227,6 +1238,7 @@ module.exports = cds.service.impl(async function () {
         acceptedRows: stockLotEntries.length,
         rejectedRows: 0,
         message: STRING.ERRORS.STOCK_LOTS_UPLOADED,
+        errors: [],
         referenceNo,
       };
     });
@@ -1249,24 +1261,28 @@ module.exports = cds.service.impl(async function () {
     // --------------------------------------------------
 
     async function saveFailedBatch(tx, batchID, totalRows, errors, message) {
-      const errorEntries = errors.map((error) => ({
-        ID: randomUUID(),
-
-        uploadBatch_ID: batchID,
-
-        excelRow: error.excelRow || 0,
-
-        fieldName: error.fieldName || null,
-
+      const validationErrors = errors.map((error) => ({
+        excelRow: error.excelRow ?? 0,
+        fieldName: error.fieldName ?? null,
         errorCode: error.errorCode || "VALIDATION_ERROR",
-
         message: error.message,
-
         sourceValue:
           error.sourceValue == null
             ? null
             : String(error.sourceValue).substring(0, 255),
       }));
+      const errorEntries = validationErrors.map((error) => ({
+        ...error,
+        ID: randomUUID(),
+        uploadBatch_ID: batchID,
+      }));
+      const distinctMessages = [
+        ...new Set(validationErrors.map((error) => error.message).filter(Boolean)),
+      ];
+      const responseMessage =
+        distinctMessages.length > 0
+          ? distinctMessages.join("; ")
+          : message;
 
       if (errorEntries.length > 0) {
         await tx.run(INSERT.into(StockLotUploadErrors).entries(errorEntries));
@@ -1295,7 +1311,7 @@ module.exports = cds.service.impl(async function () {
             status: "VALIDATION_FAILED",
             acceptedRows: 0,
             rejectedRows,
-            errorMessage: message,
+            errorMessage: responseMessage,
           })
           .where({ ID: batchID }),
       );
@@ -1306,7 +1322,8 @@ module.exports = cds.service.impl(async function () {
         totalRows,
         acceptedRows: 0,
         rejectedRows,
-        message,
+        message: responseMessage,
+        errors: validationErrors,
       };
     }
   });

@@ -127,7 +127,6 @@ module.exports = Object.freeze({
     DUPLICATE_STOCK_LOT:
       "Stock lot with the same Order ID, Item, Age, and SLOC already exists",
     SALES_ORDER_NOT_FOUND: "Sales order does not exist",
-    SALES_ORDER_ITEM_NOT_FOUND: "Sales order item does not exist",
     CUSTOMER_MISMATCH: "Customer does not match sales order",
     SALES_ORDER_LOOKUP_FAILED: "Unable to validate sales orders with ECC",
     PLANT_AND_STOCK_CLASS_REQUIRED: "Plant and Stock Class are mandatory",

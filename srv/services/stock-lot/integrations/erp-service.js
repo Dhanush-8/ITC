@@ -45,13 +45,15 @@ async function fetchSalesOrders(orderNumbers) {
   const uniqueOrderNumbers = [
     ...new Set(orderNumbers.map((orderNumber) => String(orderNumber).trim())),
   ].filter(Boolean);
-
+  console.log("uniqueOrderNumbers",uniqueOrderNumbers)
   if (uniqueOrderNumbers.length === 0) {
     return [];
   }
 
   const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  console.log("erp",erp)
   const { Sal_Ord_HeaderSet } = erp.entities;
+  console.log("Sal_Ord_HeaderSet",Sal_Ord_HeaderSet);
 
   return mapWithConcurrency(
     uniqueOrderNumbers,

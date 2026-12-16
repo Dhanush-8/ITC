@@ -10,12 +10,6 @@ function getUniqueOrders(rows) {
   ];
 }
 
-function normalizeItem(value) {
-  return String(value ?? "")
-    .trim()
-    .replace(/^0+(?=\d)/, "");
-}
-
 const STRING = require("../../../utils/constants/stocklot-strings");
 
 async function validateERPOrders(rows) {
@@ -25,6 +19,7 @@ async function validateERPOrders(rows) {
   }
 
   const erpOrders = await fetchSalesOrders(orderNumbers);
+  console.log("erpOrders",erpOrders);
   const ordersByNumber = new Map(
     erpOrders.map((order) => [String(order.orderId ?? "").trim(), order]),
   );
@@ -47,33 +42,21 @@ async function validateERPOrders(rows) {
         fieldName: "orderId",
         errorCode: "ORDER_NOT_FOUND",
         message: STRING.ERRORS.SALES_ORDER_NOT_FOUND,
+        sourceValue: row.orderId,
       });
       continue;
     }
 
-    const itemExists = (order.items || []).some(
-      (item) => normalizeItem(item.item) === normalizeItem(row.item),
-    );
-    if (!itemExists) {
-      errors.push({
-        excelRow: row.excelRow,
-        fieldName: "item",
-        errorCode: "ITEM_NOT_FOUND",
-        message: STRING.ERRORS.SALES_ORDER_ITEM_NOT_FOUND,
-      });
-    }
-
-    if (
-      row.customerCode &&
-      customerByOrder.get(orderNumber) !== String(row.customerCode).trim()
-    ) {
-      errors.push({
-        excelRow: row.excelRow,
-        fieldName: "customerCode",
-        errorCode: "CUSTOMER_MISMATCH",
-        message: STRING.ERRORS.CUSTOMER_MISMATCH,
-      });
-    }
+    // if (row.customerCode && customerByOrder.get(orderNumber) !== String(row.customerCode).trim()
+    // ) {
+    //   errors.push({
+    //     excelRow: row.excelRow,
+    //     fieldName: "customerCode",
+    //     errorCode: "CUSTOMER_MISMATCH",
+    //     message: STRING.ERRORS.CUSTOMER_MISMATCH,
+    //     sourceValue: row.customerCode,
+    //   });
+    // }
   }
 
   return { errors, customerByOrder };

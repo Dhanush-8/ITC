@@ -28,6 +28,7 @@ entity StockLotAuctions : managed {
     validityEndDateTime : Timestamp;
     bidsReceived      : Integer not null default 0;
     status            : String(30) not null default 'UPLOADED';
+    stockType         : Association to one StockLotTypes not null;
     uploadBatch       : Association to one UploadBatches not null;
     lots              : Composition of many StockLots
                             on lots.auction = $self;
@@ -68,7 +69,6 @@ entity StockLots : cuid, managed {
     age          : String(40) not null;
     prod_code    : String(50);
     sales_office : String(50);
-    stockType    : Association to one StockLotTypes;
     stockClass   : String(1);
 
     aval_qty     : Decimal(13, 3);
