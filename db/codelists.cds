@@ -20,6 +20,8 @@ entity PackingType  : CodeList {}
 
 entity PaperMachine : CodeList {}
 
+entity SubPacking   : CodeList {}
+
 /** Source: cwtbs.gsimpletype */
 entity Cwtbs        : CodeList {}
 
