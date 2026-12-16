@@ -10,13 +10,24 @@ service StockLotService {
 
     type InvitedDealerInputs : array of InvitedDealerInput;
 
+    type UploadValidationError {
+        excelRow   : Integer;
+        fieldName  : String(80);
+        errorCode  : String(40);
+        message    : String(500);
+        sourceValue : String(255);
+    }
+
+    type UploadValidationErrors : array of UploadValidationError;
+
     type UploadResult {
         uploadBatchID : UUID;
         status        : String(30);
         totalRows     : Integer;
         acceptedRows  : Integer;
         rejectedRows  : Integer;
-        message       : String(500);
+        message       : LargeString;
+        errors        : UploadValidationErrors;
         lotNumbers    : array of String;
         referenceNo   : String(30);
     }
@@ -74,7 +85,6 @@ service StockLotService {
         age                 : String(40);
         prod_code           : String(50);
         sales_office        : String(50);
-        stockType           : String(10);
         stockClass          : String(1);
         aval_qty            : Decimal(13, 3);
         grood_wt            : Decimal(13, 3);
@@ -100,6 +110,7 @@ service StockLotService {
         totalInvitedDealers : Integer;
         totalBidsReceived   : Integer;
         status              : String(30);
+        stockType           : String(20);
     }
 
       function getReviewerAuctionBids(referenceNo: String(30),
@@ -118,6 +129,7 @@ service StockLotService {
         uploadedAt           : Timestamp;
         startDateTime        : Timestamp;
         validityEndDateTime  : Timestamp;
+        stockType            : String(20);
         invitedDealersCount  : Integer;
         bidsReceived         : Integer;
         status               : String(30);
@@ -164,13 +176,16 @@ service StockLotService {
         age                 : String(40);
         prod_code           : String(50);
         sales_office        : String(50);
-        stockType           : String(10);
+        stockType           : String(20);
         stockClass          : String(1);
         aval_qty            : Decimal(13, 3);
         grood_wt            : Decimal(13, 3);
         sto_no              : String(50);
         plant               : String(10);
         description         : String(255);
+        bidPrice            : Decimal(15, 2);
+        bidQty              : Decimal(13, 3);
+        deliveryAddress     : String(255);
         createdAt           : Timestamp;
         createdBy           : String(255);
         modifiedAt          : Timestamp;
@@ -184,12 +199,14 @@ service StockLotService {
     type AuctionStockLotDetails {
         referenceNo         : String(30);
         status              : String(30);
+        stockType           : String(20);
         totalInvitedDealers : Integer;
         totalBidsReceived   : Integer;
         stockLots           : AuctionStockLotDetailList;
     }
 
     entity StockLots as projection on db.StockLots;
+    entity StockLotBids as projection on db.StockLotBids;
     entity StockLotTypes as projection on db.StockLotTypes{
         code,
         name,
@@ -199,7 +216,7 @@ service StockLotService {
     entity StockLotInvitedDealers as projection on db.StockLotInvitedDealers;
 
     function getSlotAuction(referenceNo: String(30),
-                            customerId: String(40)) returns many StockLots;
+                            customerId: String(40)) returns many AuctionStockLotDetail;
 
     function getOpenAuctionReferences(customerId: String(40))
         returns AuctionReferenceList;
@@ -240,7 +257,7 @@ service StockLotService {
 
     action uploadStockLot(file: LargeString,
                        fileName: String(255),
-                       stockType: String(10),
+                       stockType: String(20),
                        invitedDealers: InvitedDealerInputs,
                        plant: String(10),
                        startDateTime: Timestamp,

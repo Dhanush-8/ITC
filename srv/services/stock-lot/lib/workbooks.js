@@ -147,7 +147,7 @@ async function createStockLotsWorkbook(lots, auction, invitation, bids) {
       description: lot.description,
       productCode: lot.prod_code,
       typeCode: lot.type_code,
-      stockType: lot.stockType_code,
+      stockType: auction.stockType_code ?? null,
       stockClass: lot.stockClass,
       gsm: lot.gsm,
       width: lot.width,

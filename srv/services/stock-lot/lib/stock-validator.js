@@ -26,6 +26,8 @@ function validateStockRows(rows, selectedStockType, stockTypeRecord) {
         fieldName: "stockType",
         errorCode: "INVALID_STOCK_TYPE",
         message: STRING.ERRORS.INVALID_STOCK_TYPE,
+        sourceValue:
+          selectedStockType == null ? null : String(selectedStockType),
       },
     ];
   }
