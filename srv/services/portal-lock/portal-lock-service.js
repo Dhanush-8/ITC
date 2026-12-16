@@ -709,100 +709,79 @@ module.exports = cds.service.impl(function () {
     // 4. GET LOCKED STATUS
     // =========================================================
 
-    this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
+    
+this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
 
-        const { salesOffice } = req.data || {};
+    const { salesOffice } = req.data || {};
 
-        logInfo(
+    logInfo(
+        req,
+        EVENTS.GET_LOCKED_STATUS,
+        LOG_MESSAGES.GET_LOCKED_STATUS_REQUEST,
+        { salesOffice: salesOffice || null }
+    );
+
+    // Sales office is optional.
+    // If supplied, normalize and validate it.
+    const normalizedSalesOffice =
+        salesOffice === undefined || salesOffice === null ||
+        (typeof salesOffice === "string" && !salesOffice.trim())
+            ? null
+            : normalizeSalesOffice(salesOffice);
+
+    if (salesOffice !== undefined &&
+        salesOffice !== null &&
+        typeof salesOffice !== "string") {
+
+        logWarn(
             req,
             EVENTS.GET_LOCKED_STATUS,
-            LOG_MESSAGES.GET_LOCKED_STATUS_REQUEST,
-            {
-                salesOffice
-            }
+            LOG_MESSAGES.VALIDATION_FAILED,
+            { reason: ERRORS.INVALID_SALES_OFFICE }
         );
 
-        // Sales office is mandatory for determining whether
-        // the dealer is affected by an office-specific lock.
-        const normalizedSalesOffice = normalizeSalesOffice(
-            salesOffice
+        return req.reject(400, ERRORS.INVALID_SALES_OFFICE);
+    }
+
+    if (salesOffice && !normalizedSalesOffice) {
+
+        logWarn(
+            req,
+            EVENTS.GET_LOCKED_STATUS,
+            LOG_MESSAGES.VALIDATION_FAILED,
+            { reason: ERRORS.INVALID_SALES_OFFICE }
         );
 
-        if (!normalizedSalesOffice) {
+        return req.reject(400, ERRORS.INVALID_SALES_OFFICE);
+    }
 
-            logWarn(
-                req,
-                EVENTS.GET_LOCKED_STATUS,
-                LOG_MESSAGES.VALIDATION_FAILED,
-                {
-                    reason: ERRORS.INVALID_SALES_OFFICE
-                }
-            );
+    try {
 
-            return req.reject(
-                400,
-                ERRORS.INVALID_SALES_OFFICE
-            );
-        }
+        const currentDateTime = new Date();
 
-        try {
-
-            const currentDateTime = new Date();
-
-            // An effective lock must:
-            // 1. Have LOCKED status.
-            // 2. Have started.
-            // 3. Have an end date/time later than the current time.
-
-            const activeLockFilters = {
-
-                Status: STATUS.LOCKED,
-
-                StartDateTime: {
-                    "<=": currentDateTime
-                },
-
-                EndDateTime: {
-                    ">": currentDateTime
-                }
-
-            };
-
-            // First, check whether a global lock is active.
-            const globalLock = await SELECT.one
-                .from(PortalLocks)
-                .where({
-                    ...activeLockFilters,
-                    SalesOffice: null
-                });
-
-            if (globalLock) {
-
-                logInfo(
-                    req,
-                    EVENTS.GET_LOCKED_STATUS,
-                    LOG_MESSAGES.GET_LOCKED_STATUS_SUCCESS,
-                    {
-                        salesOffice: normalizedSalesOffice,
-                        isLocked: true,
-                        lockID: globalLock.ID,
-                        lockType: "GLOBAL"
-                    }
-                );
-
-                return true;
+        // An effective lock must:
+        // 1. Have LOCKED status.
+        // 2. Have started.
+        // 3. Have an end date/time later than now.
+        const activeLockFilters = {
+            Status: STATUS.LOCKED,
+            StartDateTime: {
+                "<=": currentDateTime
+            },
+            EndDateTime: {
+                ">": currentDateTime
             }
+        };
 
-            // No global lock exists.
-            // Check for an active lock for this sales office.
-            const officeLock = await SELECT.one
-                .from(PortalLocks)
-                .where({
-                    ...activeLockFilters,
-                    SalesOffice: normalizedSalesOffice
-                });
+        // First, check for a global lock.
+        const globalLock = await SELECT.one
+            .from(PortalLocks)
+            .where({
+                ...activeLockFilters,
+                SalesOffice: null
+            });
 
-            const isLocked = Boolean(officeLock);
+        if (globalLock) {
 
             logInfo(
                 req,
@@ -810,27 +789,69 @@ module.exports = cds.service.impl(function () {
                 LOG_MESSAGES.GET_LOCKED_STATUS_SUCCESS,
                 {
                     salesOffice: normalizedSalesOffice,
-                    isLocked,
-                    lockID: officeLock?.ID || null,
-                    lockType: officeLock
-                        ? "SALES_OFFICE"
-                        : null
+                    isLocked: true,
+                    lockID: globalLock.ID,
+                    lockType: "GLOBAL"
                 }
             );
 
-            return isLocked;
+            return true;
+        }
 
-        } catch (error) {
+        // If no sales office was supplied, the general
+        // check is complete. No global lock was found.
+        if (!normalizedSalesOffice) {
 
-            logError(
+            logInfo(
                 req,
                 EVENTS.GET_LOCKED_STATUS,
-                LOG_MESSAGES.DATABASE_OPERATION_FAILED,
-                error
+                LOG_MESSAGES.GET_LOCKED_STATUS_SUCCESS,
+                {
+                    salesOffice: null,
+                    isLocked: false,
+                    lockType: null
+                }
             );
 
-            throw error;
+            return false;
         }
-    });
+
+        // Check for an active lock specific to this office.
+        const officeLock = await SELECT.one
+            .from(PortalLocks)
+            .where({
+                ...activeLockFilters,
+                SalesOffice: normalizedSalesOffice
+            });
+
+        const isLocked = Boolean(officeLock);
+
+        logInfo(
+            req,
+            EVENTS.GET_LOCKED_STATUS,
+            LOG_MESSAGES.GET_LOCKED_STATUS_SUCCESS,
+            {
+                salesOffice: normalizedSalesOffice,
+                isLocked,
+                lockID: officeLock?.ID || null,
+                lockType: officeLock ? "SALES_OFFICE" : null
+            }
+        );
+
+        return isLocked;
+
+    } catch (error) {
+
+        logError(
+            req,
+            EVENTS.GET_LOCKED_STATUS,
+            LOG_MESSAGES.DATABASE_OPERATION_FAILED,
+            error
+        );
+
+        throw error;
+    }
+});
+
 
 });
