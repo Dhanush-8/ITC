@@ -18,6 +18,8 @@ entity Coret        : CodeList {}
 
 entity PackingType  : CodeList {}
 
+entity PaperMachine : CodeList {}
+
 /** Source: cwtbs.gsimpletype */
 entity Cwtbs        : CodeList {}
 

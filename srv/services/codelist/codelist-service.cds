@@ -5,6 +5,7 @@ service CodeListService  {
     @readonly entity Coasts       as projection on db.Coasts;
     @readonly entity Coret        as projection on db.Coret;
     @readonly entity PackingType  as projection on db.PackingType;
+    @readonly entity PaperMachine as projection on db.PaperMachine;
     @readonly entity Cwtbs        as projection on db.Cwtbs;
     @readonly entity Dblwidth     as projection on db.Dblwidth;
     @readonly entity Fshbs        as projection on db.Fshbs;
