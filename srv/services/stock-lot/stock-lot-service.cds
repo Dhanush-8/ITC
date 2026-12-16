@@ -62,19 +62,6 @@ service StockLotService {
         status      : String(20);
     }
 
-    type ReviewerStockLotBid {
-        customerId      : String(40);
-        customerName    : String(120);
-        bidPrice        : Decimal(15, 2);
-        bidQty          : Decimal(13, 3);
-        deliveryAddress : String(255);
-        bidStatus       : String(20);
-        bidCreatedAt    : Timestamp;
-        bidModifiedAt   : Timestamp;
-    }
-
-    type ReviewerStockLotBids : array of ReviewerStockLotBid;
-
     type ReviewerAuctionLotDetails {
         ID                  : UUID;
         lotNumber           : String(50);
@@ -108,7 +95,14 @@ service StockLotService {
         createdBy           : String(255);
         modifiedAt          : Timestamp;
         modifiedBy          : String(255);
-        bids                : ReviewerStockLotBids;
+        customerId          : String(40);
+        customerName        : String(120);
+        bidPrice            : Decimal(15, 2);
+        bidQty              : Decimal(13, 3);
+        deliveryAddress     : String(255);
+        bidStatus           : String(20);
+        bidCreatedAt        : Timestamp;
+        bidModifiedAt       : Timestamp;
     }
 
     type ReviewerAuctionLotDetailsList : {
