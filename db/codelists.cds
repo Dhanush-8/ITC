@@ -16,6 +16,8 @@ entity Coasts       : CodeList {}
 /** Source: coret.gsimpletype */
 entity Coret        : CodeList {}
 
+entity PackingType  : CodeList {}
+
 /** Source: cwtbs.gsimpletype */
 entity Cwtbs        : CodeList {}
 
