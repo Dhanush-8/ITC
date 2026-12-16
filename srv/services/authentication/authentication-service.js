@@ -29,11 +29,11 @@ module.exports = cds.service.impl(function () {
 
   const { SELECT, UPSERT } = cds.ql;
 
-  // Resolve the database entity from your existing namespace.
+  // Resolve the database entity from the existing namespace.
   const { UserErpPreferences } = cds.entities("itc.dealer");
 
   /**
-   * Normalizes an ERP code.
+   * Normalizes an ERP code or Division value.
    *
    * @param {string|null|undefined} value
    * @returns {string|null}
@@ -45,6 +45,27 @@ module.exports = cds.service.impl(function () {
     }
 
     return value.trim().toUpperCase();
+  }
+
+  /**
+   * Retrieves the authenticated user's Division
+   * from XSUAA user attributes.
+   *
+   * Expected JWT attribute:
+   * Division = ["PSPD"]
+   *
+   * @param {object} req
+   * @returns {string|null}
+   */
+  function getUserDivision(req) {
+
+    const divisionAttribute = req.user?.attr?.Division;
+
+    const division = Array.isArray(divisionAttribute)
+      ? divisionAttribute[0]
+      : divisionAttribute;
+
+    return normalizeErpCode(division);
   }
 
   /**
@@ -88,6 +109,66 @@ module.exports = cds.service.impl(function () {
   }
 
   /**
+   * Retrieves ERP systems authorized for the user
+   * based on both application authorization and
+   * the user's organizational Division.
+   *
+   * Authorization rule:
+   *
+   * Allowed ERPs =
+   * Role-authorized ERPs
+   * INTERSECT
+   * Division-authorized ERPs
+   *
+   * @param {object} req
+   * @returns {Array<object>}
+   */
+  function getUserAllowedErps(req) {
+
+    // Resolve ERP systems based on existing role authorization.
+    const roleAllowedErps = erp.getAllowedErps(req.user);
+
+    // Resolve the user's organizational Division from XSUAA.
+    const userDivision = getUserDivision(req);
+
+    // Fail closed when Division is missing or invalid.
+    if (!userDivision) {
+
+      authzLogger.warn(
+        STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_DENIED,
+        {
+          event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_DENIED,
+          outcome: STRINGS.LOG_OUTCOMES.DENIED,
+          reason: "USER_DIVISION_MISSING",
+          userId: req.user?.id
+        }
+      );
+
+      return [];
+    }
+
+    // Restrict ERP access to the user's Division.
+    const allowedErps = roleAllowedErps.filter(
+      (system) =>
+        normalizeErpCode(system.code) === userDivision
+    );
+
+    authLogger.debug(
+      STRINGS.LOG_MESSAGES.USER_CONTEXT_RESOLVED,
+      {
+        event: STRINGS.LOG_EVENTS.USER_CONTEXT_RESOLVED,
+        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
+        userId: req.user?.id,
+        userDivision,
+        roleAllowedErpCount: roleAllowedErps.length,
+        divisionAllowedErpCount: allowedErps.length
+      }
+    );
+
+    return allowedErps;
+  }
+
+  /**
    * Builds the authenticated user's portal context.
    *
    * @param {object} req
@@ -98,8 +179,8 @@ module.exports = cds.service.impl(function () {
 
     const userId = req.user.id;
 
-    // Resolve ERP systems authorized for the user.
-    const allowedErps = erp.getAllowedErps(req.user);
+    // Resolve ERP systems authorized by roles and Division.
+    const allowedErps = getUserAllowedErps(req);
 
     // Retrieve the user's previously saved ERP preference.
     const preference = await getUserErpPreference(userId);
@@ -108,7 +189,8 @@ module.exports = cds.service.impl(function () {
       preference?.selectedErp
     );
 
-    // Explicit selection > request header > saved preference.
+    // Selection priority:
+    // Explicit selection > Request header > Saved preference.
     const requestedErp = normalizeErpCode(
       chosenCode
         ?? req.headers?.[STRINGS.HEADERS.ERP]
@@ -231,8 +313,8 @@ module.exports = cds.service.impl(function () {
         );
       }
 
-      // Step 2: Resolve ERP systems authorized for this user.
-      const allowedErps = erp.getAllowedErps(req.user);
+      // Step 2: Resolve ERP systems authorized by roles and Division.
+      const allowedErps = getUserAllowedErps(req);
 
       // Step 3: Verify the requested ERP is authorized.
       const authorizedErp = allowedErps.find(
@@ -249,7 +331,8 @@ module.exports = cds.service.impl(function () {
             outcome: STRINGS.LOG_OUTCOMES.DENIED,
             reason: STRINGS.LOG_REASONS.ERP_NOT_ALLOWED,
             userId,
-            requestedErp: selectedCode
+            requestedErp: selectedCode,
+            userDivision: getUserDivision(req)
           }
         );
 
