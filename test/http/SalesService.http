@@ -15,6 +15,12 @@ GET {{server}}/odata/v4/sales/getPaperMachines()
 Authorization: Basic {{username}}:{{password}}
 
 
+### Reel Inner Diameters
+# @name getReelInnerDiameters
+GET {{server}}/odata/v4/sales/getReelInnerDiameters()
+Authorization: Basic {{username}}:{{password}}
+
+
 ### Customers
 # @name Customers_GET
 GET {{server}}/odata/v4/sales/Customers
