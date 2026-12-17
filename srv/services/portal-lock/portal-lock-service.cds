@@ -3,6 +3,12 @@ using { itc.dealer.PortalLocks as PortalLockEntity } from '../../../db/schema';
 
 service PortalLockService {
 
+    type LockedStatusResponse {
+    isLocked       : Boolean;
+    startDateTime  : Timestamp;
+    endDateTime    : Timestamp;
+}
+
     @readonly
     @requires: 'Claim.PortalLock'
     entity PortalLocks as projection on PortalLockEntity;
@@ -30,7 +36,8 @@ service PortalLockService {
 
     // Check whether claim lodging is locked
     function getLockedStatus(
+        @Core.OptionalParameter
         salesOffice : String(10)
-    ) returns Boolean;
+    ) returns LockedStatusResponse;
 
 }

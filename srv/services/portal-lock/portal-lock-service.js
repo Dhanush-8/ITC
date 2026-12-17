@@ -710,6 +710,7 @@ module.exports = cds.service.impl(function () {
     // =========================================================
 
     
+
 this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
 
     const { salesOffice } = req.data || {};
@@ -723,16 +724,11 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
 
     // Sales office is optional.
     // If supplied, normalize and validate it.
-    const normalizedSalesOffice =
-        salesOffice === undefined || salesOffice === null ||
-        (typeof salesOffice === "string" && !salesOffice.trim())
-            ? null
-            : normalizeSalesOffice(salesOffice);
-
-    if (salesOffice !== undefined &&
+    if (
+        salesOffice !== undefined &&
         salesOffice !== null &&
-        typeof salesOffice !== "string") {
-
+        typeof salesOffice !== "string"
+    ) {
         logWarn(
             req,
             EVENTS.GET_LOCKED_STATUS,
@@ -743,7 +739,14 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
         return req.reject(400, ERRORS.INVALID_SALES_OFFICE);
     }
 
-    if (salesOffice && !normalizedSalesOffice) {
+    const hasSalesOffice =
+        typeof salesOffice === "string" && salesOffice.trim().length > 0;
+
+    const normalizedSalesOffice = hasSalesOffice
+        ? normalizeSalesOffice(salesOffice)
+        : null;
+
+    if (hasSalesOffice && !normalizedSalesOffice) {
 
         logWarn(
             req,
@@ -795,7 +798,11 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
                 }
             );
 
-            return true;
+            return {
+                isLocked: true,
+                startDateTime: globalLock.StartDateTime,
+                endDateTime: globalLock.EndDateTime
+            };
         }
 
         // If no sales office was supplied, the general
@@ -813,7 +820,11 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
                 }
             );
 
-            return false;
+            return {
+                isLocked: false,
+                startDateTime: null,
+                endDateTime: null
+            };
         }
 
         // Check for an active lock specific to this office.
@@ -838,7 +849,11 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
             }
         );
 
-        return isLocked;
+        return {
+            isLocked,
+            startDateTime: officeLock?.StartDateTime || null,
+            endDateTime: officeLock?.EndDateTime || null
+        };
 
     } catch (error) {
 
@@ -852,6 +867,5 @@ this.on(EVENTS.GET_LOCKED_STATUS, async (req) => {
         throw error;
     }
 });
-
 
 });
