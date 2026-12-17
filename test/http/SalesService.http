@@ -9,6 +9,12 @@ GET {{server}}/odata/v4/sales/SalesOrderList
 Authorization: Basic {{username}}:{{password}}
 
 
+### Paper Machines
+# @name getPaperMachines
+GET {{server}}/odata/v4/sales/getPaperMachines()
+Authorization: Basic {{username}}:{{password}}
+
+
 ### Customers
 # @name Customers_GET
 GET {{server}}/odata/v4/sales/Customers

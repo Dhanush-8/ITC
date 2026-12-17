@@ -10,6 +10,7 @@ const { message } = require("@sap/cds/lib/log/cds-error");
 class SalesService extends cds.ApplicationService {
   async init() {
     this.before("*", async (req) => {
+      if (req.event === "getPaperMachines") return;
       try {
         req.erp = await erp.resolveErp(req); // { code: 'PSPD', destination: 'ERP_PSPD' }
         LOG.info("Initializing the constructor")
@@ -45,6 +46,11 @@ class SalesService extends cds.ApplicationService {
       PaperMachines,
       PackingTypes,
     } = db;
+
+    this.on("getPaperMachines", () => {
+      const { PaperMachine } = cds.entities("itc.migration");
+      return SELECT.from(PaperMachine).columns("code", "description").orderBy("code");
+    });
 
     // =====================================
     // IMPORT EXCEL
