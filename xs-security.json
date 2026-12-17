@@ -7,7 +7,8 @@
     {
       "name": "Division",
       "description": "Dealer business division",
-      "valueType": "string"
+      "valueType": "string",
+      "valueRequired": false
     }
   ],
 
@@ -156,6 +157,9 @@
         "$XSAPPNAME.TestCertificate.Read",
         "$XSAPPNAME.SalesOrderAcknowledgement.Read",
         "$XSAPPNAME.Complaint.Read"
+      ],
+      "attribute-references": [
+        "Division"
       ]
     },
     {
@@ -498,7 +502,8 @@
   "oauth2-configuration": {     
     "redirect-uris": [      
        "https://pspd-dev-development-com-itc-dealerportal-router.cfapps.in30.hana.ondemand.com/",       
-       "https://oauth.pstmn.io/v1/browser-callback"    
+       "https://oauth.pstmn.io/v1/browser-callback",
+       "https://oauth.pstmn.io/v1/callback"
        ]   
   }
  

@@ -58,15 +58,14 @@ module.exports = cds.service.impl(function () {
    * @returns {string|null}
    */
   function getUserDivision(req) {
+  const divisionAttribute = req.user?.attr?.Division;
 
-    const divisionAttribute = req.user?.attr?.Division;
+  const division = Array.isArray(divisionAttribute)
+    ? divisionAttribute[0]
+    : divisionAttribute;
 
-    const division = Array.isArray(divisionAttribute)
-      ? divisionAttribute[0]
-      : divisionAttribute;
-
-    return normalizeErpCode(division);
-  }
+  return normalizeErpCode(division);
+}
 
   /**
    * Retrieves the saved ERP preference for a user.
