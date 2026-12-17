@@ -3,6 +3,14 @@
   "xsappname": "com-itc-dealerportal-auth-service",
   "tenant-mode": "dedicated",
 
+  "attributes": [
+    {
+      "name": "Division",
+      "description": "Dealer business division",
+      "valueType": "string"
+    }
+  ],
+
   "scopes": [
     {
       "name": "$XSAPPNAME.Order.Read",
