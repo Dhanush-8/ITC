@@ -58,12 +58,14 @@ service SalesService {
             action importExcel() returns String;
         };
 
-    type PaperMachineOption {
+    type CodeOption {
         code        : String;
         description : String;
     }
 
-    function getPaperMachines() returns array of PaperMachineOption;
+    function getPaperMachines() returns array of CodeOption;
+
+    function getReelInnerDiameters() returns array of CodeOption;
 
     action exportStocks() returns LargeBinary;
 
