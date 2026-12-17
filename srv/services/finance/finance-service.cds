@@ -1,4 +1,5 @@
 using itc.finance as db from '../../../db/finance-schema';
+using { ZDEALER_PORTAL_SRV as erp } from '../../external/ZDEALER_PORTAL_SRV';
 
 type PaymentDocumentRow : {
     fileName     : String(255);
@@ -84,6 +85,12 @@ service FinanceService {
 
     @readonly
     entity SubClaimTypes    as projection on db.SubClaimTypes where active = true;
+
+    @readonly
+    entity BusinessAreas    as projection on erp.Business_AreaSet {
+        key Busi_Area as code,
+            Desc      as description
+    };
 
     function getPayments() returns array of PaymentRow;
 
