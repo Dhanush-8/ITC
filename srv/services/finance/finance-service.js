@@ -3,10 +3,11 @@ const payments = require("../../mock/payments");
 const invoiceStatus = require("../../mock/invoice-status");
 const claims = require("../../mock/claims");
 const claimFlags = require("./claim-flags");
+const businessAreas = require("./business-areas");
 
 module.exports = class FinanceService extends cds.ApplicationService {
   async init() {
-    const { Payments, PaymentTypes, ClaimFlags } = this.entities;
+    const { Payments, PaymentTypes, ClaimFlags, BusinessAreas } = this.entities;
     const db = await cds.connect.to("db");
 
     const validate = async (req) => {
@@ -83,6 +84,7 @@ module.exports = class FinanceService extends cds.ApplicationService {
     });
 
     claimFlags.register(this, ClaimFlags);
+    businessAreas.register(this, BusinessAreas);
 
     this.on("getClaims", () => claims.list());
 
