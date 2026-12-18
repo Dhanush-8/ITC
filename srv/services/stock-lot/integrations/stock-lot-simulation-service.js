@@ -1,8 +1,6 @@
-const { executeHttpRequest } = require("@sap-cloud-sdk/http-client");
+const cds = require("@sap/cds");
 const STRING = require("../../../utils/constants/stocklot-strings");
 
-const SAP_DESTINATION = { destinationName: "pspdfid_200" };
-const SAP_SERVICE_PATH = "/sap/opu/odata/sap/ZDEALER_PORTAL_SRV";
 const BATCH_SIZE = 10;
 const BATCH_BOUNDARY = "Bapi_Simulate_batch";
 const CHANGESET_BOUNDARY = "Bapi_Simulate_0";
@@ -210,6 +208,7 @@ function collectFloorPrices(response, rows) {
 
 async function simulateStockLotPrices(rows, stockType, plant) {
   const errors = getSimulationInputErrors(rows, plant);
+  console.log("stimulation Erro",errors)
   const floorPriceByExcelRow = new Map();
   const hasInvalidInput = rows.some(
     (row) =>
@@ -223,6 +222,7 @@ async function simulateStockLotPrices(rows, stockType, plant) {
 
   const purchaseNumber = formatPurchaseNumber(new Date());
   const batches = groupRowsIntoBatches(rows);
+  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
 
   for (const batch of batches) {
     const payload = buildSimulationPayload(
@@ -236,20 +236,15 @@ async function simulateStockLotPrices(rows, stockType, plant) {
       "Content-Type": `multipart/mixed;boundary=${BATCH_BOUNDARY}`,
     };
 
-    const response = await executeHttpRequest(
-      SAP_DESTINATION,
-      {
-        method: "POST",
-        url: `${SAP_SERVICE_PATH}/$batch`,
-        data: buildBatchBody(payload),
-        headers,
-        responseType: "text",
-      },
-      {
-        fetchCsrfToken: true,
-      },
-    );
-    const simulationResponse = parseBatchResponse(response.data);
+    console.log("Payload",payload);
+    const response = await erp.send({
+      method: "POST",
+      path: "/$batch",
+      data: Buffer.from(buildBatchBody(payload)),
+      headers,
+    });
+    console.log("stimulation response", response)
+    const simulationResponse = parseBatchResponse(response);
     const batchResult = collectFloorPrices(simulationResponse, batch);
 
     for (const [excelRow, floorPrice] of batchResult.floorPriceByExcelRow) {

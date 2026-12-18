@@ -1074,6 +1074,7 @@ module.exports = cds.service.impl(async function () {
     if (erpValidation.errors.length === 0) {
       try {
         priceSimulation = await simulateStockLotPrices(rows, stockType, plant);
+        console.log("priceSimulation",priceSimulation)
       } catch (error) {
         return rejectStockLotRequest(
           req,

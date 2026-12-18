@@ -83,6 +83,7 @@
       "ZDEALER_PORTAL_SRV": {
         "kind": "odata-v2",
         "model": "srv/external/ZDEALER_PORTAL_SRV",
+        "csrf": {},
         "credentials": {
           "destination": "pspdfid_200",
           "path":"sap/opu/odata/sap/zdealer_portal_srv"
