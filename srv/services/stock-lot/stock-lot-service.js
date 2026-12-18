@@ -236,17 +236,10 @@ module.exports = cds.service.impl(async function () {
   };
 
   this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
-    const customerId = String(req.data.customerId ?? "").trim();
-    let invitations;
-    if (customerId) {
-      invitations = await SELECT.from(StockLotInvitedDealers)
-        .columns("auction_referenceNo")
-        .where({ customerId });
-    } else {
-      invitations = await SELECT.from(StockLotInvitedDealers).columns(
-        "auction_referenceNo",
-      );
-    }
+    const customerId = await resolveDealerCustomerId(req);
+    const invitations = await SELECT.from(StockLotInvitedDealers)
+      .columns("auction_referenceNo")
+      .where({ customerId });
 
     const referenceNos = [
       ...new Set(
