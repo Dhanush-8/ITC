@@ -91,6 +91,7 @@ service StockLotService {
         sto_no              : String(50);
         plant               : String(10);
         description         : String(255);
+        floorPrice          : Decimal(15, 2);
         createdAt           : Timestamp;
         createdBy           : String(255);
         modifiedAt          : Timestamp;
@@ -211,7 +212,7 @@ service StockLotService {
         stockLots           : AuctionStockLotDetailList;
     }
 
-    entity StockLots as projection on db.StockLots;
+    entity StockLots as projection on db.StockLots excluding { floorPrice };
     entity StockLotBids as projection on db.StockLotBids;
     entity StockLotTypes as projection on db.StockLotTypes{
         code,
