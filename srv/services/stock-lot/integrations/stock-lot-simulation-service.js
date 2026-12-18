@@ -173,7 +173,10 @@ function collectFloorPrices(response, rows) {
     const itemNumber = String(condition.ItmNumber ?? "")
       .trim()
       .padStart(6, "0");
-    pricesByItemNumber.set(itemNumber, condition.FloorPrice);
+    pricesByItemNumber.set(
+      itemNumber,
+      condition.floorPrice ?? condition.FloorPrice,
+    );
   }
 
   const floorPriceByExcelRow = new Map();

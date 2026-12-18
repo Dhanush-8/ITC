@@ -27,25 +27,19 @@ const {
 const STRING = require("../../utils/constants/stocklot-strings");
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const { getLogger } = require("../../lib/logging/logger");
-const { getApplicationRoles } = require("../../utils/commons/jwt-claims");
 
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
-const NSM_ROLE_COLLECTION = "ITC_NSM_RC";
 
 function formatStockLotMessage(template, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 }
 
 function formatStockLotForResponse(lot) {
-  const lotDetails = { ...lot };
-  delete lotDetails.machine_code;
-  delete lotDetails.packing_code;
-  delete lotDetails.floorPrice;
-
+  const { machine_code, packing_code, ...lotDetails } = lot;
   return {
     ...lotDetails,
-    machine: lot.machine_code ?? lot.machine ?? null,
-    packing: lot.packing_code ?? lot.packing ?? null,
+    machine: machine_code ?? lot.machine ?? null,
+    packing: packing_code ?? lot.packing ?? null,
   };
 }
 
@@ -344,9 +338,6 @@ module.exports = cds.service.impl(async function () {
   this.on(STRING.EVENTS.GET_AUCTION_BIDS, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
-    const canViewFloorPrice = getApplicationRoles(req.user).includes(
-      NSM_ROLE_COLLECTION,
-    );
 
     if (!referenceNo) {
       return rejectStockLotRequest(
@@ -423,22 +414,15 @@ module.exports = cds.service.impl(async function () {
         });
       }
 
-      const lot = lotById.get(bid.stockLot_ID);
-      const lotDetails = {
-        ...formatStockLotForResponse(lot),
+      bidsByCustomer.get(customerKey).lots.push({
+        ...formatStockLotForResponse(lotById.get(bid.stockLot_ID)),
         bidPrice: bid.bidPrice,
         bidQty: bid.bidQty,
         deliveryAddress: bid.deliveryAddress,
         bidStatus: bid.status || "SUBMITTED",
         bidCreatedAt: bid.createdAt,
         bidModifiedAt: bid.modifiedAt,
-      };
-
-      if (canViewFloorPrice) {
-        lotDetails.floorPrice = lot.floorPrice;
-      }
-
-      bidsByCustomer.get(customerKey).lots.push(lotDetails);
+      });
     }
 
     return {
@@ -447,6 +431,7 @@ module.exports = cds.service.impl(async function () {
       totalBidsReceived: Number(totalBidCount?.count || 0),
       status: auction.status,
       stockType: auction.stockType_code ?? null,
+      validityEndDateTime: auction.validityEndDateTime,
     };
   });
 
