@@ -21,7 +21,7 @@ const COLUMN_ALIASES = {
   gsm: ["GSM"],
   width: ["Width"],
   length: ["Length"],
-  roll_od: ["Roll OD", "OD"],
+  roll_od: ["Roll OD", "ROOL_OD", "OD"],
   coreType: ["Core Type", "Core"],
   rollsPerPack: ["Rolls Per Pack", "Rolls Per ID"],
   net_wt: ["Net Weight", "Net Wt"],
@@ -35,6 +35,36 @@ const COLUMN_ALIASES = {
   customerName: ["Customer Name"],
   description: ["Description", "DESC", "DESCT"],
 };
+
+const ALLOWED_HEADER_FIELDS = [
+  "sloc",
+  "orderId",
+  "age",
+  "item",
+  "machine",
+  "category",
+  "materialNo",
+  "packing",
+  "gsm",
+  "width",
+  "length",
+  "roll_od",
+  "coreType",
+  "rollsPerPack",
+  "net_wt",
+  "prod_code",
+  "sales_office",
+  "type_code",
+  "description",
+  "aval_qty",
+  "grood_wt",
+  "sto_no",
+];
+const ALLOWED_HEADERS = new Set([
+  ...ALLOWED_HEADER_FIELDS.flatMap((field) => COLUMN_ALIASES[field]),
+  "REJ_REASON",
+  "NO_OF_BATCH",
+].map(normalizeHeader));
 
 const DECIMAL_FIELDS = new Set([
   "gsm",
@@ -84,7 +114,21 @@ function getHeaderIndexes(headers) {
   );
 }
 
-function validateHeaders(headerIndexes) {
+function validateHeaders(headers, headerIndexes) {
+  const unexpected = headers.filter(
+    (header) =>
+      normalizeHeader(header) && !ALLOWED_HEADERS.has(normalizeHeader(header)),
+  );
+
+  if (unexpected.length > 0) {
+    throw new Error(
+      STRING.ERRORS.EXCEL_UNEXPECTED_COLUMNS.replace(
+        "{columns}",
+        unexpected.join(", "),
+      ),
+    );
+  }
+
   const missing = Object.entries(REQUIRED_COLUMNS)
     .filter(([field]) => headerIndexes[field] === -1)
     .map(([field]) => field);
@@ -123,7 +167,7 @@ function parseExcel(workbook) {
 
   const headers = data[0].map((value) => String(value ?? "").trim());
   const headerIndexes = getHeaderIndexes(headers);
-  validateHeaders(headerIndexes);
+  validateHeaders(headers, headerIndexes);
 
   return data.slice(1).map((row, index) => {
     const parsedRow = {

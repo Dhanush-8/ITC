@@ -80,6 +80,7 @@ entity StockLots : cuid, managed {
 
     plant        : String(10);
     description  : String(255);
+    floorPrice   : Decimal(15, 2);
 }
 
 entity StockLotBids : managed {

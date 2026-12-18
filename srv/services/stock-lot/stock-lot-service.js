@@ -6,6 +6,9 @@ const { parseExcel } = require("./lib/excel-parser");
 const { validateDuplicates } = require("./lib/duplicate-validator");
 const { validateERPOrders } = require("./lib/erp-validator");
 const {
+  simulateStockLotPrices,
+} = require("./integrations/stock-lot-simulation-service");
+const {
   validateStockRows,
   normalizeStockType,
 } = require("./lib/stock-validator");
@@ -16,6 +19,7 @@ const {
   parseBidWorkbook,
 } = require("./lib/auction-inputs");
 const {
+  createStockLotUploadTemplate,
   createBidWorkbook,
   createStockLotsWorkbook,
 } = require("./lib/workbooks");
@@ -830,6 +834,22 @@ module.exports = cds.service.impl(async function () {
     return res.status(200).send(Buffer.from(buffer));
   });
 
+  this.on("downloadStockLotUploadTemplate", async (req) => {
+    const buffer = await createStockLotUploadTemplate();
+    const res = req.http.res;
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="Stock_Lot_Upload_Template.xlsx"',
+    );
+
+    return res.status(200).send(Buffer.from(buffer));
+  });
+
   this.on(STRING.EVENTS.DOWNLOAD_STOCK_LOTS, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const plant = String(req.data.plant ?? "").trim();
@@ -1047,10 +1067,28 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
+    let priceSimulation = {
+      floorPriceByExcelRow: new Map(),
+      errors: [],
+    };
+    if (erpValidation.errors.length === 0) {
+      try {
+        priceSimulation = await simulateStockLotPrices(rows, stockType, plant);
+      } catch (error) {
+        return rejectStockLotRequest(
+          req,
+          502,
+          STRING.ERRORS.STOCK_LOT_PRICE_LOOKUP_FAILED,
+          error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+        );
+      }
+    }
+
     for (const row of rows) {
       row.erpCustomerId = erpValidation.customerByOrder.get(
         String(row.orderId ?? "").trim(),
       );
+      row.floorPrice = priceSimulation.floorPriceByExcelRow.get(row.excelRow);
     }
 
     // --------------------------------------------------
@@ -1075,7 +1113,7 @@ module.exports = cds.service.impl(async function () {
 
       await tx.run(INSERT.into(UploadBatches).entries(batch));
 
-      let errors = [];
+      let errors = [...priceSimulation.errors];
 
       // --------------------------------------------------
       // 3. Duplicate validation
@@ -1258,6 +1296,7 @@ module.exports = cds.service.impl(async function () {
             sto_no: row.sto_no,
 
             plant: row.plant,
+            floorPrice: row.floorPrice,
             auction_referenceNo: referenceNo,
           });
         }

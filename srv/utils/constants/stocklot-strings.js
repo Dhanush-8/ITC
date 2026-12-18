@@ -101,6 +101,16 @@ module.exports = Object.freeze({
     STOCK_LOT_UPLOAD_VALIDATION_FAILED: "Stock lot upload validation failed",
     STOCK_LOT_NUMBER_GENERATION_FAILED:
       "Unable to generate stock lot numbers",
+    STOCK_LOT_PRICE_LOOKUP_FAILED:
+      "Unable to retrieve floor prices from SAP",
+    SAP_SIMULATION_MIN_ITEMS:
+      "At least 10 stock-lot rows are required for SAP simulation",
+    SAP_SIMULATION_PLANT_REQUIRED:
+      "Plant is required for SAP stock simulation",
+    SAP_SIMULATION_QUANTITY_REQUIRED:
+      "Available Quantity is required for SAP stock simulation",
+    FLOOR_PRICE_NOT_FOUND:
+      "SAP did not return a ZFLP floor price for this stock lot",
     STOCK_LOTS_UPLOADED: "Stock lots uploaded successfully",
     NO_INVITED_DEALERS: "At least one invited dealer is required",
     INVITED_DEALER_REQUIRED:
@@ -116,6 +126,8 @@ module.exports = Object.freeze({
     INVALID_EXCEL_FILE: "Invalid Excel file",
     EXCEL_NO_SHEETS: "Excel file does not contain any sheets",
     EXCEL_MISSING_COLUMNS: "Missing required Excel columns: {columns}",
+    EXCEL_UNEXPECTED_COLUMNS:
+      "Excel file contains unsupported columns: {columns}",
     ORDER_ID_REQUIRED: "order id is mandatory",
     ITEM_REQUIRED: "item is mandatory",
     AGE_REQUIRED: "AGE is mandatory",

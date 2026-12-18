@@ -257,6 +257,8 @@ service StockLotService {
                                @Core.OptionalParameter: true
                                status: String(30)) returns LargeBinary;
 
+    function downloadStockLotUploadTemplate() returns LargeBinary;
+
     action importstocklotbid(referenceNo: String(30),
                           customerId: String(40),
                           file: LargeString) returns BidSubmissionResult;

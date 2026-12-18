@@ -1,5 +1,45 @@
 const ExcelJS = require("exceljs");
 
+const STOCK_LOT_UPLOAD_HEADERS = [
+  "paper machine",
+  "sloc",
+  "catgry",
+  "order id",
+  "item",
+  "mat_no",
+  "packing",
+  "gsm",
+  "width",
+  "length",
+  "rool_od",
+  "Core Type",
+  "rolls_per_pack",
+  "net_wt",
+  "Age",
+  "prod_code",
+  "sales_office",
+  "type_code",
+  "desct",
+  "aval_qty",
+  "gross_wt",
+  "sto_no",
+  "rej_reason",
+  "no_of_batch",
+];
+
+async function createStockLotUploadTemplate() {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet("Stock Lot Upload");
+
+  worksheet.addRow(STOCK_LOT_UPLOAD_HEADERS);
+  worksheet.getRow(1).font = { bold: true };
+  STOCK_LOT_UPLOAD_HEADERS.forEach((header, index) => {
+    worksheet.getColumn(index + 1).width = Math.max(12, header.length + 2);
+  });
+
+  return workbook.xlsx.writeBuffer();
+}
+
 async function createBidWorkbook(lots, existingBids) {
   const bidsByStockLot = new Map(
     existingBids.map((bid) => [bid.stockLot_ID, bid]),
@@ -171,6 +211,7 @@ async function createStockLotsWorkbook(lots, auction, invitation, bids) {
 }
 
 module.exports = {
+  createStockLotUploadTemplate,
   createBidWorkbook,
   createStockLotsWorkbook,
 };
