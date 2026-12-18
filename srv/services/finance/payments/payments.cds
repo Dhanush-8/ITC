@@ -1,5 +1,6 @@
 
 using itc.finance as db from '../../../../db/finance-schema';
+using { FinanceService } from '../finance-service';
 
 // -----------------------------------------------------
 // Payment Document Response
@@ -47,7 +48,7 @@ type PaymentRow : {
 // Finance Service
 // -----------------------------------------------------
 
-service FinanceService {
+extend service FinanceService with {
 
     // Payment entity projection
     entity Payments as projection on db.Payments {
@@ -93,4 +94,4 @@ service FinanceService {
         ID : UUID
     ) returns PaymentRow;
 
-}
+};

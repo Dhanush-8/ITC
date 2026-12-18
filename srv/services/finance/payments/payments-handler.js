@@ -9,7 +9,7 @@ const {
     LOG_MESSAGES,
     ERRORS,
     RESPONSE_DEFAULTS,
-} = require("./finance-strings");
+} = require("../../../utils/constants/finance-strings");
 
 const log = cds.log(LOG_CATEGORY);
 const { SELECT } = cds.ql;
@@ -250,7 +250,7 @@ async function findPaymentById(req, Payments, ID) {
 // Finance Service Handlers
 // -----------------------------------------------------
 
-module.exports = cds.service.impl(function () {
+const register = (srv) => {
 
     const db = cds.entities("itc.finance");
     const Payments = db.Payments;
@@ -259,7 +259,7 @@ module.exports = cds.service.impl(function () {
     // GET PAYMENTS
     // =================================================
 
-    this.on(EVENTS.GET_PAYMENTS, async (req) => {
+    srv.on(EVENTS.GET_PAYMENTS, async (req) => {
         const filters = req.data || {};
 
         logInfo(LOG_MESSAGES.GET_PAYMENTS_STARTED);
@@ -377,7 +377,7 @@ module.exports = cds.service.impl(function () {
     // GET PAYMENT BY ID
     // =================================================
 
-    this.on(EVENTS.GET_PAYMENT, async (req) => {
+    srv.on(EVENTS.GET_PAYMENT, async (req) => {
         const { ID } = req.data || {};
 
         if (!ID) {
@@ -471,4 +471,6 @@ module.exports = cds.service.impl(function () {
 
         return result;
     });
-});
+};
+
+module.exports = { register };
