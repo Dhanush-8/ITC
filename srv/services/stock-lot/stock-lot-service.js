@@ -114,6 +114,8 @@ async function resolveDealerCustomerId(req) {
   const userDetails = await erp.run(
     SELECT.from(User_DetailsSet).where({ Email_serach: emailUsername }),
   );
+
+  console.log("userDetails",userDetails);
   const customerIds = [
     ...new Set(
       userDetails
@@ -394,7 +396,7 @@ module.exports = cds.service.impl(async function () {
   });
 
   this.on(STRING.EVENTS.GET_STOCK_LOT_FOR_DEALER, async (req) => {
-    const referenceId = String(req.data.referenceId ?? "").trim();
+    const referenceId = String(req.data.referenceNo ?? "").trim();
     if (!referenceId) {
       return rejectStockLotRequest(
         req,
