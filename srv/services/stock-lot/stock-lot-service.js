@@ -93,7 +93,8 @@ async function resolveDealerCustomerId(req) {
   }
 
   const atIndex = email.indexOf("@");
-  const emailUsername = atIndex > 0 ? email.slice(0, atIndex) : "";
+  const emailUsername =
+    atIndex > 0 ? email.slice(0, atIndex).toUpperCase() : "";
   if (!emailUsername) {
     return rejectStockLotRequest(
       req,
@@ -111,6 +112,7 @@ async function resolveDealerCustomerId(req) {
 
   const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
   const { User_DetailsSet } = erp.entities;
+   console.log("emailUsername",emailUsername)
   const userDetails = await erp.run(
     SELECT.from(User_DetailsSet).where({ Email_serach: emailUsername }),
   );
@@ -119,7 +121,7 @@ async function resolveDealerCustomerId(req) {
   const customerIds = [
     ...new Set(
       userDetails
-        .map(({ User }) => String(User ?? "").trim())
+        .map(({ User }) => String(User ?? "").trim().replace(/^C1300/i, ""))
         .filter(Boolean),
     ),
   ];
