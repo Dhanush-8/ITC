@@ -1,188 +1,1553 @@
 const cds = require("@sap/cds");
+const { randomUUID } = require("node:crypto");
 const ExcelJS = require("exceljs");
+const { validateAndReadExcel } = require("./lib/file-validator");
+const { parseExcel } = require("./lib/excel-parser");
+const { validateDuplicates } = require("./lib/duplicate-validator");
+const { validateERPOrders } = require("./lib/erp-validator");
+const {
+  simulateStockLotPrices,
+} = require("./integrations/stock-lot-simulation-service");
+const {
+  validateStockRows,
+  normalizeStockType,
+} = require("./lib/stock-validator");
+const { generateLotNumber } = require("./lib/lot-number-generator");
+const {
+  generateReferenceNo,
+  normalizeInvitedDealers,
+  parseBidWorkbook,
+} = require("./lib/auction-inputs");
+const {
+  createStockLotUploadTemplate,
+  createBidWorkbook,
+  createStockLotsWorkbook,
+} = require("./lib/workbooks");
+
+const STRING = require("../../utils/constants/stocklot-strings");
+const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
+const { getLogger } = require("../../lib/logging/logger");
+const { getJwtClaims } = require("../../utils/commons/jwt-claims");
+
+const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
+
+function formatStockLotMessage(template, values = {}) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
+}
+
+function formatStockLotForResponse(lot) {
+  const { machine_code, packing_code, ...lotDetails } = lot;
+  return {
+    ...lotDetails,
+    machine: machine_code ?? lot.machine ?? null,
+    packing: packing_code ?? lot.packing ?? null,
+  };
+}
+
+function createCodeDescriptionIndex(records) {
+  const index = new Map();
+  for (const record of records) {
+    index.set(String(record.code).trim().toUpperCase(), record);
+    index.set(String(record.description).trim().toUpperCase(), record);
+  }
+  return index;
+}
+
+function rejectStockLotRequest(
+  req,
+  status,
+  message,
+  reason = STRING.LOG_REASONS.VALIDATION_FAILED,
+) {
+  const isFailure = status >= 500;
+  stockLotLogger[isFailure ? "error" : "warn"](
+    isFailure
+      ? STRING.LOG_MESSAGES.REQUEST_FAILED
+      : STRING.LOG_MESSAGES.REQUEST_REJECTED,
+    {
+      event: isFailure
+        ? STRING.LOG_EVENTS.REQUEST_FAILED
+        : STRING.LOG_EVENTS.REQUEST_REJECTED,
+      operation: req.event || null,
+      outcome: isFailure
+        ? STRING.LOG_OUTCOMES.FAILURE
+        : STRING.LOG_OUTCOMES.DENIED,
+      reason,
+      status,
+      userId: req.user?.id || null,
+      referenceNo: req.data?.referenceNo || req.data?.referenceId || null,
+    },
+  );
+
+  return req.reject(status, message);
+}
+
+async function resolveDealerCustomerId(req) {
+  const email = String(getJwtClaims(req.user).email ?? "").trim();
+  if (!email) {
+    return rejectStockLotRequest(
+      req,
+      401,
+      STRING.ERRORS.TOKEN_EMAIL_REQUIRED,
+    );
+  }
+
+  const atIndex = email.indexOf("@");
+  const emailUsername = atIndex > 0 ? email.slice(0, atIndex) : "";
+  if (!emailUsername) {
+    return rejectStockLotRequest(
+      req,
+      400,
+      STRING.ERRORS.TOKEN_EMAIL_INVALID,
+    );
+  }
+  if (emailUsername.length > 19) {
+    return rejectStockLotRequest(
+      req,
+      400,
+      STRING.ERRORS.TOKEN_EMAIL_USERNAME_TOO_LONG,
+    );
+  }
+
+  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  const { User_DetailsSet } = erp.entities;
+  const userDetails = await erp.run(
+    SELECT.from(User_DetailsSet).where({ Email_serach: emailUsername }),
+  );
+  const customerIds = [
+    ...new Set(
+      userDetails
+        .map(({ User }) => String(User ?? "").trim())
+        .filter(Boolean),
+    ),
+  ];
+
+  if (customerIds.length === 0) {
+    return rejectStockLotRequest(
+      req,
+      404,
+      STRING.ERRORS.DEALER_CUSTOMER_NOT_FOUND,
+      STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+    );
+  }
+  if (customerIds.length > 1) {
+    return rejectStockLotRequest(
+      req,
+      409,
+      STRING.ERRORS.DEALER_CUSTOMER_AMBIGUOUS,
+      STRING.LOG_REASONS.VALIDATION_FAILED,
+    );
+  }
+
+  return customerIds[0];
+}
 
 module.exports = cds.service.impl(async function () {
+  const { salesLot, stockLotItem } = cds.entities;
 
-    const { salesLot, stockLotItem } = cds.entities;
+  const {
+    UploadBatches,
+    StockLotAuctions,
+    StockLotInvitedDealers,
+    StockLots,
+    StockLotBids,
+    StockLotBidHistory,
+    StockLotUploadErrors,
+    StockLotTypes,
+  } = cds.entities("itc.stockbidding");
+  const { PaperMachine, SubPacking } = cds.entities("itc.migration");
 
-    this.on("downloadExcel", async (req) => {
+  const updateAuctionStatuses = async (tx) => {
+    const now = new Date();
+    await tx.run(
+      UPDATE(StockLotAuctions)
+        .set({ status: "CLOSED" })
+        .where({
+          status: { in: ["UPLOADED", "OPEN"] },
+          validityEndDateTime: { "<=": now },
+        }),
+    );
+    await tx.run(
+      UPDATE(StockLotAuctions)
+        .set({ status: "OPEN" })
+        .where({
+          status: "UPLOADED",
+          startDateTime: { "<=": now },
+          validityEndDateTime: { ">": now },
+        }),
+    );
+  };
 
-        // Read actual Sales Lots from the database
-        const lots = await SELECT.from(salesLot).columns(
-            "*",
-            {
-                ref: ["stockType"],
-                expand: ["*"]
-            }
-        );
+  cds.once("served", () => {
+    cds.spawn(updateAuctionStatuses);
+    cds.spawn({ every: 60_000 }, updateAuctionStatuses);
+  });
 
-        // Read actual Stock Lot Items
-        const items = await SELECT.from(stockLotItem);
+  const getDealerStock = async (referenceNo, customerId, req) => {
+    if (!referenceNo || !customerId) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+      );
+    }
 
-        // Create workbook
-        const workbook = new ExcelJS.Workbook();
-
-        const worksheet = workbook.addWorksheet("Stock Lots");
-
-        // Excel columns
-        worksheet.columns = [
-            { header: "Reference No", key: "referenceNo", width: 18 },
-            { header: "Plant", key: "plant", width: 15 },
-            { header: "Stock Type", key: "stockType", width: 15 },
-            { header: "Start Date", key: "startDate", width: 20 },
-            { header: "Validity", key: "validity", width: 20 },
-            { header: "Sales Office", key: "salesOffice", width: 15 },
-            { header: "STO No", key: "stoNo", width: 18 },
-            { header: "Rejection Reason", key: "rejReason", width: 20 },
-
-            { header: "Item", key: "item", width: 10 },
-            { header: "Order ID", key: "orderId", width: 15 },
-            { header: "Material No", key: "matNo", width: 15 },
-            { header: "Description", key: "description", width: 25 },
-            { header: "Product Code", key: "prodCode", width: 15 },
-            { header: "Type Code", key: "typeCode", width: 15 },
-            { header: "Paper Machine", key: "paperMachine", width: 18 },
-            { header: "SLoc", key: "sloc", width: 12 },
-            { header: "Packing", key: "packing", width: 15 },
-            { header: "GSM", key: "gsm", width: 10 },
-            { header: "Width", key: "width", width: 10 },
-            { header: "Length", key: "length", width: 10 },
-            { header: "Roll OD", key: "rollOd", width: 10 },
-            { header: "Core Type", key: "coreType", width: 15 },
-            { header: "Rolls Per ID", key: "rollsPerId", width: 12 },
-            { header: "Age", key: "age", width: 10 },
-            { header: "No Of Batch", key: "noOfBatch", width: 12 },
-
-            // Editable fields
-            { header: "Available Quantity", key: "avalQty", width: 20 },
-            { header: "Net Weight", key: "netWt", width: 15 },
-            { header: "Gross Weight", key: "grossWt", width: 15 }
-        ];
-
-        // Header styling
-        worksheet.getRow(1).font = {
-            bold: true
-        };
-
-        worksheet.getRow(1).alignment = {
-            vertical: "middle",
-            horizontal: "center"
-        };
-
-        // Create Excel rows
-        for (const lot of lots) {
-
-            const lotItems = items.filter(
-                item => item.lot_referenceNo === lot.referenceNo
-            );
-
-            for (const item of lotItems) {
-
-                worksheet.addRow({
-                    referenceNo: lot.referenceNo,
-
-                    // Plant is currently optional in our test data
-                    plant: lot.plant_ID || "",
-
-                    // Stock Type
-                    stockType: lot.stockType
-                        ? lot.stockType.type
-                        : "",
-
-                    startDate: lot.startDate,
-                    validity: lot.validity,
-                    salesOffice: lot.salesOffice,
-                    stoNo: lot.stoNo,
-                    rejReason: lot.rejReason,
-
-                    item: item.item,
-                    orderId: item.orderId,
-                    matNo: item.matNo,
-                    description: item.description,
-                    prodCode: item.prodCode,
-                    typeCode: item.typeCode,
-                    paperMachine: item.paperMachine,
-                    sloc: item.sloc,
-                    packing: item.packing,
-                    gsm: item.gsm,
-                    width: item.width,
-                    length: item.length,
-                    rollOd: item.rollOd,
-                    coreType: item.coreType,
-                    rollsPerId: item.rollsPerId,
-                    age: item.age,
-                    noOfBatch: item.noOfBatch,
-
-                    avalQty: item.avalQty,
-                    netWt: item.netWt,
-                    grossWt: item.grossWt
-                });
-            }
-        }
-
-        // Protect all cells first
-        worksheet.eachRow((row) => {
-            row.eachCell((cell) => {
-                cell.protection = {
-                    locked: true
-                };
-            });
-        });
-
-        // Unlock only editable columns
-        const editableColumns = [
-            "avalQty",
-            "netWt",
-            "grossWt"
-        ];
-
-        for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
-
-            for (const columnKey of editableColumns) {
-
-                const column = worksheet.getColumn(columnKey);
-                const cell = worksheet.getCell(rowNumber, column.number);
-
-                cell.protection = {
-                    locked: false
-                };
-
-                // Highlight editable cells
-                cell.fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: {
-                        argb: "FFF2CC"
-                    }
-                };
-            }
-        }
-
-        // Protect worksheet
-        await worksheet.protect("StockLotPOC", {
-            selectLockedCells: true,
-            selectUnlockedCells: true
-        });
-
-        // Generate XLSX buffer
-        const buffer = await workbook.xlsx.writeBuffer();
-
-        // Return Excel file
-        req._.res.setHeader(
-            "Content-Type",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        );
-
-        req._.res.setHeader(
-            "Content-Disposition",
-            'attachment; filename="Stock_Lots.xlsx"'
-        );
-
-        req._.res.setHeader(
-            "Content-Length",
-            buffer.length
-        );
-
-        req._.res.end(buffer);
+    const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
+      auction_referenceNo: referenceNo,
+      customerId,
     });
+
+    if (!invitation) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+        STRING.LOG_REASONS.NOT_INVITED,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    const lots = await SELECT.from(StockLots).where({
+      auction_referenceNo: referenceNo,
+    });
+
+    const bids = lots.length
+      ? await SELECT.from(StockLotBids).where({
+          invitedDealer_ID: invitation.ID,
+          stockLot_ID: { in: lots.map(({ ID }) => ID) },
+        })
+      : [];
+    const bidsByStockLot = new Map(
+      bids.map((bid) => [bid.stockLot_ID, bid]),
+    );
+
+    return lots.map((lot) => {
+      const bid = bidsByStockLot.get(lot.ID);
+      return {
+        ...formatStockLotForResponse(lot),
+        stockType: auction?.stockType_code ?? null,
+        bidPrice: bid?.bidPrice ?? null,
+        bidQty: bid?.bidQty ?? null,
+        deliveryAddress: bid?.deliveryAddress ?? null,
+      };
+    });
+  };
+
+  this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
+    const customerId = String(req.data.customerId ?? "").trim();
+    let invitations;
+    if (customerId) {
+      invitations = await SELECT.from(StockLotInvitedDealers)
+        .columns("auction_referenceNo")
+        .where({ customerId });
+    } else {
+      invitations = await SELECT.from(StockLotInvitedDealers).columns(
+        "auction_referenceNo",
+      );
+    }
+
+    const referenceNos = [
+      ...new Set(
+        invitations
+          .map(({ auction_referenceNo }) => auction_referenceNo)
+          .filter(Boolean),
+      ),
+    ];
+    if (referenceNos.length === 0) {
+      return [];
+    }
+
+    const now = new Date();
+    return SELECT.from(StockLotAuctions)
+      .columns("referenceNo")
+      .where({
+        referenceNo: { in: referenceNos },
+        status: { in: ["UPLOADED", "OPEN"] },
+        startDateTime: { "<=": now },
+        validityEndDateTime: { ">": now },
+      });
+  });
+
+  this.on(STRING.EVENTS.GET_STOCK_DASHBOARD, async () => {
+    const bidCount = await SELECT.one.from(StockLotBids).columns({
+      func: "count",
+      args: [{ ref: ["invitedDealer_ID"] }],
+      as: "count",
+    }); //  SELECT COUNT(invitedDealer_ID) AS count FROM StockLotBids;
+
+    const invitationCounts = await SELECT.from(StockLotInvitedDealers)
+      .columns(
+        { ref: ["auction_referenceNo"] },
+        {
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
+        },
+      )
+      .groupBy("auction_referenceNo"); //SELECT auction_referenceNo, COUNT(ID) AS count FROM StockLotInvitedDealers GROUP BY auction_referenceNo;
+
+    const auctions = await SELECT.from(StockLotAuctions).columns(
+      "referenceNo",
+      "uploadedAt",
+      "startDateTime",
+      "validityEndDateTime",
+      "bidsReceived",
+      "status",
+    );
+
+    auctions.sort(
+      (left, right) =>
+        new Date(right.uploadedAt).getTime() -
+        new Date(left.uploadedAt).getTime(),
+    );
+
+    const invitedCountsByAuction = new Map(
+      invitationCounts.map((row) => [
+        row.auction_referenceNo,
+        Number(row.count),
+      ]),
+    );
+    const countsByStatus = new Map();
+    for (const auction of auctions) {
+      const status = auction.status || "UNKNOWN";
+      countsByStatus.set(status, (countsByStatus.get(status) || 0) + 1);
+    }
+
+    return {
+      totalBiddings: Number(bidCount?.count || 0),
+      openForBidding: countsByStatus.get("OPEN") || 0,
+      uploadedAuctions: countsByStatus.get("UPLOADED") || 0,
+      closedAuctions: countsByStatus.get("CLOSED") || 0,
+      statusCounts: [...countsByStatus]
+        .map(([status, count]) => ({ status, count }))
+        .sort((left, right) => left.status.localeCompare(right.status)),
+      auctions: auctions.map((auction) => ({
+        referenceNo: auction.referenceNo,
+        uploadedAt: auction.uploadedAt,
+        startDateTime: auction.startDateTime,
+        validityEndDateTime: auction.validityEndDateTime,
+        stockType: auction.stockType_code ?? null,
+        invitedDealersCount:
+          invitedCountsByAuction.get(auction.referenceNo) || 0,
+        bidsReceived: Number(auction.bidsReceived || 0),
+        status: auction.status,
+      })),
+    };
+  });
+
+  this.on("getAuctionStockLotDetails", async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    if (!auction) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
+    }
+
+    const [stockLots, invitationCount] = await Promise.all([
+      SELECT.from(StockLots).where({ auction_referenceNo: referenceNo }),
+      SELECT.one
+        .from(StockLotInvitedDealers)
+        .columns({
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
+        })
+        .where({ auction_referenceNo: referenceNo }),
+    ]);
+
+    const stockLotIds = stockLots.map(({ ID }) => ID);
+    const bidCount = stockLotIds.length
+      ? await SELECT.one
+          .from(StockLotBids)
+          .columns({
+            func: "count",
+            args: [{ ref: ["stockLot_ID"] }],
+            as: "count",
+          })
+          .where({ stockLot_ID: { in: stockLotIds } })
+      : null;
+
+    return {
+      referenceNo: auction.referenceNo,
+      status: auction.status,
+      totalInvitedDealers: Number(invitationCount?.count || 0),
+      totalBidsReceived: Number(bidCount?.count || 0),
+      stockType: auction.stockType_code ?? null,
+      stockLots: stockLots.map(formatStockLotForResponse),
+    };
+  });
+
+  this.on(STRING.EVENTS.GET_SLOT_AUCTION, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    const customerId = String(req.data.customerId ?? "").trim();
+
+    return getDealerStock(referenceNo, customerId, req);
+  });
+
+  this.on(STRING.EVENTS.GET_STOCK_LOT_FOR_DEALER, async (req) => {
+    const referenceId = String(req.data.referenceId ?? "").trim();
+    if (!referenceId) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_ID_REQUIRED,
+      );
+    }
+
+    const customerId = await resolveDealerCustomerId(req);
+    return getDealerStock(referenceId, customerId, req);
+  });
+
+  this.on(STRING.EVENTS.GET_AUCTION_BIDS, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    const customerId = String(req.data.customerId ?? "").trim();
+
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    if (!auction) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
+    }
+
+    const lots = await SELECT.from(StockLots).where({
+      auction_referenceNo: referenceNo,
+    });
+    const stockLotIDs = lots.map(({ ID }) => ID);
+
+    const [invitations, invitedDealerCount] = await Promise.all([
+      SELECT.from(StockLotInvitedDealers).where({
+        auction_referenceNo: referenceNo,
+        ...(customerId ? { customerId } : {}),
+      }),
+      SELECT.one
+        .from(StockLotInvitedDealers)
+        .columns({
+          func: "count",
+          args: [{ ref: ["ID"] }],
+          as: "count",
+        })
+        .where({ auction_referenceNo: referenceNo }),
+    ]);
+
+    const invitationById = new Map(
+      invitations.map((invitation) => [invitation.ID, invitation]),
+    );
+    const invitationIds = invitations.map(({ ID }) => ID);
+    const bids =
+      stockLotIDs.length && invitationIds.length
+        ? await SELECT.from(StockLotBids).where({
+            stockLot_ID: { in: stockLotIDs },
+            invitedDealer_ID: { in: invitationIds },
+          })
+        : [];
+
+    const totalBidCount = stockLotIDs.length
+      ? await SELECT.one
+          .from(StockLotBids)
+          .columns({
+            func: "count",
+            args: [{ ref: ["stockLot_ID"] }],
+            as: "count",
+          })
+          .where({ stockLot_ID: { in: stockLotIDs } })
+      : null;
+    const lotById = new Map(lots.map((lot) => [lot.ID, lot]));
+    const bidsByCustomer = new Map();
+    for (const bid of bids) {
+      const invitation = invitationById.get(bid.invitedDealer_ID);
+      const customerKey = invitation?.customerId ?? bid.invitedDealer_ID;
+      if (!bidsByCustomer.has(customerKey)) {
+        bidsByCustomer.set(customerKey, {
+          customerId: invitation?.customerId ?? null,
+          customerName: invitation?.customerName ?? null,
+          lots: [],
+        });
+      }
+
+      bidsByCustomer.get(customerKey).lots.push({
+        ...formatStockLotForResponse(lotById.get(bid.stockLot_ID)),
+        bidPrice: bid.bidPrice,
+        bidQty: bid.bidQty,
+        deliveryAddress: bid.deliveryAddress,
+        bidStatus: bid.status || "SUBMITTED",
+        bidCreatedAt: bid.createdAt,
+        bidModifiedAt: bid.modifiedAt,
+      });
+    }
+
+    return {
+      bids: [...bidsByCustomer.values()],
+      totalInvitedDealers: Number(invitedDealerCount?.count || 0),
+      totalBidsReceived: Number(totalBidCount?.count || 0),
+      status: auction.status,
+      stockType: auction.stockType_code ?? null,
+      validityEndDateTime: auction.validityEndDateTime,
+    };
+  });
+
+  this.on(STRING.EVENTS.APPROVE_BID, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    const customerId = String(req.data.customerId ?? "").trim();
+    const stockLotID = String(req.data.stockLotID ?? "").trim();
+
+    if (!referenceNo || !customerId || !stockLotID) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_CUSTOMER_AND_STOCK_LOT_REQUIRED,
+      );
+    }
+
+    const approval = await cds.tx(async (tx) => {
+      const invitation = await tx.run(
+        SELECT.one.from(StockLotInvitedDealers).where({
+          auction_referenceNo: referenceNo,
+          customerId,
+        }),
+      );
+      if (!invitation) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.CUSTOMER_NOT_INVITED,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
+      }
+
+      const stockLot = await tx.run(
+        SELECT.one.from(StockLots).where({
+          ID: stockLotID,
+          auction_referenceNo: referenceNo,
+        }),
+      );
+      if (!stockLot) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.STOCK_LOT_NOT_FOUND,
+          STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
+      }
+
+      const bidKey = {
+        invitedDealer_ID: invitation.ID,
+        stockLot_ID: stockLotID,
+      };
+      const bid = await tx.run(SELECT.one.from(StockLotBids).where(bidKey));
+      if (!bid) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.BID_NOT_FOUND,
+          STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
+      }
+
+      await tx.run(
+        UPDATE(StockLotBids).set({ status: "APPROVED" }).where(bidKey),
+      );
+      await tx.run(
+        UPDATE(StockLotAuctions)
+          .set({ status: "CLOSED" })
+          .where({ referenceNo }),
+      );
+
+      return {
+        referenceNo,
+        customerId,
+        stockLotID,
+        status: "APPROVED",
+      };
+    });
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_APPROVAL_COMPLETED, {
+      event: STRING.LOG_EVENTS.BID_APPROVAL_COMPLETED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      stockLotID,
+    });
+
+    return approval;
+  });
+
+  const submitBid = async (req, referenceNo, customerId, bids) => {
+    if (!Array.isArray(bids) || bids.length === 0) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.AT_LEAST_ONE_BID_REQUIRED,
+      );
+    }
+
+    const normalizedBids = [];
+    const seenStockLotIDs = new Set();
+    for (let index = 0; index < bids.length; index += 1) {
+      const bid = bids[index];
+      const stockLotID = String(bid?.stockLotID ?? "").trim();
+      const bidPrice = Number(bid?.bidPrice);
+      const bidQty = Number(bid?.bidQty);
+      const deliveryAddress = String(bid?.deliveryAddress ?? "").trim();
+
+      if (!stockLotID) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_STOCK_LOT_ID_REQUIRED, {
+            index: index + 1,
+          }),
+        );
+      }
+      if (seenStockLotIDs.has(stockLotID)) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.DUPLICATE_BID_STOCK_LOT, {
+            stockLotID,
+          }),
+        );
+      }
+      if (!Number.isFinite(bidPrice) || bidPrice <= 0) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_PRICE_MUST_BE_POSITIVE, {
+            index: index + 1,
+          }),
+        );
+      }
+      if (!Number.isFinite(bidQty) || bidQty <= 0) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_QUANTITY_MUST_BE_POSITIVE, {
+            index: index + 1,
+          }),
+        );
+      }
+      if (!deliveryAddress) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          formatStockLotMessage(STRING.ERRORS.BID_DELIVERY_ADDRESS_REQUIRED, {
+            index: index + 1,
+          }),
+        );
+      }
+
+      seenStockLotIDs.add(stockLotID);
+      normalizedBids.push({
+        stockLotID,
+        bidPrice,
+        bidQty,
+        deliveryAddress,
+      });
+    }
+
+    const submission = await cds.tx(async (tx) => {
+      const auction = await tx.run(
+        SELECT.one.from(StockLotAuctions).where({ referenceNo: referenceNo }),
+      );
+      const invitation = await tx.run(
+        SELECT.one.from(StockLotInvitedDealers).where({
+          auction_referenceNo: referenceNo,
+          customerId,
+        }),
+      );
+
+      if (!auction || !invitation) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
+      }
+
+      const biddingPeriodEnded =
+        auction.status === "CLOSED" ||
+        (auction.validityEndDateTime &&
+          new Date(auction.validityEndDateTime).getTime() <= Date.now());
+      if (biddingPeriodEnded) {
+        await tx.run(
+          UPDATE(StockLotAuctions)
+            .set({ status: "CLOSED" })
+            .where({ referenceNo }),
+        );
+        return { biddingPeriodClosed: true };
+      }
+
+      for (let index = 0; index < normalizedBids.length; index += 1) {
+        const bid = normalizedBids[index];
+        const stockLot = await tx.run(
+          SELECT.one.from(StockLots).where({
+            ID: bid.stockLotID,
+            auction_referenceNo: referenceNo,
+          }),
+        );
+
+        if (!stockLot) {
+          return rejectStockLotRequest(
+            req,
+            404,
+            formatStockLotMessage(STRING.ERRORS.BID_STOCK_LOT_NOT_FOUND, {
+              stockLotID: bid.stockLotID,
+            }),
+            STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+          );
+        }
+        if (stockLot.aval_qty == null) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(STRING.ERRORS.STOCK_LOT_QUANTITY_MISSING, {
+              stockLotID: bid.stockLotID,
+            }),
+          );
+        }
+
+        const availableQty = Number(stockLot.aval_qty);
+        if (!Number.isFinite(availableQty)) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(STRING.ERRORS.STOCK_LOT_QUANTITY_INVALID, {
+              stockLotID: bid.stockLotID,
+            }),
+          );
+        }
+        if (bid.bidQty > availableQty) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(
+              STRING.ERRORS.BID_QUANTITY_EXCEEDS_AVAILABLE,
+              { stockLotID: bid.stockLotID },
+            ),
+          );
+        }
+      }
+
+      const dealerHasBid = await tx.run(
+        SELECT.one.from(StockLotBids).where({
+          invitedDealer_ID: invitation.ID,
+        }),
+      );
+      const results = [];
+
+      for (const bid of normalizedBids) {
+        const bidKey = {
+          invitedDealer_ID: invitation.ID,
+          stockLot_ID: bid.stockLotID,
+        };
+        const existingBid = await tx.run(
+          SELECT.one.from(StockLotBids).where(bidKey),
+        );
+        const bidValues = {
+          bidPrice: bid.bidPrice,
+          bidQty: bid.bidQty,
+          deliveryAddress: bid.deliveryAddress,
+          status: "SUBMITTED",
+        };
+
+        if (existingBid) {
+          await tx.run(
+            INSERT.into(StockLotBidHistory).entries({
+              ID: randomUUID(),
+              invitedDealer_ID: invitation.ID,
+              stockLot_ID: bid.stockLotID,
+              bidPrice: existingBid.bidPrice,
+              bidQty: existingBid.bidQty,
+              deliveryAddress: existingBid.deliveryAddress,
+              status: existingBid.status,
+              originalCreatedAt: existingBid.createdAt,
+              originalCreatedBy: existingBid.createdBy,
+              originalModifiedAt: existingBid.modifiedAt,
+              originalModifiedBy: existingBid.modifiedBy,
+            }),
+          );
+          await tx.run(UPDATE(StockLotBids).set(bidValues).where(bidKey));
+        } else {
+          await tx.run(
+            INSERT.into(StockLotBids).entries({
+              ...bidKey,
+              ...bidValues,
+            }),
+          );
+        }
+
+        results.push({
+          stockLotID: bid.stockLotID,
+          ...bidValues,
+          status: existingBid ? "UPDATED" : "SUBMITTED",
+        });
+      }
+
+      if (!dealerHasBid) {
+        await tx.run(
+          UPDATE(StockLotAuctions)
+            .set({ bidsReceived: Number(auction.bidsReceived || 0) + 1 })
+            .where({ referenceNo }),
+        );
+      }
+
+      return {
+        referenceNo,
+        bidsReceived:
+          Number(auction.bidsReceived || 0) + (dealerHasBid ? 0 : 1),
+        results,
+      };
+    });
+
+    if (submission.biddingPeriodClosed) {
+      return rejectStockLotRequest(
+        req,
+        409,
+        STRING.ERRORS.BIDDING_PERIOD_CLOSED,
+        STRING.LOG_REASONS.BID_PERIOD_CLOSED,
+      );
+    }
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_SUBMISSION_COMPLETED, {
+      event: STRING.LOG_EVENTS.BID_SUBMISSION_COMPLETED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      bidCount: normalizedBids.length,
+    });
+
+    return submission;
+  };
+
+  this.on(STRING.EVENTS.SUBMIT_BID, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    const customerId = await resolveDealerCustomerId(req);
+    return submitBid(req, referenceNo, customerId, req.data.bids);
+  });
+
+  this.on(STRING.EVENTS.EXPORT_STOCK_LOT_BID, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+    const customerId = await resolveDealerCustomerId(req);
+
+    const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
+      auction_referenceNo: referenceNo,
+      customerId,
+    });
+    if (!invitation) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+        STRING.LOG_REASONS.NOT_INVITED,
+      );
+    }
+
+    const lots = await SELECT.from(StockLots).where({
+      auction_referenceNo: referenceNo,
+    });
+
+    const existingBids = await SELECT.from(StockLotBids).where({
+      invitedDealer_ID: invitation.ID,
+    });
+    const buffer = await createBidWorkbook(lots, existingBids);
+    const fileName = `Stock_Lot_Bids_${referenceNo.replace(
+      /[^A-Za-z0-9_-]/g,
+      "_",
+    )}.xlsx`;
+    const res = req.http.res;
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.BID_WORKBOOK_EXPORTED, {
+      event: STRING.LOG_EVENTS.BID_WORKBOOK_EXPORTED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+    return res.status(200).send(Buffer.from(buffer));
+  });
+
+  this.on("downloadStockLotUploadTemplate", async (req) => {
+    const buffer = await createStockLotUploadTemplate();
+    const res = req.http.res;
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="Stock_Lot_Upload_Template.xlsx"',
+    );
+
+    return res.status(200).send(Buffer.from(buffer));
+  });
+
+  this.on(STRING.EVENTS.DOWNLOAD_STOCK_LOTS, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    const plant = String(req.data.plant ?? "").trim();
+    const packing = String(req.data.packing ?? "").trim();
+    const paperMachine = String(req.data.paperMachine ?? "").trim();
+    const customerId = String(req.data.customerId ?? "").trim();
+    const status = String(req.data.status ?? "")
+      .trim()
+      .toUpperCase();
+
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    if (status && !["UPLOADED", "OPEN", "CLOSED"].includes(status)) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.INVALID_AUCTION_STATUS,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    if (!auction) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
+    }
+
+    let invitation = null;
+    if (customerId) {
+      invitation = await SELECT.one
+        .from(StockLotInvitedDealers)
+        .where({ auction_referenceNo: referenceNo, customerId });
+      if (!invitation) {
+        return rejectStockLotRequest(
+          req,
+          404,
+          STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+          STRING.LOG_REASONS.NOT_INVITED,
+        );
+      }
+    }
+
+    const matchesStatus =
+      !status || String(auction.status ?? "").toUpperCase() === status;
+    const lotFilters = { auction_referenceNo: referenceNo };
+    if (plant) {
+      lotFilters.plant = plant;
+    }
+    if (packing) {
+      lotFilters.packing_code = packing;
+    }
+    if (paperMachine) {
+      lotFilters.machine_code = paperMachine;
+    }
+
+    const lots = matchesStatus
+      ? await SELECT.from(StockLots).where(lotFilters)
+      : [];
+    const bids =
+      invitation && lots.length
+        ? await SELECT.from(StockLotBids).where({
+            invitedDealer_ID: invitation.ID,
+            stockLot_ID: { in: lots.map(({ ID }) => ID) },
+          })
+        : [];
+    const buffer = await createStockLotsWorkbook(
+      lots,
+      auction,
+      invitation,
+      bids,
+    );
+    const safeReferenceNo = referenceNo.replace(/[^A-Za-z0-9_-]/g, "_");
+    const fileName = `Stock_Lots_${safeReferenceNo}.xlsx`;
+    const res = req.http.res;
+
+    stockLotLogger.info(STRING.LOG_MESSAGES.STOCK_LOTS_DOWNLOADED, {
+      event: STRING.LOG_EVENTS.STOCK_LOTS_DOWNLOADED,
+      outcome: STRING.LOG_OUTCOMES.SUCCESS,
+      userId: req.user?.id || null,
+      referenceNo,
+      plant: plant || null,
+      packing: packing || null,
+      paperMachine: paperMachine || null,
+      customerIdProvided: Boolean(customerId),
+      status: status || null,
+      exportedLotCount: lots.length,
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+    return res.status(200).send(Buffer.from(buffer));
+  });
+
+  this.on(STRING.EVENTS.IMPORT_STOCK_LOT_BID, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    let bids;
+
+    try {
+      const workbook = validateAndReadExcel(req.data.file);
+      bids = parseBidWorkbook(workbook);
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+      );
+    }
+
+    const customerId = await resolveDealerCustomerId(req);
+    return submitBid(req, referenceNo, customerId, bids);
+  });
+
+  this.on(STRING.EVENTS.UPLOAD_STOCK_LOT, async (req) => {
+    const {
+      file,
+      fileName,
+      stockType,
+      invitedDealers,
+      plant,
+      startDateTime,
+      validityEndDateTime,
+    } = req.data;
+
+    const startTime =
+      startDateTime == null ? NaN : new Date(startDateTime).getTime();
+    const endTime =
+      validityEndDateTime == null
+        ? NaN
+        : new Date(validityEndDateTime).getTime();
+    if (
+      !Number.isFinite(startTime) ||
+      !Number.isFinite(endTime) ||
+      endTime <= startTime
+    ) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.VALID_BIDDING_TIMES_REQUIRED,
+      );
+    }
+
+    // --------------------------------------------------
+    // 1. Validate and parse the uploaded Excel file
+    // --------------------------------------------------
+    let normalizedInvitedDealers;
+    try {
+      normalizedInvitedDealers = normalizeInvitedDealers(invitedDealers);
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.VALIDATION_FAILED,
+      );
+    }
+
+    let rows;
+
+    try {
+      const workbook = validateAndReadExcel(file);
+
+      rows = parseExcel(workbook);
+      if (plant) {
+        rows.forEach((row) => {
+          row.plant = plant;
+        });
+      }
+
+      if (!rows.length) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          STRING.ERRORS.EXCEL_FILE_EMPTY,
+          STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+        );
+      }
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+      );
+    }
+
+    let erpValidation;
+    try {
+      erpValidation = await validateERPOrders(rows);
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        502,
+        STRING.ERRORS.SALES_ORDER_LOOKUP_FAILED,
+        error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+      );
+    }
+
+    let priceSimulation = {
+      floorPriceByExcelRow: new Map(),
+      errors: [],
+    };
+    if (erpValidation.errors.length === 0) {
+      try {
+        priceSimulation = await simulateStockLotPrices(rows, stockType, plant);
+        console.log("priceSimulation",priceSimulation)
+      } catch (error) {
+        return rejectStockLotRequest(
+          req,
+          502,
+          STRING.ERRORS.STOCK_LOT_PRICE_LOOKUP_FAILED,
+          error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+        );
+      }
+    }
+
+    for (const row of rows) {
+      row.erpCustomerId = erpValidation.customerByOrder.get(
+        String(row.orderId ?? "").trim(),
+      );
+      row.floorPrice = priceSimulation.floorPriceByExcelRow.get(row.excelRow);
+    }
+
+    // --------------------------------------------------
+    // 2. Create upload batch and perform validations
+    // --------------------------------------------------
+
+    const batchID = randomUUID();
+    const uploadedAt = new Date();
+    const uploadedBy = req.user?.id || "UNKNOWN";
+
+    const uploadResult = await cds.tx(async (tx) => {
+      const batch = {
+        ID: batchID,
+        fileName: fileName || "stock-lot-upload.xlsx",
+        uploadedBy,
+        uploadedAt,
+        status: "PROCESSING",
+        totalRows: rows.length,
+        acceptedRows: 0,
+        rejectedRows: 0,
+      };
+
+      await tx.run(INSERT.into(UploadBatches).entries(batch));
+
+      let errors = [...priceSimulation.errors];
+
+      // --------------------------------------------------
+      // 3. Duplicate validation
+      // --------------------------------------------------
+
+      const existingStockLotKeys = await tx.run(
+        SELECT.from(StockLots).columns("orderId", "item", "age", "sloc"),
+      );
+      const duplicateErrors = validateDuplicates(rows, existingStockLotKeys);
+
+      if (duplicateErrors.length > 0) {
+        errors.push(...duplicateErrors);
+
+        // Required exact business error message
+        return await saveFailedBatch(
+          tx,
+          batchID,
+          rows.length,
+          errors,
+          STRING.ERRORS.DUPLICATE_STOCK_LOTS,
+        );
+      }
+
+      // --------------------------------------------------
+      // 4. Stock type and mandatory field validation
+      // --------------------------------------------------
+
+      const normalizedStockType = normalizeStockType(stockType);
+      const stockTypeRecord = await tx.run(
+        SELECT.one.from(StockLotTypes).where({
+          code: normalizedStockType,
+          active: true,
+        }),
+      );
+      const stockErrors = validateStockRows(rows, stockType, stockTypeRecord);
+
+      errors.push(...stockErrors);
+      const machineValues = rows
+        .map((row) => String(row.machine ?? "").trim())
+        .filter(Boolean);
+      const paperMachines = machineValues.length
+        ? await tx.run(
+            SELECT.from(PaperMachine).columns("code", "description"),
+          )
+        : [];
+      const paperMachineByValue = createCodeDescriptionIndex(paperMachines);
+
+      for (const row of rows) {
+        const machineValue = String(row.machine ?? "").trim();
+        if (!machineValue) {
+          row.machineCode = null;
+          continue;
+        }
+
+        const paperMachine = paperMachineByValue.get(
+          machineValue.toUpperCase(),
+        );
+        if (!paperMachine) {
+          errors.push({
+            excelRow: row.excelRow,
+            fieldName: "machine",
+            errorCode: "PAPER_MACHINE_NOT_FOUND",
+            message: STRING.ERRORS.PAPER_MACHINE_NOT_FOUND,
+            sourceValue: machineValue,
+          });
+          continue;
+        }
+
+        row.machineCode = paperMachine.code;
+      }
+
+      const packingValues = rows
+        .map((row) => String(row.packing ?? "").trim())
+        .filter(Boolean);
+      const subPackings = packingValues.length
+        ? await tx.run(SELECT.from(SubPacking).columns("code", "description"))
+        : [];
+      const subPackingByValue = createCodeDescriptionIndex(subPackings);
+
+      for (const row of rows) {
+        const packingValue = String(row.packing ?? "").trim();
+        if (!packingValue) {
+          row.packingCode = null;
+          continue;
+        }
+
+        const subPacking = subPackingByValue.get(
+          packingValue.toUpperCase(),
+        );
+        if (!subPacking) {
+          errors.push({
+            excelRow: row.excelRow,
+            fieldName: "packing",
+            errorCode: "SUB_PACKING_NOT_FOUND",
+            message: STRING.ERRORS.SUB_PACKING_NOT_FOUND,
+            sourceValue: packingValue,
+          });
+          continue;
+        }
+
+        row.packingCode = subPacking.code;
+      }
+
+      errors.push(...erpValidation.errors);
+
+      // --------------------------------------------------
+      // 5. Stop if any validation errors exist
+      // --------------------------------------------------
+
+      if (errors.length > 0) {
+        return await saveFailedBatch(
+          tx,
+          batchID,
+          rows.length,
+          errors,
+          STRING.ERRORS.STOCK_LOT_UPLOAD_VALIDATION_FAILED,
+        );
+      }
+
+      // --------------------------------------------------
+      // 6. Generate lot numbers
+      // --------------------------------------------------
+
+      const stockLotEntries = [];
+      const referenceNo = generateReferenceNo(uploadedAt);
+
+      try {
+        for (const row of rows) {
+          const lotNumber = await generateLotNumber(tx, row);
+
+          stockLotEntries.push({
+            ID: randomUUID(),
+
+            lotNumber,
+
+            uploadBatch_ID: batchID,
+
+            machine_code: row.machineCode,
+
+            sloc: row.sloc,
+
+            category: row.category,
+
+            orderId: row.orderId,
+
+            item: row.item,
+
+            materialNo: row.materialNo,
+
+            type_code: row.type_code,
+
+            packing_code: row.packingCode,
+
+            gsm: row.gsm,
+
+            width: row.width,
+
+            length: row.length,
+
+            roll_od: row.roll_od,
+
+            coreType: row.coreType,
+
+            rollsPerPack: row.rollsPerPack,
+
+            net_wt: row.net_wt,
+
+            age: row.age,
+
+            prod_code: row.prod_code,
+
+            sales_office: row.sales_office,
+
+            stockClass: row.stockClass,
+
+            aval_qty: row.aval_qty,
+
+            grood_wt: row.grood_wt,
+
+            sto_no: row.sto_no,
+
+            plant: row.plant,
+            floorPrice: row.floorPrice,
+            auction_referenceNo: referenceNo,
+          });
+        }
+      } catch (error) {
+        errors.push({
+          excelRow: 0,
+          fieldName: "lotNumber",
+          errorCode: "LOT_NUMBER_GENERATION_ERROR",
+          message: error.message,
+        });
+
+        return await saveFailedBatch(
+          tx,
+          batchID,
+          rows.length,
+          errors,
+          STRING.ERRORS.STOCK_LOT_NUMBER_GENERATION_FAILED,
+        );
+      }
+
+      // --------------------------------------------------
+      // 7. Save all stock lots
+      // --------------------------------------------------
+
+      await tx.run(
+        INSERT.into(StockLotAuctions).entries({
+          referenceNo,
+          uploadedAt,
+          startDateTime,
+          validityEndDateTime,
+          bidsReceived: 0,
+          status: "UPLOADED",
+          stockType_code: normalizedStockType,
+          uploadBatch_ID: batchID,
+        }),
+      );
+
+      await tx.run(
+        INSERT.into(StockLotInvitedDealers).entries(
+          normalizedInvitedDealers.map((dealer) => ({
+            ID: randomUUID(),
+            auction_referenceNo: referenceNo,
+            customerId: dealer.customerId,
+            customerName: dealer.customerName,
+          })),
+        ),
+      );
+
+      await tx.run(INSERT.into(StockLots).entries(stockLotEntries));
+
+      // --------------------------------------------------
+      // 8. Update batch as successful
+      // --------------------------------------------------
+
+      await tx.run(
+        UPDATE(UploadBatches)
+          .set({
+            status: "COMPLETED",
+            acceptedRows: stockLotEntries.length,
+            rejectedRows: 0,
+            errorMessage: null,
+          })
+          .where({ ID: batchID }),
+      );
+
+      // --------------------------------------------------
+      // 9. Return success response
+      // --------------------------------------------------
+
+      return {
+        uploadBatchID: batchID,
+        status: "COMPLETED",
+        totalRows: rows.length,
+        acceptedRows: stockLotEntries.length,
+        rejectedRows: 0,
+        message: STRING.ERRORS.STOCK_LOTS_UPLOADED,
+        errors: [],
+        referenceNo,
+      };
+    });
+
+    if (uploadResult.status === "COMPLETED") {
+      stockLotLogger.info(STRING.LOG_MESSAGES.UPLOAD_COMPLETED, {
+        event: STRING.LOG_EVENTS.UPLOAD_COMPLETED,
+        outcome: STRING.LOG_OUTCOMES.SUCCESS,
+        userId: uploadedBy,
+        uploadBatchID: batchID,
+        referenceNo: uploadResult.referenceNo,
+        totalRows: rows.length,
+      });
+    }
+
+    return uploadResult;
+
+    // --------------------------------------------------
+    // Helper: Save validation failures
+    // --------------------------------------------------
+
+    async function saveFailedBatch(tx, batchID, totalRows, errors, message) {
+      const validationErrors = errors.map((error) => ({
+        excelRow: error.excelRow ?? 0,
+        fieldName: error.fieldName ?? null,
+        errorCode: error.errorCode || "VALIDATION_ERROR",
+        message: error.message,
+        sourceValue:
+          error.sourceValue == null
+            ? null
+            : String(error.sourceValue).substring(0, 255),
+      }));
+      const errorEntries = validationErrors.map((error) => ({
+        ...error,
+        ID: randomUUID(),
+        uploadBatch_ID: batchID,
+      }));
+      const distinctMessages = [
+        ...new Set(validationErrors.map((error) => error.message).filter(Boolean)),
+      ];
+      const responseMessage =
+        distinctMessages.length > 0
+          ? distinctMessages.join("; ")
+          : message;
+
+      if (errorEntries.length > 0) {
+        await tx.run(INSERT.into(StockLotUploadErrors).entries(errorEntries));
+      }
+
+      const rejectedRows = new Set(
+        errors
+          .map((error) => error.excelRow)
+          .filter((rowNumber) => rowNumber > 0),
+      ).size;
+
+      stockLotLogger.warn(STRING.LOG_MESSAGES.UPLOAD_VALIDATION_FAILED, {
+        event: STRING.LOG_EVENTS.UPLOAD_VALIDATION_FAILED,
+        outcome: STRING.LOG_OUTCOMES.FAILURE,
+        reason: STRING.LOG_REASONS.UPLOAD_VALIDATION_FAILED,
+        userId: uploadedBy,
+        uploadBatchID: batchID,
+        totalRows,
+        rejectedRows,
+        errorCount: errors.length,
+      });
+
+      await tx.run(
+        UPDATE(UploadBatches)
+          .set({
+            status: "VALIDATION_FAILED",
+            acceptedRows: 0,
+            rejectedRows,
+            errorMessage: responseMessage,
+          })
+          .where({ ID: batchID }),
+      );
+
+      return {
+        uploadBatchID: batchID,
+        status: "VALIDATION_FAILED",
+        totalRows,
+        acceptedRows: 0,
+        rejectedRows,
+        message: responseMessage,
+        errors: validationErrors,
+      };
+    }
+  });
 });

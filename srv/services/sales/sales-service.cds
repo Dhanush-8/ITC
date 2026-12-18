@@ -1,6 +1,6 @@
-using itc.dealer as db from '../db/schema';
+using itc.dealer as db from '../../../db/schema';
 
-service SalesService @(requires: 'authenticated-user') {
+service SalesService {
 
     @readonly
     entity SalesOrderList  as
@@ -57,6 +57,15 @@ service SalesService @(requires: 'authenticated-user') {
         actions {
             action importExcel() returns String;
         };
+
+    type CodeOption {
+        code        : String;
+        description : String;
+    }
+
+    function getPaperMachines() returns array of CodeOption;
+
+    function getReelInnerDiameters() returns array of CodeOption;
 
     action exportStocks() returns LargeBinary;
 

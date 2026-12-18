@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimpleType>
+    <typeKind>SimpleType</typeKind>
+    <prefix>com.itc.pspd</prefix>
+    <name>coasts</name>
+    <backendName></backendName>
+    <baseTypeName></baseTypeName>
+    <builtInType>string</builtInType>
+    <classRepresentation>false</classRepresentation>
+    <ExternalRepresentation>
+        <format></format>
+        <uppercase>false</uppercase>
+        <readOnly>false</readOnly>
+        <translateFlag>false</translateFlag>
+        <maxExternalLength>0</maxExternalLength>
+        <defaultValue></defaultValue>
+    </ExternalRepresentation>
+    <TextObject>
+        <description></description>
+        <fieldLabel></fieldLabel>
+        <columnLabel></columnLabel>
+        <quickInfo></quickInfo>
+        <docuUrl></docuUrl>
+        <locale></locale>
+    </TextObject>
+    <EnumerationValues>
+        <EnumerationValue>
+            <value>BS</value>
+            <description>Bottom Side</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>TS</value>
+            <description>Top Side</description>
+        </EnumerationValue>
+    </EnumerationValues>
+</SimpleType>

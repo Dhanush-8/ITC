@@ -3,13 +3,14 @@ const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const erp = require("../../lib/erp-context");
 const SapCfMailer = require("sap-cf-mailer").default;
 const ExcelJS = require("exceljs");
-const  { getLogger } = require('../../utils/logger');
+// const  { getLogger } = require('../../utils/commons/logger');
 const { message } = require("@sap/cds/lib/log/cds-error");
-const LOG = getLogger('itc.sales');
+// const LOG = getLogger('itc.sales');
 
 class SalesService extends cds.ApplicationService {
   async init() {
     this.before("*", async (req) => {
+      if (["getPaperMachines", "getReelInnerDiameters"].includes(req.event)) return;
       try {
         req.erp = await erp.resolveErp(req); // { code: 'PSPD', destination: 'ERP_PSPD' }
         LOG.info("Initializing the constructor")
@@ -45,6 +46,16 @@ class SalesService extends cds.ApplicationService {
       PaperMachines,
       PackingTypes,
     } = db;
+
+    this.on("getPaperMachines", () => {
+      const { PaperMachine } = cds.entities("itc.migration");
+      return SELECT.from(PaperMachine).columns("code", "description").orderBy("code");
+    });
+
+    this.on("getReelInnerDiameters", () => {
+      const { Coret } = cds.entities("itc.migration");
+      return SELECT.from(Coret).columns("code", "description").orderBy("code");
+    });
 
     // =====================================
     // IMPORT EXCEL

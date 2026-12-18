@@ -1,24 +1,39 @@
-@baseUrl = http://localhost:4004/finance
-@paymentAdjustmentId = f0000000-0000-0000-0000-000000000001
-@invoiceStatusId = a0000000-0000-0000-0000-000000000002
-@claimId = b0000000-0000-0000-0000-000000000002
+@server=http://localhost:4004
+@username=alice
+@password=
 
-### List payments / adjustments
-GET {{baseUrl}}/PaymentAdjustments?$select=refNo,submittedOn,paymentType,instrumentType,instrumentUtrNo,paymentDate,amount,currency,fileName,status,modifiedAt
 
-### Read one payment / adjustment
-GET {{baseUrl}}/PaymentAdjustments({{paymentAdjustmentId}})
+### getPayments
+# @name getPayments_GET
+GET {{server}}/odata/v4/finance/getPayments()
+Authorization: Basic {{username}}:{{password}}
 
-### Download attached document
-POST {{baseUrl}}/PaymentAdjustments({{paymentAdjustmentId}})/FinanceService.downloadDocument
-Content-Type: application/json
 
-{}
+### getPayment
+# @name getPayment_GET
+GET {{server}}/odata/v4/finance/getPayment(ID=16892111-b6b2-49ac-aa44-4340a715892e)
+Authorization: Basic {{username}}:{{password}}
 
-GET {{baseUrl}}/getInvoiceStatuses()
 
-GET {{baseUrl}}/getInvoiceStatus(ID={{invoiceStatusId}})
+### getInvoiceStatuses
+# @name getInvoiceStatuses_GET
+GET {{server}}/odata/v4/finance/getInvoiceStatuses()
+Authorization: Basic {{username}}:{{password}}
 
-GET {{baseUrl}}/getClaims()
 
-GET {{baseUrl}}/getClaim(ID={{claimId}})
+### getInvoiceStatus
+# @name getInvoiceStatus_GET
+GET {{server}}/odata/v4/finance/getInvoiceStatus(ID=11223318-6fa0-4b0c-b93d-50e56b7dee32)
+Authorization: Basic {{username}}:{{password}}
+
+
+### getClaims
+# @name getClaims_GET
+GET {{server}}/odata/v4/finance/getClaims()
+Authorization: Basic {{username}}:{{password}}
+
+
+### getClaim
+# @name getClaim_GET
+GET {{server}}/odata/v4/finance/getClaim(ID=13237570-ad15-488e-9be9-2906e028c6bc)
+Authorization: Basic {{username}}:{{password}}

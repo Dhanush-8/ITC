@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimpleType>
+    <typeKind>SimpleType</typeKind>
+    <prefix>com.itc.pspd</prefix>
+    <name>coret</name>
+    <backendName></backendName>
+    <baseTypeName></baseTypeName>
+    <baseTypeName></baseTypeName>    
+    <builtInType>string</builtInType>
+    <classRepresentation>false</classRepresentation>
+    <ExternalRepresentation>
+        <format></format>
+        <uppercase>false</uppercase>
+        <readOnly>false</readOnly>
+        <translateFlag>false</translateFlag>
+        <maxExternalLength>0</maxExternalLength> 
+        <defaultValue></defaultValue>
+    </ExternalRepresentation>
+    <TextObject>
+        <description></description>
+        <fieldLabel></fieldLabel>
+        <columnLabel></columnLabel>
+        <quickInfo></quickInfo>
+        <docuUrl></docuUrl>
+        <locale></locale>
+    </TextObject>
+    <EnumerationValues>
+        <EnumerationValue>
+            <value>5A</value>
+            <description>5 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>12A</value>
+            <description>12 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>10A</value>
+            <description>10 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6A</value>
+            <description>6 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>9A</value>
+            <description>9 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3D</value>
+            <description>3 D GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4E</value>
+            <description>4 INCH E GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>10B</value>
+            <description>10 INCH B GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>12B</value>
+            <description>12 INCH B GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>12C</value>
+            <description>12 INCH C GRADE-CYCY</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3B</value>
+            <description>3 INCH B GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3C</value>
+            <description>3 INCH CORE FOR BOBN</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3Z</value>
+            <description>CORE PIPE BASE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4B</value>
+            <description>4 INCH B GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4C</value>
+            <description>M 28 BOBBINS</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4D</value>
+            <description>M 40 BOBBINS</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4G</value>
+            <description>4 INCH GYPSUM</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6B</value>
+            <description>6 INCH B GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6C</value>
+            <description>6 INCH C GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6D</value>
+            <description>6 INCH D GRADE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6E</value>
+            <description>6 INCH CORE FOR BOBN</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6F</value>
+            <description>6 INCH CORE FOR BOBN</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6Z</value>
+            <description>6 CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>99</value>
+            <description>STD.CORE PM3 SHEET</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>CCP</value>
+            <description>MACHINE CORE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4A</value>
+            <description>4 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3A</value>
+            <description>3 A GRADE CORE PIPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>6G</value>
+            <description>BOBBIN FOR WIPRO-6</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>5T</value>
+            <description>5 TRANSPERENT CORE</description>
+        </EnumerationValue>
+    </EnumerationValues>
+</SimpleType>
