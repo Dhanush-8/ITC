@@ -77,6 +77,7 @@ service FinanceService {
         virtual null as documentCount : Integer
     };
 
+    @requires: 'Payment.Read'
     // Retrieve payments with optional filters
     function getPayments(
         customer          : String(255),
@@ -86,6 +87,7 @@ service FinanceService {
         status            : String(20)
     ) returns array of PaymentRow;
 
+    @requires: 'Payment.Read'
     // Retrieve a single payment by ID
     function getPayment(
         ID : UUID
