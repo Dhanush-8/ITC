@@ -43,6 +43,11 @@ module.exports = cds.service.impl(async function () {
             "Business_AreaSet",
             "Sales_DocumentSet",
             "User_DetailsSet",
+            "ConsigneeSet",
+            "Sal_Ord_ItemSet",
+            "Sal_Ord_HeaderSet",
+            "SO_ItemSet",
+            "SO_HeaderSet"
         ],
         async (req) => {
             return (await erp).run(req.query);
