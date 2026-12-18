@@ -3,21 +3,12 @@ const STRING = require("../../../utils/constants/stocklot-strings");
 
 const SAP_DESTINATION = { destinationName: "pspdfid_200" };
 const SAP_SERVICE_PATH = "/sap/opu/odata/sap/ZDEALER_PORTAL_SRV";
-const MINIMUM_BATCH_SIZE = 10;
+const BATCH_SIZE = 10;
 const BATCH_BOUNDARY = "Bapi_Simulate_batch";
 const CHANGESET_BOUNDARY = "Bapi_Simulate_0";
 
 function getSimulationInputErrors(rows, plant) {
   const errors = [];
-
-  if (rows.length < MINIMUM_BATCH_SIZE) {
-    errors.push({
-      excelRow: 0,
-      fieldName: "file",
-      errorCode: "SAP_SIMULATION_MIN_ITEMS",
-      message: STRING.ERRORS.SAP_SIMULATION_MIN_ITEMS,
-    });
-  }
 
   if (!String(plant ?? "").trim()) {
     errors.push({
@@ -47,16 +38,11 @@ function getSimulationInputErrors(rows, plant) {
   return errors;
 }
 
-function groupRowsAtMinimumSize(rows) {
+function groupRowsIntoBatches(rows) {
   const batches = [];
 
-  for (let index = 0; index < rows.length; index += MINIMUM_BATCH_SIZE) {
-    batches.push(rows.slice(index, index + MINIMUM_BATCH_SIZE));
-  }
-
-  const lastBatch = batches[batches.length - 1];
-  if (batches.length > 1 && lastBatch.length < MINIMUM_BATCH_SIZE) {
-    batches[batches.length - 2].push(...batches.pop());
+  for (let index = 0; index < rows.length; index += BATCH_SIZE) {
+    batches.push(rows.slice(index, index + BATCH_SIZE));
   }
 
   return batches;
@@ -236,7 +222,7 @@ async function simulateStockLotPrices(rows, stockType, plant) {
   }
 
   const purchaseNumber = formatPurchaseNumber(new Date());
-  const batches = groupRowsAtMinimumSize(rows);
+  const batches = groupRowsIntoBatches(rows);
 
   for (const batch of batches) {
     const payload = buildSimulationPayload(
@@ -281,7 +267,7 @@ async function simulateStockLotPrices(rows, stockType, plant) {
 
 module.exports = {
   simulateStockLotPrices,
-  groupRowsAtMinimumSize,
+  groupRowsIntoBatches,
   buildSimulationPayload,
   parseBatchResponse,
   collectFloorPrices,

@@ -103,8 +103,6 @@ module.exports = Object.freeze({
       "Unable to generate stock lot numbers",
     STOCK_LOT_PRICE_LOOKUP_FAILED:
       "Unable to retrieve floor prices from SAP",
-    SAP_SIMULATION_MIN_ITEMS:
-      "At least 10 stock-lot rows are required for SAP simulation",
     SAP_SIMULATION_PLANT_REQUIRED:
       "Plant is required for SAP stock simulation",
     SAP_SIMULATION_QUANTITY_REQUIRED:
