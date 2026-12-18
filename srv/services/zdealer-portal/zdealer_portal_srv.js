@@ -47,7 +47,16 @@ module.exports = cds.service.impl(async function () {
             "Sal_Ord_ItemSet",
             "Sal_Ord_HeaderSet",
             "SO_ItemSet",
-            "SO_HeaderSet"
+            "SO_HeaderSet",
+            "Delivery_AddSet",
+            "Simulate_ord_headSet",
+            "Bapi_retSet",
+            "Simulate_ord_condition_exSet",
+            "OrderItemdataSet",
+            "OrderPatnerSet",
+            "Claim_ScreenSet",
+            "Sim_cond_dataSet",
+            "Comp_statusSet"
         ],
         async (req) => {
             return (await erp).run(req.query);

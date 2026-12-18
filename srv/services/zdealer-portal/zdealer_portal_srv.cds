@@ -29,4 +29,20 @@ service zdealerportalService {
     entity ConsigneeSet as projection on erp.ConsigneeSet;
 
     entity Delivery_AddSet as projection on erp.Delivery_AddSet;
+
+    entity Simulate_ord_headSet as projection on erp.Simulate_ord_headSet;
+
+    entity Bapi_retSet as projection on erp.Bapi_retSet;
+
+    entity Simulate_ord_condition_exSet as projection on erp.Simulate_ord_condition_exSet;
+
+    entity OrderItemdataSet as projection on erp.OrderItemdataSet;
+
+    entity OrderPatnerSet as projection on erp.OrderPatnerSet;
+
+    entity Claim_ScreenSet as projection on erp.Claim_ScreenSet;
+
+    entity Sim_cond_dataSet as projection on erp.Sim_cond_dataSet;
+
+    entity Comp_statusSet as projection on erp.Comp_statusSet;
 }
