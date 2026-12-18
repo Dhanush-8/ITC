@@ -1,31 +1,6 @@
 using itc.finance as db from '../../../db/finance-schema';
 using { ZDEALER_PORTAL_SRV as erp } from '../../external/ZDEALER_PORTAL_SRV';
 
-type PaymentDocumentRow : {
-    fileName     : String(255);
-    documentType : String(50);
-    size         : Integer;
-    uploadedOn   : Timestamp;
-};
-
-type PaymentRow : {
-    ID              : UUID;
-    selected        : Boolean;
-    refNo           : String(30);
-    submittedOn     : Date;
-    paymentType     : db.PaymentType;
-    instrumentType  : db.InstrumentType;
-    instrumentUtrNo : String(50);
-    paymentDate     : Date;
-    amount          : Decimal(15,2);
-    currency        : String(5);
-    documentCount   : Integer;
-    documents       : array of PaymentDocumentRow;
-    status          : db.PaymentStatus;
-    lastUpdated     : Timestamp;
-    remarks         : String(500);
-};
-
 type InvoiceStatusRow : {
     ID                : UUID;
     selected          : Boolean;
@@ -70,13 +45,6 @@ type ClaimPortalStatus : {
 
 service FinanceService {
 
-    entity Payments         as projection on db.Payments {
-        *,
-        virtual null as documentCount : Integer
-    };
-
-    entity PaymentDocuments as projection on db.PaymentDocuments;
-
     @readonly
     entity PaymentTypes     as projection on db.PaymentTypes where active = true;
 
@@ -91,10 +59,6 @@ service FinanceService {
         key Busi_Area as code,
             Desc      as description
     };
-
-    function getPayments() returns array of PaymentRow;
-
-    function getPayment(ID: UUID) returns PaymentRow;
 
     function getInvoiceStatuses() returns array of InvoiceStatusRow;
 

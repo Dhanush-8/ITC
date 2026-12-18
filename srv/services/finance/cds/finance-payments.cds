@@ -41,7 +41,6 @@ type PaymentRow : {
     status          : String(20);
 
     lastUpdated     : Timestamp;
-    remarks         : String(500);
 };
 
 // -----------------------------------------------------

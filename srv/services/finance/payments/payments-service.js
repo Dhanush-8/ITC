@@ -221,7 +221,6 @@ function toPaymentRow(payment, status) {
         status: status ?? null,
 
         lastUpdated: payment.modifiedAt,
-        remarks: payment.remarks,
     };
 }
 
