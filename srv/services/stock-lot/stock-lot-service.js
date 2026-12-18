@@ -27,6 +27,7 @@ const {
 const STRING = require("../../utils/constants/stocklot-strings");
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const { getLogger } = require("../../lib/logging/logger");
+const { getJwtClaims } = require("../../utils/commons/jwt-claims");
 
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
 
@@ -74,11 +75,71 @@ function rejectStockLotRequest(
       reason,
       status,
       userId: req.user?.id || null,
-      referenceNo: req.data?.referenceNo || null,
+      referenceNo: req.data?.referenceNo || req.data?.referenceId || null,
     },
   );
 
   return req.reject(status, message);
+}
+
+async function resolveDealerCustomerId(req) {
+  const email = String(getJwtClaims(req.user).email ?? "").trim();
+  if (!email) {
+    return rejectStockLotRequest(
+      req,
+      401,
+      STRING.ERRORS.TOKEN_EMAIL_REQUIRED,
+    );
+  }
+
+  const atIndex = email.indexOf("@");
+  const emailUsername = atIndex > 0 ? email.slice(0, atIndex) : "";
+  if (!emailUsername) {
+    return rejectStockLotRequest(
+      req,
+      400,
+      STRING.ERRORS.TOKEN_EMAIL_INVALID,
+    );
+  }
+  if (emailUsername.length > 19) {
+    return rejectStockLotRequest(
+      req,
+      400,
+      STRING.ERRORS.TOKEN_EMAIL_USERNAME_TOO_LONG,
+    );
+  }
+
+  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  const { User_DetailsSet } = erp.entities;
+  const userDetails = await erp.run(
+    SELECT.from(User_DetailsSet).where({ Email_serach: emailUsername }),
+  );
+  const customerIds = [
+    ...new Set(
+      userDetails
+        .map(({ User }) => String(User ?? "").trim())
+        .filter(Boolean),
+    ),
+  ];
+
+  if (customerIds.length === 0) {
+    return rejectStockLotRequest(
+      req,
+      404,
+      STRING.ERRORS.DEALER_CUSTOMER_NOT_FOUND,
+      STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+    );
+  }
+  if (customerIds.length > 1) {
+    return rejectStockLotRequest(
+      req,
+      409,
+      STRING.ERRORS.DEALER_CUSTOMER_AMBIGUOUS,
+      STRING.LOG_REASONS.VALIDATION_FAILED,
+    );
+  }
+
+  return customerIds[0];
 }
 
 module.exports = cds.service.impl(async function () {
@@ -121,6 +182,58 @@ module.exports = cds.service.impl(async function () {
     cds.spawn(updateAuctionStatuses);
     cds.spawn({ every: 60_000 }, updateAuctionStatuses);
   });
+
+  const getDealerStock = async (referenceNo, customerId, req) => {
+    if (!referenceNo || !customerId) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+      );
+    }
+
+    const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
+      auction_referenceNo: referenceNo,
+      customerId,
+    });
+
+    if (!invitation) {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
+        STRING.LOG_REASONS.NOT_INVITED,
+      );
+    }
+
+    const auction = await SELECT.one.from(StockLotAuctions).where({
+      referenceNo,
+    });
+    const lots = await SELECT.from(StockLots).where({
+      auction_referenceNo: referenceNo,
+    });
+
+    const bids = lots.length
+      ? await SELECT.from(StockLotBids).where({
+          invitedDealer_ID: invitation.ID,
+          stockLot_ID: { in: lots.map(({ ID }) => ID) },
+        })
+      : [];
+    const bidsByStockLot = new Map(
+      bids.map((bid) => [bid.stockLot_ID, bid]),
+    );
+
+    return lots.map((lot) => {
+      const bid = bidsByStockLot.get(lot.ID);
+      return {
+        ...formatStockLotForResponse(lot),
+        stockType: auction?.stockType_code ?? null,
+        bidPrice: bid?.bidPrice ?? null,
+        bidQty: bid?.bidQty ?? null,
+        deliveryAddress: bid?.deliveryAddress ?? null,
+      };
+    });
+  };
 
   this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
     const customerId = String(req.data.customerId ?? "").trim();
@@ -284,55 +397,21 @@ module.exports = cds.service.impl(async function () {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
     const customerId = String(req.data.customerId ?? "").trim();
 
-    if (!referenceNo || !customerId) {
+    return getDealerStock(referenceNo, customerId, req);
+  });
+
+  this.on(STRING.EVENTS.GET_STOCK_LOT_FOR_DEALER, async (req) => {
+    const referenceId = String(req.data.referenceId ?? "").trim();
+    if (!referenceId) {
       return rejectStockLotRequest(
         req,
         400,
-        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+        STRING.ERRORS.REFERENCE_ID_REQUIRED,
       );
     }
 
-    const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
-      auction_referenceNo: referenceNo,
-      customerId: customerId,
-    });
-
-    if (!invitation) {
-      return rejectStockLotRequest(
-        req,
-        404,
-        STRING.ERRORS.AUCTION_OR_INVITATION_NOT_FOUND,
-        STRING.LOG_REASONS.NOT_INVITED,
-      );
-    }
-
-    const auction = await SELECT.one.from(StockLotAuctions).where({
-      referenceNo,
-    });
-    const lots = await SELECT.from(StockLots).where({
-      auction_referenceNo: referenceNo,
-    });
-
-    const bids = lots.length
-      ? await SELECT.from(StockLotBids).where({
-          invitedDealer_ID: invitation.ID,
-          stockLot_ID: { in: lots.map(({ ID }) => ID) },
-        })
-      : [];
-    const bidsByStockLot = new Map(
-      bids.map((bid) => [bid.stockLot_ID, bid]),
-    );
-
-    return lots.map((lot) => {
-      const bid = bidsByStockLot.get(lot.ID);
-      return {
-        ...formatStockLotForResponse(lot),
-        stockType: auction?.stockType_code ?? null,
-        bidPrice: bid?.bidPrice ?? null,
-        bidQty: bid?.bidQty ?? null,
-        deliveryAddress: bid?.deliveryAddress ?? null,
-      };
-    });
+    const customerId = await resolveDealerCustomerId(req);
+    return getDealerStock(referenceId, customerId, req);
   });
 
   this.on(STRING.EVENTS.GET_AUCTION_BIDS, async (req) => {
@@ -521,18 +600,7 @@ module.exports = cds.service.impl(async function () {
     return approval;
   });
 
-  this.on(STRING.EVENTS.SUBMIT_BID, async (req) => {
-    const referenceNo = String(req.data.referenceNo ?? "").trim();
-    const customerId = String(req.data.customerId ?? "").trim();
-    const bids = req.data.bids;
-
-    if (!referenceNo || !customerId) {
-      return rejectStockLotRequest(
-        req,
-        400,
-        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
-      );
-    }
+  const submitBid = async (req, referenceNo, customerId, bids) => {
     if (!Array.isArray(bids) || bids.length === 0) {
       return rejectStockLotRequest(
         req,
@@ -778,19 +846,33 @@ module.exports = cds.service.impl(async function () {
     });
 
     return submission;
+  };
+
+  this.on(STRING.EVENTS.SUBMIT_BID, async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
+    const customerId = await resolveDealerCustomerId(req);
+    return submitBid(req, referenceNo, customerId, req.data.bids);
   });
 
   this.on(STRING.EVENTS.EXPORT_STOCK_LOT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
-    const customerId = String(req.data.customerId ?? "").trim();
 
-    if (!referenceNo || !customerId) {
+    if (!referenceNo) {
       return rejectStockLotRequest(
         req,
         400,
-        STRING.ERRORS.REFERENCE_AND_CUSTOMER_REQUIRED,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
       );
     }
+    const customerId = await resolveDealerCustomerId(req);
 
     const invitation = await SELECT.one.from(StockLotInvitedDealers).where({
       auction_referenceNo: referenceNo,
@@ -961,7 +1043,14 @@ module.exports = cds.service.impl(async function () {
 
   this.on(STRING.EVENTS.IMPORT_STOCK_LOT_BID, async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
-    const customerId = String(req.data.customerId ?? "").trim();
+    if (!referenceNo) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.REFERENCE_NUMBER_REQUIRED,
+      );
+    }
+
     let bids;
 
     try {
@@ -976,11 +1065,8 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
-    return this.send(STRING.EVENTS.SUBMIT_BID, {
-      referenceNo,
-      customerId,
-      bids,
-    });
+    const customerId = await resolveDealerCustomerId(req);
+    return submitBid(req, referenceNo, customerId, bids);
   });
 
   this.on(STRING.EVENTS.UPLOAD_STOCK_LOT, async (req) => {

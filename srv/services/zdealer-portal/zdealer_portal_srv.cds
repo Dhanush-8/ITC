@@ -27,4 +27,6 @@ service zdealerportalService {
     entity Sal_Ord_ItemSet as projection on erp.Sal_Ord_ItemSet;
 
     entity ConsigneeSet as projection on erp.ConsigneeSet;
+
+    entity Delivery_AddSet as projection on erp.Delivery_AddSet;
 }

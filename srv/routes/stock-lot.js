@@ -137,7 +137,6 @@ router.post(
         STRING.EVENTS.IMPORT_STOCK_LOT_BID,
         {
           referenceNo: req.body.referenceNo,
-          customerId: req.body.customerId,
           file: file.buffer.toString("base64"),
         },
       );

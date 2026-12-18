@@ -11,6 +11,7 @@ module.exports = Object.freeze({
     APPROVE_BID: "approveBid",
     GET_AUCTION_BIDS: "getReviewerAuctionBids",
     GET_SLOT_AUCTION: "getSlotAuction",
+    GET_STOCK_LOT_FOR_DEALER: "getStockLotForDealer",
     GET_OPEN_AUCTION_REFERENCE: "getOpenAuctionReferences",
   }),
 
@@ -59,8 +60,17 @@ module.exports = Object.freeze({
   ERRORS: Object.freeze({
     CUSTOMER_ID_REQUIRED: "Customer ID is required",
     REFERENCE_NUMBER_REQUIRED: "Reference number is required",
+    REFERENCE_ID_REQUIRED: "Reference ID is required",
     REFERENCE_AND_CUSTOMER_REQUIRED:
       "Reference number and customer ID are required",
+    TOKEN_EMAIL_REQUIRED: "Authenticated token does not contain an email",
+    TOKEN_EMAIL_INVALID:
+      "Authenticated token email must contain a username before @",
+    TOKEN_EMAIL_USERNAME_TOO_LONG:
+      "Email username must not exceed 19 characters",
+    DEALER_CUSTOMER_NOT_FOUND: "No dealer customer was found for this email",
+    DEALER_CUSTOMER_AMBIGUOUS:
+      "Multiple dealer customers were found for this email",
     REFERENCE_CUSTOMER_AND_STOCK_LOT_REQUIRED:
       "Reference number, customer ID, and stock lot ID are required",
     AUCTION_NOT_FOUND: "Auction was not found",

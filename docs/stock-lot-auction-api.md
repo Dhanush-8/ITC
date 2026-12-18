@@ -180,6 +180,7 @@ or request errors are rejected as HTTP/OData errors before a batch is created.
 ```http
 GET /odata/v4/stock-lot/getOpenAuctionReferences(customerId='CUSTOMER-001')
 GET /odata/v4/stock-lot/getSlotAuction(referenceNo='...',customerId='CUSTOMER-001')
+GET /odata/v4/stock-lot/getStockLotForDealer(referenceId='...')
 ```
 
 `getOpenAuctionReferences` requires a customer ID and returns references for
@@ -188,6 +189,12 @@ window. It returns an empty list when there are no matching references.
 
 `getSlotAuction` requires both values and returns the lots only if the customer
 is invited to that auction. A missing or non-invited auction returns 404.
+
+`getStockLotForDealer` takes the auction reference and derives the customer ID
+from the part of the authenticated token's email before `@`. That username must
+be at most 19 characters; it is used in the `Email_serach` filter against
+`ZDEALER_PORTAL_SRV/User_DetailsSet`. It returns stock only when the resolved
+customer is invited to that auction.
 
 ### Reviewer reads
 
@@ -212,7 +219,6 @@ Content-Type: application/json
 ```json
 {
   "referenceNo": "202612-EXAMPLE",
-  "customerId": "CUSTOMER-001",
   "bids": [
     {
       "stockLotID": "00000000-0000-0000-0000-000000000001",
@@ -223,6 +229,10 @@ Content-Type: application/json
   ]
 }
 ```
+
+The dealer customer ID is resolved from the authenticated token's email; do not
+send `customerId`. The `exportstocklotbid` and `importstocklotbid` APIs use the
+same token-based customer resolution.
 
 The backend requires a non-empty bid list, unique lot IDs within that list,
 price and quantity greater than zero, a delivery address, an existing auction,
@@ -252,11 +262,12 @@ editable columns are Bid Quantity, Bid Price, and Delivery Address.
 Upload a completed workbook using:
 
 ```http
-POST /stock-lot/uploadBidExcel
+POST /stock-lot/importstocklotbid
 Content-Type: multipart/form-data
 ```
 
-Include `file` (the workbook), `referenceNo`, and `customerId` as form fields.
+Include `file` (the workbook) and `referenceNo` as form fields; the dealer is
+resolved from the authenticated token's email.
 The first worksheet must contain Stock Lot ID, Bid Quantity, Bid Price, and
 Delivery Address columns. The backend parses the workbook and forwards its bid
 rows through the same `submitBid` validation and persistence path.

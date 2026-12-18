@@ -225,6 +225,9 @@ service StockLotService {
     function getSlotAuction(referenceNo: String(30),
                             customerId: String(40)) returns many AuctionStockLotDetail;
 
+    function getStockLotForDealer(referenceId: String(30))
+        returns many AuctionStockLotDetail;
+
     function getOpenAuctionReferences(customerId: String(40))
         returns AuctionReferenceList;
 
@@ -236,15 +239,13 @@ service StockLotService {
   
 
     action submitBid(referenceNo: String(30),
-                     customerId: String(40),
                      bids: BidInputs) returns BidSubmissionResult;
 
     action approveBid(referenceNo: String(30),
                       customerId: String(40),
                       stockLotID: UUID) returns BidApprovalResult;
 
-    function exportstocklotbid(referenceNo: String(30),
-                              customerId: String(40)) returns LargeBinary;
+    function exportstocklotbid(referenceNo: String(30)) returns LargeBinary;
 
     function downloadStockLots(referenceNo: String(30),
                                @Core.OptionalParameter: true
@@ -261,7 +262,6 @@ service StockLotService {
     function downloadStockLotUploadTemplate() returns LargeBinary;
 
     action importstocklotbid(referenceNo: String(30),
-                          customerId: String(40),
                           file: LargeString) returns BidSubmissionResult;
 
     action uploadStockLot(file: LargeString,
