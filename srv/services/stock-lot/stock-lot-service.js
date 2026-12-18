@@ -239,11 +239,17 @@ module.exports = cds.service.impl(async function () {
     });
   };
 
-  this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
-    const customerId = await resolveDealerCustomerId(req);
-    const invitations = await SELECT.from(StockLotInvitedDealers)
-      .columns("auction_referenceNo")
-      .where({ customerId });
+  const getOpenAuctionReferences = async (customerId) => {
+    let invitations;
+    if (customerId) {
+      invitations = await SELECT.from(StockLotInvitedDealers)
+        .columns("auction_referenceNo")
+        .where({ customerId });
+    } else {
+      invitations = await SELECT.from(StockLotInvitedDealers).columns(
+        "auction_referenceNo",
+      );
+    }
 
     const referenceNos = [
       ...new Set(
@@ -265,7 +271,20 @@ module.exports = cds.service.impl(async function () {
         startDateTime: { "<=": now },
         validityEndDateTime: { ">": now },
       });
+  };
+
+  this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
+    const customerId = String(req.data.customerId ?? "").trim();
+    return getOpenAuctionReferences(customerId);
   });
+
+  this.on(
+    STRING.EVENTS.GET_OPEN_AUCTION_REFERENCES_FOR_DEALER,
+    async (req) => {
+      const customerId = await resolveDealerCustomerId(req);
+      return getOpenAuctionReferences(customerId);
+    },
+  );
 
   this.on(STRING.EVENTS.GET_STOCK_DASHBOARD, async () => {
     const bidCount = await SELECT.one.from(StockLotBids).columns({

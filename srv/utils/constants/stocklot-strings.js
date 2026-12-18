@@ -13,6 +13,8 @@ module.exports = Object.freeze({
     GET_SLOT_AUCTION: "getSlotAuction",
     GET_STOCK_LOT_FOR_DEALER: "getStockLotForDealer",
     GET_OPEN_AUCTION_REFERENCE: "getOpenAuctionReferences",
+    GET_OPEN_AUCTION_REFERENCES_FOR_DEALER:
+      "getOpenAuctionReferencesForDealer",
   }),
 
   LOG_MODULES: Object.freeze({
