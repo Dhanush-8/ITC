@@ -12,13 +12,11 @@ const {
 } = require("./finance-strings");
 
 const log = cds.log(LOG_CATEGORY);
-
 const { SELECT } = cds.ql;
 
 // -----------------------------------------------------
 // Temporary ABAP Status Mock
-// Replace this implementation when ABAP integration
-// becomes available.
+// Replace with actual ABAP API integration later.
 // -----------------------------------------------------
 
 const ABAP_STATUS_BY_REFERENCE = Object.freeze({
@@ -34,11 +32,6 @@ const ABAP_STATUS_BY_REFERENCE = Object.freeze({
 
 async function fetchPaymentStatuses(paymentReferences) {
     // TODO: Replace with actual SAP ABAP API call.
-    // Expected response:
-    // {
-    //     "PAY-2026-0001": "Approved",
-    //     "PAY-2026-0002": "Pending"
-    // }
 
     const statuses = {};
 
@@ -52,7 +45,7 @@ async function fetchPaymentStatuses(paymentReferences) {
 }
 
 // -----------------------------------------------------
-// Common Logging Helpers
+// Logging Helpers
 // -----------------------------------------------------
 
 function getCorrelationId() {
@@ -92,16 +85,8 @@ function normalizeText(value) {
     return String(value ?? "").trim().toLowerCase();
 }
 
-function normalizeDate(value) {
-    if (!value) {
-        return null;
-    }
-
-    if (value instanceof Date) {
-        return value.toISOString().slice(0, 10);
-    }
-
-    return String(value).slice(0, 10);
+function getPaymentReference(payment) {
+    return payment.paymentReferenceNo ?? payment.refNo;
 }
 
 function getPaymentTypeValue(payment) {
@@ -114,28 +99,14 @@ function getPaymentTypeValue(payment) {
     return type?.description || type?.code || "";
 }
 
-function getPaymentReference(payment) {
-    return payment.paymentReferenceNo ?? payment.refNo;
-}
-
-function validateDateRange(from, to, fieldName, req) {
-    if (
-        from &&
-        to &&
-        normalizeDate(from) > normalizeDate(to)
-    ) {
-        return req.reject(
-            400,
-            "INVALID_DATE_RANGE",
-            `${fieldName} from-date cannot be later than to-date`
-        );
-    }
-
-    return true;
+function hasFilter(value) {
+    return value !== undefined &&
+        value !== null &&
+        String(value).trim() !== "";
 }
 
 // -----------------------------------------------------
-// Database Query Helpers
+// Database Query Builder
 // -----------------------------------------------------
 
 function buildPaymentQuery(Payments, filters) {
@@ -144,61 +115,37 @@ function buildPaymentQuery(Payments, filters) {
     const {
         customer,
         paymentType,
-        submittedDateFrom,
-        submittedDateTo,
-        paymentDateFrom,
-        paymentDateTo,
+        submittedDate,
+        paymentDate,
     } = filters;
 
-    // Customer ID filter
-    if (customer) {
+    // Customer ID - partial match
+    if (hasFilter(customer)) {
         conditions.push({
             customerId: {
-                like: `%${customer}%`,
+                like: `%${customer.trim()}%`,
             },
         });
     }
 
-    // Payment type filter
-    // paymentType is the foreign-key column generated
-    // from the PaymentTypes association.
-    if (paymentType) {
+    // Payment Type - exact match against master-data code
+    if (hasFilter(paymentType)) {
         conditions.push({
-            paymentType_code: paymentType,
+            paymentType_code: paymentType.trim(),
         });
     }
 
-    // Submitted date range
-    if (submittedDateFrom) {
+    // Submitted Date - exact date match
+    if (hasFilter(submittedDate)) {
         conditions.push({
-            submittedOn: {
-                ">=": submittedDateFrom,
-            },
+            submittedOn: submittedDate,
         });
     }
 
-    if (submittedDateTo) {
+    // Payment Date - exact date match
+    if (hasFilter(paymentDate)) {
         conditions.push({
-            submittedOn: {
-                "<=": submittedDateTo,
-            },
-        });
-    }
-
-    // Payment date range
-    if (paymentDateFrom) {
-        conditions.push({
-            paymentDate: {
-                ">=": paymentDateFrom,
-            },
-        });
-    }
-
-    if (paymentDateTo) {
-        conditions.push({
-            paymentDate: {
-                "<=": paymentDateTo,
-            },
+            paymentDate: paymentDate,
         });
     }
 
@@ -221,6 +168,7 @@ function buildPaymentQuery(Payments, filters) {
         }
     );
 
+    // All supplied database filters use AND logic.
     if (conditions.length > 0) {
         query.where({
             and: conditions,
@@ -278,14 +226,34 @@ function toPaymentRow(payment, status) {
 }
 
 // -----------------------------------------------------
+// Database Retrieval
+// -----------------------------------------------------
+
+async function findPayments(req, Payments, filters) {
+    const query = buildPaymentQuery(Payments, filters);
+
+    return cds.tx(req).run(query);
+}
+
+async function findPaymentById(req, Payments, ID) {
+    const query = buildPaymentQuery(Payments, {});
+
+    query.where({
+        ID,
+    });
+
+    const payments = await cds.tx(req).run(query);
+
+    return payments[0] || null;
+}
+
+// -----------------------------------------------------
 // Finance Service Handlers
 // -----------------------------------------------------
 
 module.exports = cds.service.impl(function () {
 
-    // Underlying database entities
     const db = cds.entities("itc.finance");
-
     const Payments = db.Payments;
 
     // =================================================
@@ -295,43 +263,55 @@ module.exports = cds.service.impl(function () {
     this.on(EVENTS.GET_PAYMENTS, async (req) => {
         const filters = req.data || {};
 
+        logInfo(LOG_MESSAGES.GET_PAYMENTS_STARTED);
+
+        // Count supplied filters
+        const filterCount = [
+            filters.customer,
+            filters.paymentType,
+            filters.submittedDate,
+            filters.paymentDate,
+            filters.status,
+        ].filter(hasFilter).length;
+
+        logInfo(LOG_MESSAGES.GET_PAYMENTS_FILTERS, {
+            filterCount,
+        });
+
+        // Step 1: Retrieve filtered payments from HANA
+        let payments;
+
         try {
-            logInfo(LOG_MESSAGES.GET_PAYMENTS_STARTED);
-
-            // Step 1: Validate date ranges
-            validateDateRange(
-                filters.submittedDateFrom,
-                filters.submittedDateTo,
-                "Submitted date",
-                req
+            payments = await findPayments(
+                req,
+                Payments,
+                filters
             );
-
-            validateDateRange(
-                filters.paymentDateFrom,
-                filters.paymentDateTo,
-                "Payment date",
-                req
-            );
-
-            // Step 2: Retrieve payment records from database
-            logInfo(LOG_MESSAGES.GET_PAYMENTS_FILTERS, {
-                filterCount: Object.values(filters).filter(
-                    value =>
-                        value !== undefined &&
-                        value !== null &&
-                        value !== ""
-                ).length,
-            });
-
-            const query = buildPaymentQuery(Payments, filters);
-
-            const payments = await cds.tx(req).run(query);
 
             logInfo(LOG_MESSAGES.GET_PAYMENTS_DB_SUCCESS, {
                 paymentCount: payments.length,
             });
 
-            // Step 3: Fetch payment statuses from ABAP
+        } catch (error) {
+            logError(
+                LOG_MESSAGES.DATABASE_QUERY_FAILED,
+                error,
+                {
+                    event: EVENTS.GET_PAYMENTS,
+                }
+            );
+
+            return req.reject(
+                ERRORS.DATABASE_QUERY_FAILED.status,
+                ERRORS.DATABASE_QUERY_FAILED.code,
+                ERRORS.DATABASE_QUERY_FAILED.message
+            );
+        }
+
+        // Step 2: Fetch statuses from ABAP
+        let statusMap;
+
+        try {
             logInfo(LOG_MESSAGES.GET_PAYMENTS_ABAP_STARTED, {
                 paymentCount: payments.length,
             });
@@ -344,7 +324,7 @@ module.exports = cds.service.impl(function () {
                 ),
             ];
 
-            const statusMap = await fetchPaymentStatuses(
+            statusMap = await fetchPaymentStatuses(
                 paymentReferences
             );
 
@@ -352,51 +332,46 @@ module.exports = cds.service.impl(function () {
                 statusCount: Object.keys(statusMap).length,
             });
 
-            // Step 4: Map database records with ABAP statuses
-            let result = payments.map(payment => {
-                const reference = getPaymentReference(payment);
-
-                return toPaymentRow(
-                    payment,
-                    statusMap[reference]
-                );
-            });
-
-            // Step 5: Apply status filter after ABAP enrichment
-            if (filters.status) {
-                const requestedStatus = normalizeText(filters.status);
-
-                result = result.filter(payment =>
-                    normalizeText(payment.status) === requestedStatus
-                );
-            }
-
-            logInfo(LOG_MESSAGES.GET_PAYMENTS_COMPLETED, {
-                paymentCount: result.length,
-            });
-
-            return result;
-
         } catch (error) {
             logError(
-                LOG_MESSAGES.PAYMENT_PROCESSING_FAILED,
+                LOG_MESSAGES.ABAP_CALL_FAILED,
                 error,
                 {
                     event: EVENTS.GET_PAYMENTS,
                 }
             );
 
-            // Preserve CAP-generated request errors.
-            if (error?.code === "INVALID_DATE_RANGE") {
-                throw error;
-            }
-
             return req.reject(
-                ERRORS.DATABASE_QUERY_FAILED.status,
-                ERRORS.DATABASE_QUERY_FAILED.code,
-                ERRORS.DATABASE_QUERY_FAILED.message
+                ERRORS.ABAP_CALL_FAILED.status,
+                ERRORS.ABAP_CALL_FAILED.code,
+                ERRORS.ABAP_CALL_FAILED.message
             );
         }
+
+        // Step 3: Map database records and ABAP statuses
+        let result = payments.map(payment => {
+            const reference = getPaymentReference(payment);
+
+            return toPaymentRow(
+                payment,
+                statusMap[reference]
+            );
+        });
+
+        // Step 4: Apply status filter after ABAP enrichment
+        if (hasFilter(filters.status)) {
+            const requestedStatus = normalizeText(filters.status);
+
+            result = result.filter(payment =>
+                normalizeText(payment.status) === requestedStatus
+            );
+        }
+
+        logInfo(LOG_MESSAGES.GET_PAYMENTS_COMPLETED, {
+            paymentCount: result.length,
+        });
+
+        return result;
     });
 
     // =================================================
@@ -414,55 +389,19 @@ module.exports = cds.service.impl(function () {
             );
         }
 
+        logInfo(LOG_MESSAGES.GET_PAYMENT_STARTED);
+
+        // Step 1: Retrieve payment from HANA
         let payment;
 
         try {
-            logInfo(LOG_MESSAGES.GET_PAYMENT_STARTED);
-
-            // Step 1: Fetch payment from database
-            const query = SELECT.from(Payments)
-                .columns(
-                    "*",
-                    {
-                        ref: ["paymentType"],
-                        expand: ["code", "description"],
-                    },
-                    {
-                        ref: ["documents"],
-                        expand: [
-                            "ID",
-                            "fileName",
-                            "documentType",
-                            "mediaType",
-                            "fileSize",
-                            "createdAt",
-                        ],
-                    }
-                )
-                .where({ ID });
-
-            const payments = await cds.tx(req).run(query);
-
-            payment = payments[0];
-
-            if (!payment) {
-                logWarn(LOG_MESSAGES.PAYMENT_NOT_FOUND);
-
-                return req.reject(
-                    ERRORS.PAYMENT_NOT_FOUND.status,
-                    ERRORS.PAYMENT_NOT_FOUND.code,
-                    ERRORS.PAYMENT_NOT_FOUND.message
-                );
-            }
-
-            logInfo(LOG_MESSAGES.GET_PAYMENT_DB_SUCCESS);
+            payment = await findPaymentById(
+                req,
+                Payments,
+                ID
+            );
 
         } catch (error) {
-            // Do not convert the not-found response into a DB error.
-            if (error?.code === ERRORS.PAYMENT_NOT_FOUND.code) {
-                throw error;
-            }
-
             logError(
                 LOG_MESSAGES.DATABASE_QUERY_FAILED,
                 error,
@@ -478,8 +417,22 @@ module.exports = cds.service.impl(function () {
             );
         }
 
+        if (!payment) {
+            logWarn(LOG_MESSAGES.PAYMENT_NOT_FOUND);
+
+            return req.reject(
+                ERRORS.PAYMENT_NOT_FOUND.status,
+                ERRORS.PAYMENT_NOT_FOUND.code,
+                ERRORS.PAYMENT_NOT_FOUND.message
+            );
+        }
+
+        logInfo(LOG_MESSAGES.GET_PAYMENT_DB_SUCCESS);
+
+        // Step 2: Retrieve status from ABAP
+        let status;
+
         try {
-            // Step 2: Fetch status from ABAP
             logInfo(LOG_MESSAGES.GET_PAYMENT_ABAP_STARTED);
 
             const reference = getPaymentReference(payment);
@@ -488,20 +441,13 @@ module.exports = cds.service.impl(function () {
                 reference ? [reference] : []
             );
 
-            const status = reference
+            status = reference
                 ? statusMap[reference]
                 : null;
 
             logInfo(LOG_MESSAGES.GET_PAYMENT_ABAP_SUCCESS, {
                 statusAvailable: Boolean(status),
             });
-
-            // Step 3: Map response
-            const result = toPaymentRow(payment, status);
-
-            logInfo(LOG_MESSAGES.GET_PAYMENT_COMPLETED);
-
-            return result;
 
         } catch (error) {
             logError(
@@ -518,5 +464,12 @@ module.exports = cds.service.impl(function () {
                 ERRORS.ABAP_CALL_FAILED.message
             );
         }
+
+        // Step 3: Map response
+        const result = toPaymentRow(payment, status);
+
+        logInfo(LOG_MESSAGES.GET_PAYMENT_COMPLETED);
+
+        return result;
     });
 });
