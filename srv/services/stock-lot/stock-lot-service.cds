@@ -212,7 +212,13 @@ service StockLotService {
         stockLots           : AuctionStockLotDetailList;
     }
 
-    entity StockLots as projection on db.StockLots;
+    entity StockLots as projection on db.StockLots {
+        *,
+        virtual null as stockType : String(20),
+        virtual null as bidPrice : Decimal(15, 2),
+        virtual null as bidQty : Decimal(13, 3),
+        virtual null as deliveryAddress : String(255)
+    };
     entity StockLotBids as projection on db.StockLotBids;
     entity StockLotTypes as projection on db.StockLotTypes{
         code,

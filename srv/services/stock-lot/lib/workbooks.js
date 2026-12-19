@@ -87,7 +87,6 @@ async function createBidWorkbook(lots, existingBids) {
       age: lot.age,
       netWt: lot.net_weight,
       bidQty: existingBid?.bidQty,
-      availableQty: lot.availableQty,
       bidPrice: existingBid?.bidPrice,
       deliveryAddress: existingBid?.deliveryAddress,
     });
