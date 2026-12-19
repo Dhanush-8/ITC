@@ -213,6 +213,15 @@ module.exports = cds.service.impl(async function () {
     const auction = await SELECT.one.from(StockLotAuctions).where({
       referenceNo,
     });
+    if (!auction || String(auction.status ?? "").toUpperCase() !== "OPEN") {
+      return rejectStockLotRequest(
+        req,
+        404,
+        STRING.ERRORS.AUCTION_NOT_FOUND,
+        STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+      );
+    }
+
     const lots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
     });
@@ -267,7 +276,7 @@ module.exports = cds.service.impl(async function () {
       .columns("referenceNo")
       .where({
         referenceNo: { in: referenceNos },
-        status: { in: ["UPLOADED", "OPEN"] },
+        status: "OPEN",
         startDateTime: { "<=": now },
         validityEndDateTime: { ">": now },
       });
@@ -616,7 +625,13 @@ module.exports = cds.service.impl(async function () {
     return approval;
   });
 
-  const submitBid = async (req, referenceNo, customerId, bids) => {
+  const submitBid = async (
+    req,
+    referenceNo,
+    customerId,
+    bids,
+    closeAuctionOnSuccess = false,
+  ) => {
     if (!Array.isArray(bids) || bids.length === 0) {
       return rejectStockLotRequest(
         req,
@@ -832,6 +847,14 @@ module.exports = cds.service.impl(async function () {
         await tx.run(
           UPDATE(StockLotAuctions)
             .set({ bidsReceived: Number(auction.bidsReceived || 0) + 1 })
+            .where({ referenceNo }),
+        );
+      }
+
+      if (closeAuctionOnSuccess) {
+        await tx.run(
+          UPDATE(StockLotAuctions)
+            .set({ status: "CLOSED" })
             .where({ referenceNo }),
         );
       }
@@ -1082,7 +1105,7 @@ module.exports = cds.service.impl(async function () {
     }
 
     const customerId = await resolveDealerCustomerId(req);
-    return submitBid(req, referenceNo, customerId, bids);
+    return submitBid(req, referenceNo, customerId, bids, true);
   });
 
   this.on(STRING.EVENTS.UPLOAD_STOCK_LOT, async (req) => {
