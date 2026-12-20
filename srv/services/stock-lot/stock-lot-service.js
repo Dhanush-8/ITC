@@ -25,7 +25,7 @@ const {
 } = require("./lib/workbooks");
 
 const STRING = require("../../utils/constants/stocklot-strings");
-const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
+const { DELETE, SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const { getLogger } = require("../../lib/logging/logger");
 const {
   getApplicationRoles,
@@ -163,6 +163,25 @@ module.exports = cds.service.impl(async function () {
     StockLotTypes,
   } = cds.entities("itc.stockbidding");
   const { PaperMachine, SubPacking } = cds.entities("itc.migration");
+
+  this.before("DELETE", "StockLotAuctions", async (req) => {
+    const referenceNo = String(req.data.referenceNo ?? "").trim();
+    if (!referenceNo) {
+      return;
+    }
+
+    const stockLots = await SELECT.from(StockLots)
+      .columns("ID")
+      .where({ auction_referenceNo: referenceNo });
+    const stockLotIDs = stockLots.map(({ ID }) => ID);
+    if (stockLotIDs.length === 0) {
+      return;
+    }
+
+    await DELETE.from(StockLotBids).where({
+      stockLot_ID: { in: stockLotIDs },
+    });
+  });
 
   const updateAuctionStatuses = async (tx) => {
     const now = new Date();
