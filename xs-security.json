@@ -156,7 +156,8 @@
         "$XSAPPNAME.Invoice.Read",
         "$XSAPPNAME.TestCertificate.Read",
         "$XSAPPNAME.SalesOrderAcknowledgement.Read",
-        "$XSAPPNAME.Complaint.Read"
+        "$XSAPPNAME.Complaint.Read",
+        "$XSAPPNAME.StockLot.Read"
       ],
       "attribute-references": [
         "Division"

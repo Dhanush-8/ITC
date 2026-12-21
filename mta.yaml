@@ -42,11 +42,6 @@ modules:
       buildpack: nodejs_buildpack
     requires:
       - name: itc-dealer-portal-hdi
-  - name: itc-dealer-portal-srv
-    type: nodejs
-    path: gen/srv
-    requires:
-      - name: itc-dealer-portal-destination
 
 resources:
   # XSUAA
