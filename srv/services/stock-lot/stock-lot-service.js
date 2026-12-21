@@ -299,7 +299,6 @@ module.exports = cds.service.impl(async function () {
       .where({
         referenceNo: { in: referenceNos },
         status: { in: ["OPEN", "UPLOADED"] },
-        startDateTime: { "<=": now },
         validityEndDateTime: { ">": now },
       });
   };
@@ -1623,7 +1622,7 @@ module.exports = cds.service.impl(async function () {
           startDateTime,
           validityEndDateTime,
           bidsReceived: 0,
-          status: "UPLOADED",
+          status: "OPEN",
           stockType_code: normalizedStockType,
           uploadBatch_ID: batchID,
         }),
