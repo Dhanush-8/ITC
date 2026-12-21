@@ -4,25 +4,56 @@ const {
     getJwtClaims,
 } = require('../../utils/commons/jwt-claims');
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
+const STRING = require("../../utils/constants/zdealer-portal-strings");
+const { getLogger } = require("../../lib/logging/logger");
 
 module.exports = cds.service.impl(async function () {
 
     const  erp = cds.connect.to('ZDEALER_PORTAL_SRV');
+    const portalLogger = getLogger(STRING.LOG_MODULES.ZDEALER_PORTAL);
 
-    this.on("getLoggedInUserCustomerId", async (req) => {
+    function rejectCustomerLookup(req, status, message, reason) {
+        portalLogger.warn(STRING.LOG_MESSAGES.REQUEST_REJECTED, {
+            event: STRING.LOG_EVENTS.REQUEST_REJECTED,
+            operation: req.event || null,
+            outcome: STRING.LOG_OUTCOMES.DENIED,
+            reason,
+            status,
+            userId: req.user?.id || null,
+        });
+
+        return req.reject(status, message);
+    }
+
+    this.on(STRING.EVENTS.GET_LOGGED_IN_USER_CUSTOMER_ID, async (req) => {
         const email = String(getJwtClaims(req.user).email ?? "").trim();
         if (!email) {
-            return req.reject(401, "Authenticated token does not contain an email");
+            return rejectCustomerLookup(
+                req,
+                401,
+                STRING.ERRORS.TOKEN_EMAIL_REQUIRED,
+                STRING.LOG_REASONS.TOKEN_EMAIL_REQUIRED,
+            );
         }
 
         const atIndex = email.indexOf("@");
         const emailUsername =
             atIndex > 0 ? email.slice(0, atIndex).toUpperCase() : "";
         if (!emailUsername) {
-            return req.reject(400, "Authenticated token email is invalid");
+            return rejectCustomerLookup(
+                req,
+                400,
+                STRING.ERRORS.TOKEN_EMAIL_INVALID,
+                STRING.LOG_REASONS.TOKEN_EMAIL_INVALID,
+            );
         }
         if (emailUsername.length > 19) {
-            return req.reject(400, "Authenticated token email username is too long");
+            return rejectCustomerLookup(
+                req,
+                400,
+                STRING.ERRORS.TOKEN_EMAIL_USERNAME_TOO_LONG,
+                STRING.LOG_REASONS.TOKEN_EMAIL_USERNAME_TOO_LONG,
+            );
         }
 
         const erpService = await erp;
@@ -46,10 +77,20 @@ module.exports = cds.service.impl(async function () {
         ];
 
         if (customerIds.length === 0) {
-            return req.reject(404, "Customer ID was not found for the logged-in user");
+            return rejectCustomerLookup(
+                req,
+                404,
+                STRING.ERRORS.CUSTOMER_ID_NOT_FOUND,
+                STRING.LOG_REASONS.CUSTOMER_ID_NOT_FOUND,
+            );
         }
         if (customerIds.length > 1) {
-            return req.reject(409, "Multiple customer IDs were found for the logged-in user");
+            return rejectCustomerLookup(
+                req,
+                409,
+                STRING.ERRORS.MULTIPLE_CUSTOMER_IDS_FOUND,
+                STRING.LOG_REASONS.MULTIPLE_CUSTOMER_IDS_FOUND,
+            );
         }
 
         return { customerId: customerIds[0] };
@@ -106,7 +147,8 @@ module.exports = cds.service.impl(async function () {
             "OrderPatnerSet",
             "Claim_ScreenSet",
             "Sim_cond_dataSet",
-            "Comp_statusSet"
+            "Comp_statusSet",
+            "Material_sheet_invSet"
         ],
         async (req) => {
             return (await erp).run(req.query);

@@ -2,6 +2,13 @@ using itc.migration as db from '../../../db/codelists';
 
 service CodeListService  {
 
+    type PackingTypeOption {
+        code        : String(50);
+        description : String(255);
+    }
+
+    function getPackingTypesByMaterialCode(materialCode : String(40)) returns array of PackingTypeOption;
+
     @readonly entity Coasts       as projection on db.Coasts;
     @readonly entity Coret        as projection on db.Coret;
     @readonly entity PackingType  as projection on db.PackingType;

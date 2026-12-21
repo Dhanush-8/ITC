@@ -86,15 +86,16 @@
 <Property Name="Sales_Doc" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Sales_Doc_Type" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="PO_Number" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="Plant" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+<Property Name="Plant" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
 <Property Name="Item_num" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Paper_machine" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="SO_Doc_Date" Type="Edm.DateTime" Nullable="false" Precision="0" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="Customer_Desc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Consignee_name" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="PO_Date" Type="Edm.DateTime" Precision="0" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Material_no" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Material_desc" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Consignee" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
 <NavigationProperty Name="HDRTOITMNAV" Relationship="ZDEALER_PORTAL_SRV.Hdr_To_Itm" FromRole="FromRole_Hdr_To_Itm" ToRole="ToRole_Hdr_To_Itm"/>
 </EntityType>
 <EntityType Name="Sal_Ord_Item" sap:content-version="1">
@@ -203,10 +204,10 @@
 <Property Name="RefDoc" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Reference doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="RefDocCa" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Prec.doc.categ." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="SepaMandateId" Type="Edm.String" Nullable="false" MaxLength="35" sap:label="Mandate Ref." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<NavigationProperty Name="SimulateHdrtocondNav" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtocond" FromRole="FromRole_SimulateHdrtocond" ToRole="ToRole_SimulateHdrtocond"/>
 <NavigationProperty Name="SimulateHdrtoItemNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoItem" FromRole="FromRole_SimulateHdrtoItem" ToRole="ToRole_SimulateHdrtoItem"/>
 <NavigationProperty Name="SimulateHdrtoPatnrNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoPatnr" FromRole="FromRole_SimulateHdrtoPatnr" ToRole="ToRole_SimulateHdrtoPatnr"/>
 <NavigationProperty Name="SimulateHdrtoconditionNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtocondition" FromRole="FromRole_SimulateHdrtocondition" ToRole="ToRole_SimulateHdrtocondition"/>
-<NavigationProperty Name="SimulateHdrtocondNav" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtocond" FromRole="FromRole_SimulateHdrtocond" ToRole="ToRole_SimulateHdrtocond"/>
 </EntityType>
 <EntityType Name="Bapi_ret" sap:content-version="1">
 <Key>
@@ -428,12 +429,12 @@
 <Property Name="BusiArea" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Business area" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="InvoiceLoc" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="invoice location" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Consignee" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Consignee" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="DueDateFrom" Type="Edm.DateTime" Nullable="false" Precision="8" sap:label="Due date from" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="DueDateTo" Type="Edm.DateTime" Nullable="false" Precision="8" sap:label="Due date to" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DueDateFrom" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Due date from" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DueDateTo" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Due date to" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="InvoiceNo" Type="Edm.String" Nullable="false" MaxLength="16" sap:label="Invioice no" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Product" Type="Edm.String" Nullable="false" MaxLength="18" sap:label="Material no" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="DocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Document no" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-<Property Name="DocDate" Type="Edm.DateTime" Nullable="false" Precision="8" sap:label="Doc date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocDate" Type="Edm.String" Nullable="false" MaxLength="8" sap:label="Doc date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="STaxType" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Saletax type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Do" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Delivery" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Item" Type="Edm.String" Nullable="false" MaxLength="6" sap:label="Delivery item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -461,6 +462,29 @@
 </Key>
 <Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="Complaint_no" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="Test_Certificate" sap:content-version="1">
+<Key>
+<PropertyRef Name="Bill_Doc"/>
+</Key>
+<Property Name="Bill_Doc" Type="Edm.String" Nullable="false" MaxLength="10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Customer_Id" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="Material_sheet_inv" sap:content-version="1">
+<Key>
+<PropertyRef Name="Material"/>
+</Key>
+<Property Name="Material" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Plant" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="GRADE" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="GSM" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PACK_TYPE" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="INN_DIA" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OUT_DIA" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="WIDTH" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="LENGTH" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ORD_QTY" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="KUNNR" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 </EntityType>
 <Association Name="HeaderToItem" sap:content-version="1">
 <End Type="ZDEALER_PORTAL_SRV.SO_Header" Multiplicity="1" Role="FromRole_HeaderToItem"/>
@@ -556,6 +580,8 @@
 <EntitySet Name="Sim_cond_dataSet" EntityType="ZDEALER_PORTAL_SRV.Sim_cond_data" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Delivery_AddSet" EntityType="ZDEALER_PORTAL_SRV.Delivery_Add" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Comp_statusSet" EntityType="ZDEALER_PORTAL_SRV.Comp_status" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="Test_CertificateSet" EntityType="ZDEALER_PORTAL_SRV.Test_Certificate" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="Material_sheet_invSet" EntityType="ZDEALER_PORTAL_SRV.Material_sheet_inv" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <AssociationSet Name="SimulateHdrtocondSet" Association="ZDEALER_PORTAL_SRV.SimulateHdrtocond" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
 <End EntitySet="Simulate_ord_headSet" Role="FromRole_SimulateHdrtocond"/>
 <End EntitySet="Sim_cond_dataSet" Role="ToRole_SimulateHdrtocond"/>

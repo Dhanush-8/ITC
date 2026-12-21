@@ -51,4 +51,6 @@ service zdealerportalService {
     entity Sim_cond_dataSet as projection on erp.Sim_cond_dataSet;
 
     entity Comp_statusSet as projection on erp.Comp_statusSet;
+
+    entity Material_sheet_invSet as projection on erp.Material_sheet_invSet;
 }

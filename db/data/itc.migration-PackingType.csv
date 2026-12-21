@@ -1,5 +1,7 @@
 code,description
 SH,Sheet
+SB,Sheet on Bundle
+SP,Sheet on Pallet
 BO,Bobbin
 MON,Monsoon packing
 BDL,Bundle Packing

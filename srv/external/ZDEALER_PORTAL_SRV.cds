@@ -1,4 +1,4 @@
-/* checksum : 9ac6833e50ed641c6362c410b52c1272 */
+/* checksum : f65fbc0fbbfd6168b5c646d04afb0dc8 */
 @cds.external : true
 @m.IsDefaultEntityContainer : 'true'
 @sap.supported.formats : 'atom json xlsx'
@@ -286,12 +286,10 @@ service ZDEALER_PORTAL_SRV {
     @sap.creatable : 'false'
     @sap.updatable : 'false'
     @sap.sortable : 'false'
-    @sap.filterable : 'false'
     Customer_Id : String not null;
     @sap.creatable : 'false'
     @sap.updatable : 'false'
     @sap.sortable : 'false'
-    @sap.filterable : 'false'
     Plant : String not null;
     @sap.creatable : 'false'
     @sap.updatable : 'false'
@@ -313,7 +311,7 @@ service ZDEALER_PORTAL_SRV {
     @sap.updatable : 'false'
     @sap.sortable : 'false'
     @sap.filterable : 'false'
-    Customer_Desc : String not null;
+    Consignee_name : String not null;
     @odata.Type : 'Edm.DateTime'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
@@ -330,6 +328,10 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     Material_desc : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    Consignee : String(10) not null;
     HDRTOITMNAV : Association to many Sal_Ord_ItemSet {  };
   };
 
@@ -923,10 +925,10 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     SepaMandateId : String(35) not null;
+    SimulateHdrtocondNav : Association to many Sim_cond_dataSet {  };
     SimulateHdrtoItemNAV : Association to many OrderItemdataSet {  };
     SimulateHdrtoPatnrNAV : Association to many OrderPatnerSet {  };
     SimulateHdrtoconditionNAV : Association to many Simulate_ord_condition_exSet {  };
-    SimulateHdrtocondNav : Association to many Sim_cond_dataSet {  };
   };
 
   @cds.external : true
@@ -2179,22 +2181,18 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     Consignee : String(20) not null;
-    @odata.Type : 'Edm.DateTime'
-    @odata.Precision : 8
     @sap.label : 'Due date from'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
     @sap.sortable : 'false'
     @sap.filterable : 'false'
-    DueDateFrom : Timestamp not null;
-    @odata.Type : 'Edm.DateTime'
-    @odata.Precision : 8
+    DueDateFrom : String(8) not null;
     @sap.label : 'Due date to'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
     @sap.sortable : 'false'
     @sap.filterable : 'false'
-    DueDateTo : Timestamp not null;
+    DueDateTo : String(8) not null;
     @sap.label : 'Invioice no'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
@@ -2213,14 +2211,12 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     DocNo : String(10) not null;
-    @odata.Type : 'Edm.DateTime'
-    @odata.Precision : 8
     @sap.label : 'Doc date'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
     @sap.sortable : 'false'
     @sap.filterable : 'false'
-    DocDate : Timestamp not null;
+    DocDate : String(8) not null;
     @sap.label : 'Saletax type'
     @sap.creatable : 'false'
     @sap.updatable : 'false'
@@ -2317,6 +2313,93 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     Complaint_no : String(10) not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity Test_CertificateSet {
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key Bill_Doc : String(10) not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Customer_Id : String not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity Material_sheet_invSet {
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key Material : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Plant : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    GRADE : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    GSM : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PACK_TYPE : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    INN_DIA : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OUT_DIA : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    WIDTH : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    LENGTH : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ORD_QTY : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    KUNNR : String not null;
   };
 };
 
