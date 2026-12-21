@@ -3,6 +3,97 @@
 @password=
 
 
+### searchClaimInvoices (new claim, step 1)
+# @name searchClaimInvoices
+POST {{server}}/odata/v4/finance/searchClaimInvoices
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "criteria": {
+    "customer": "42",
+    "claimType": "02",
+    "subClaimType": "01",
+    "businessArea": "Bhadrachalam",
+    "docDateFrom": "2024-11-06",
+    "docDateTo": "2025-11-06",
+    "invoiceNumbers": ["900113445", "900113446", "900113461"],
+    "gstInvoiceNumbers": ["1111224", "1111225", "1111226"],
+    "inProcessClaims": false
+  }
+}
+
+
+### submitClaim (new claim, step 2)
+# @name submitClaim
+POST {{server}}/odata/v4/finance/submitClaim
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "claim": {
+    "customer": "42",
+    "claimType": "02",
+    "subClaimType": "01",
+    "businessArea": "Bhadrachalam",
+    "debitNoteNo": "DN-0001",
+    "debitNoteDate": "2026-12-18",
+    "debitNoteAmount": 1000,
+    "debitNoteAmountGst": 180,
+    "remarks": "Damaged rolls received",
+    "items": [
+      {
+        "businessArea": "Bhadrachalam",
+        "invoicingLocation": "ITC Limited-PSPD-BCM",
+        "invoiceNo": "900113486",
+        "gstInvoiceNo": "1111227",
+        "deliveryNo": "80174190",
+        "itemNo": "000010",
+        "invoiceDate": "2025-09-18",
+        "invoiceAmount": 122291,
+        "invoiceQty": 0.1,
+        "claimHistory": 0,
+        "product": "SARTM0210",
+        "claimQty": 0.1,
+        "claimBasis": "LumpSum",
+        "amount": 1000,
+        "consignee": "42",
+        "crmRefNo": "",
+        "cenvat": false,
+        "otherCharges": 0,
+        "claimValue": 1000
+      }
+    ]
+  }
+}
+
+
+### Claim attachment (max 3), use the ID returned by submitClaim
+# @name ClaimDocuments_POST
+POST {{server}}/odata/v4/finance/ClaimDocuments
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "claim_ID": "{{submitClaim.response.body.ID}}",
+  "fileName": "debit-note.pdf",
+  "mediaType": "application/pdf"
+}
+
+
+### Claim attachment content
+PUT {{server}}/odata/v4/finance/ClaimDocuments({{ClaimDocuments_POST.response.body.ID}})/content
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/pdf
+
+< ./sample.pdf
+
+
+### Submitted claims with items and attachments
+GET {{server}}/odata/v4/finance/Claims?$expand=items,documents&$orderby=createdAt desc
+Authorization: Basic {{username}}:{{password}}
+
+
 ### getPayments
 # @name getPayments_GET
 GET {{server}}/odata/v4/finance/getPayments()

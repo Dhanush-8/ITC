@@ -17,12 +17,85 @@ type ClaimRow : {
     status        : String(30);
 };
 
-type ClaimPortalStatus : {
-    locked        : Boolean;
-    flagID        : UUID;
-    startDateTime : Timestamp;
-    endDateTime   : Timestamp;
-    remarks       : String(500);
+type ClaimInvoiceSearch : {
+    customer          : String(255);
+    claimType         : String(2);
+    subClaimType      : String(2);
+    businessArea      : String(50);
+    consignee         : String(50);
+    docDateFrom       : Date;
+    docDateTo         : Date;
+    invoiceNumbers    : array of String(30);
+    gstInvoiceNumbers : array of String(30);
+    invoicingLocation : String(100);
+    product           : String(40);
+    inProcessClaims   : Boolean;
+};
+
+type ClaimInvoiceRow : {
+    businessArea      : String(50);
+    invoicingLocation : String(100);
+    docNo             : String(30);
+    deliveryNo        : String(30);
+    itemNo            : String(10);
+    complaintRefNo    : String(50);
+    docDate           : Date;
+    paymentStatus     : String(20);
+    consignee         : String(50);
+    product           : String(40);
+    staxType          : String(10);
+    claimStatus       : String(50);
+    relaunch          : Boolean;
+    recentRejected    : Boolean;
+    gstInvoiceNo      : String(30);
+    invAmount         : Decimal(15,2);
+    invQty            : Decimal(13,3);
+    claimHistory      : Decimal(13,3);
+    claimQty          : Decimal(13,3);
+    claimBasis        : String(30);
+    crmRefNo          : String(50);
+};
+
+type ClaimItemInput : {
+    businessArea      : String(50);
+    invoicingLocation : String(100);
+    invoiceNo         : String(30);
+    gstInvoiceNo      : String(30);
+    deliveryNo        : String(30);
+    itemNo            : String(10);
+    invoiceDate       : Date;
+    invoiceAmount     : Decimal(15,2);
+    invoiceQty        : Decimal(13,3);
+    claimHistory      : Decimal(13,3);
+    product           : String(40);
+    claimQty          : Decimal(13,3);
+    claimBasis        : String(30);
+    amount            : Decimal(15,2);
+    consignee         : String(50);
+    crmRefNo          : String(50);
+    cenvat            : Boolean;
+    otherCharges      : Decimal(15,2);
+    claimValue        : Decimal(15,2);
+};
+
+type ClaimInput : {
+    customer           : String(255);
+    claimType          : String(2);
+    subClaimType       : String(2);
+    businessArea       : String(50);
+    debitNoteNo        : String(30);
+    debitNoteDate      : Date;
+    debitNoteAmount    : Decimal(15,2);
+    debitNoteAmountGst : Decimal(15,2);
+    remarks            : String(1000);
+    items              : array of ClaimItemInput;
+};
+
+type SubmitClaimResult : {
+    ID          : UUID;
+    claimNo     : String(30);
+    status      : db.ClaimStatus;
+    totalAmount : Decimal(15,2);
 };
 
 extend service FinanceService with {
@@ -33,17 +106,20 @@ extend service FinanceService with {
     @readonly
     entity SubClaimTypes as projection on db.SubClaimTypes where active = true;
 
-    entity ClaimFlags    as projection on db.ClaimFlags {
-        *,
-        virtual null as status : db.ClaimFlagStatus
-    } actions {
-        action cancel() returns ClaimFlags;
-    };
-
     function getClaims()            returns array of ClaimRow;
 
     function getClaim(ID : UUID)    returns ClaimRow;
 
-    function getClaimPortalStatus() returns ClaimPortalStatus;
+    @readonly
+    entity Claims         as projection on db.Claims;
+
+    @readonly
+    entity ClaimItems     as projection on db.ClaimItems;
+
+    entity ClaimDocuments as projection on db.ClaimDocuments;
+
+    action searchClaimInvoices(criteria : ClaimInvoiceSearch) returns array of ClaimInvoiceRow;
+
+    action submitClaim(claim : ClaimInput)                     returns SubmitClaimResult;
 
 };

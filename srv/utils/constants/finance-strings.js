@@ -4,6 +4,111 @@
 const EVENTS = Object.freeze({
     GET_PAYMENTS: "getPayments",
     GET_PAYMENT: "getPayment",
+    SEARCH_CLAIM_INVOICES: "searchClaimInvoices",
+    SUBMIT_CLAIM: "submitClaim",
+});
+
+const ENTITIES = Object.freeze({
+    CLAIMS: "itc.finance.Claims",
+    SUB_CLAIM_TYPES: "itc.finance.SubClaimTypes",
+    CLAIM_DOCUMENTS: "itc.finance.ClaimDocuments",
+    CLAIM_DOCUMENTS_PROJECTION: "ClaimDocuments",
+});
+
+const SERVICES = Object.freeze({
+    PORTAL_LOCK: "PortalLockService",
+});
+
+const CLAIM_DEFAULTS = Object.freeze({
+    NUMBER_PREFIX: "CLM",
+    NUMBER_LENGTH: 6,
+    STATUS: "Pending",
+    MAX_DOCUMENTS: 3,
+});
+
+const CLAIM_REQUIRED_FIELDS = Object.freeze({
+    customer: "Customer",
+    claimType: "Claim type",
+    subClaimType: "Sub claim type",
+    businessArea: "Business area",
+});
+
+const CLAIM_ERRORS = Object.freeze({
+    CLAIMS_LOCKED: (until) => ({
+        code: "CLAIM_SUBMISSION_LOCKED",
+        message: `Claim submission is locked until ${until}`,
+        status: 423,
+    }),
+    FIELD_REQUIRED: (label) => ({
+        code: "CLAIM_FIELD_REQUIRED",
+        message: `${label} is required`,
+        status: 400,
+    }),
+    INVALID_SUB_CLAIM_TYPE: (subClaimType, claimType) => ({
+        code: "CLAIM_INVALID_SUB_CLAIM_TYPE",
+        message: `Sub claim type '${subClaimType}' is not valid for claim type '${claimType}'`,
+        status: 400,
+    }),
+    INVOICE_NUMBER_REQUIRED: {
+        code: "CLAIM_INVOICE_NUMBER_REQUIRED",
+        message: "Enter at least one invoice number or GST invoice number",
+        status: 400,
+    },
+    INVALID_DATE_RANGE: {
+        code: "CLAIM_INVALID_DATE_RANGE",
+        message: "Doc date from cannot be after doc date to",
+        status: 400,
+    },
+    NEGATIVE_AMOUNT: (field) => ({
+        code: "CLAIM_NEGATIVE_AMOUNT",
+        message: `${field} cannot be negative`,
+        status: 400,
+    }),
+    ITEMS_REQUIRED: {
+        code: "CLAIM_ITEMS_REQUIRED",
+        message: "Select at least one invoice item",
+        status: 400,
+    },
+    ITEM_INVOICE_NO_REQUIRED: (line) => ({
+        code: "CLAIM_ITEM_INVOICE_NO_REQUIRED",
+        message: `Item ${line}: invoice number is required`,
+        status: 400,
+    }),
+    ITEM_NO_REQUIRED: (line) => ({
+        code: "CLAIM_ITEM_NO_REQUIRED",
+        message: `Item ${line}: item number is required`,
+        status: 400,
+    }),
+    ITEM_CLAIM_VALUE_INVALID: (line) => ({
+        code: "CLAIM_ITEM_CLAIM_VALUE_INVALID",
+        message: `Item ${line}: claim value must be greater than 0`,
+        status: 400,
+    }),
+    ITEM_NEGATIVE_VALUE: (line, field) => ({
+        code: "CLAIM_ITEM_NEGATIVE_VALUE",
+        message: `Item ${line}: ${field} cannot be negative`,
+        status: 400,
+    }),
+    ITEM_DUPLICATE: (invoiceNo, itemNo) => ({
+        code: "CLAIM_ITEM_DUPLICATE",
+        message: `Invoice ${invoiceNo} item ${itemNo} is selected more than once`,
+        status: 400,
+    }),
+    CLAIM_ID_REQUIRED: {
+        code: "CLAIM_ID_REQUIRED",
+        message: "claim_ID is required",
+        status: 400,
+    },
+    CLAIM_NOT_FOUND: (claimID) => ({
+        code: "CLAIM_NOT_FOUND",
+        message: `Claim ${claimID} not found`,
+        status: 404,
+    }),
+    MAX_DOCUMENTS_EXCEEDED: (max) => ({
+        code: "CLAIM_MAX_DOCUMENTS_EXCEEDED",
+        message: `A claim can have at most ${max} attachments`,
+        status: 400,
+    }),
 });
 
 const LOG_CATEGORY = "itc-finance";
@@ -106,6 +211,11 @@ const RESPONSE_DEFAULTS = Object.freeze({
 
 module.exports = Object.freeze({
     EVENTS,
+    ENTITIES,
+    SERVICES,
+    CLAIM_DEFAULTS,
+    CLAIM_REQUIRED_FIELDS,
+    CLAIM_ERRORS,
     LOG_CATEGORY,
     LOG_MESSAGES,
     ERRORS,

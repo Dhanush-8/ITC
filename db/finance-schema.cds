@@ -86,20 +86,58 @@ entity PaymentDocuments : cuid, managed {
     content      : LargeBinary @Core.MediaType: mediaType;
 }
 
-// -----------------------------------------------------
-// Claim Flags
-// -----------------------------------------------------
-
-type ClaimFlagStatus : String(20) enum {
-    SCHEDULED = 'Scheduled';
-    ACTIVE    = 'Active';
-    EXPIRED   = 'Expired';
-    CANCELLED = 'Cancelled';
+type ClaimStatus : String(20) enum {
+    PENDING  = 'Pending';
+    APPROVED = 'Approved';
+    REJECTED = 'Rejected';
 }
 
-entity ClaimFlags : cuid, managed {
-    startDateTime : Timestamp not null;
-    endDateTime   : Timestamp not null;
-    remarks       : String(500) not null;
-    cancelled     : Boolean default false;
+entity Claims : cuid, managed {
+    claimNo            : String(30);
+    customer           : String(255) not null;
+    claimType          : Association to one ClaimTypes not null;
+    subClaimType       : String(2) not null;
+    businessArea       : String(50) not null;
+    submittedOn        : Date;
+    totalAmount        : Decimal(15, 2) not null;
+    currency           : String(5) default 'INR';
+    status             : ClaimStatus not null default 'Pending';
+    debitNoteNo        : String(30);
+    debitNoteDate      : Date;
+    debitNoteAmount    : Decimal(15, 2);
+    debitNoteAmountGst : Decimal(15, 2);
+    remarks            : String(1000);
+    items              : Composition of many ClaimItems on items.claim = $self;
+    documents          : Composition of many ClaimDocuments on documents.claim = $self;
+}
+
+entity ClaimItems : cuid {
+    claim             : Association to one Claims not null;
+    businessArea      : String(50);
+    invoicingLocation : String(100);
+    invoiceNo         : String(30) not null;
+    gstInvoiceNo      : String(30);
+    deliveryNo        : String(30);
+    itemNo            : String(10) not null;
+    invoiceDate       : Date;
+    invoiceAmount     : Decimal(15, 2);
+    invoiceQty        : Decimal(13, 3);
+    claimHistory      : Decimal(13, 3);
+    product           : String(40);
+    claimQty          : Decimal(13, 3);
+    claimBasis        : String(30);
+    amount            : Decimal(15, 2);
+    consignee         : String(50);
+    crmRefNo          : String(50);
+    cenvat            : Boolean default false;
+    otherCharges      : Decimal(15, 2) default 0;
+    claimValue        : Decimal(15, 2) not null;
+}
+
+entity ClaimDocuments : cuid, managed {
+    claim     : Association to one Claims not null;
+    fileName  : String(255) not null;
+    mediaType : String(100);
+    size      : Integer;
+    content   : LargeBinary @Core.MediaType: mediaType;
 }

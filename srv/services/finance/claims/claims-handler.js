@@ -1,8 +1,8 @@
 const claims = require("../../../mock/claims");
-const claimFlags = require("./claim-flags");
+const claimSubmission = require("./claim-submission");
 
 const register = (srv) => {
-  claimFlags.register(srv, srv.entities.ClaimFlags);
+  claimSubmission.register(srv);
 
   srv.on("getClaims", () => claims.list());
 

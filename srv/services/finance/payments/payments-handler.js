@@ -149,24 +149,21 @@ function buildPaymentQuery(Payments, filters) {
         });
     }
 
-    const query = SELECT.from(Payments).columns(
-        "*",
-        {
-            ref: ["paymentType"],
-            expand: ["code", "description"],
-        },
-        {
-            ref: ["documents"],
-            expand: [
-                "ID",
-                "fileName",
-                "documentType",
-                "mediaType",
-                "fileSize",
-                "createdAt",
-            ],
-        }
-    );
+    const query = SELECT.from(Payments).columns((p) => {
+        p("*");
+        p.paymentType((t) => {
+            t.code;
+            t.description;
+        });
+        p.documents((d) => {
+            d.ID;
+            d.fileName;
+            d.documentType;
+            d.mediaType;
+            d.fileSize;
+            d.createdAt;
+        });
+    });
 
     // All supplied database filters use AND logic.
     if (conditions.length > 0) {
@@ -300,11 +297,7 @@ const register = (srv) => {
                 }
             );
 
-            return req.reject(
-                ERRORS.DATABASE_QUERY_FAILED.status,
-                ERRORS.DATABASE_QUERY_FAILED.code,
-                ERRORS.DATABASE_QUERY_FAILED.message
-            );
+            return req.reject(ERRORS.DATABASE_QUERY_FAILED);
         }
 
         // Step 2: Fetch statuses from ABAP
@@ -340,11 +333,7 @@ const register = (srv) => {
                 }
             );
 
-            return req.reject(
-                ERRORS.ABAP_CALL_FAILED.status,
-                ERRORS.ABAP_CALL_FAILED.code,
-                ERRORS.ABAP_CALL_FAILED.message
-            );
+            return req.reject(ERRORS.ABAP_CALL_FAILED);
         }
 
         // Step 3: Map database records and ABAP statuses
@@ -381,11 +370,7 @@ const register = (srv) => {
         const { ID } = req.data || {};
 
         if (!ID) {
-            return req.reject(
-                ERRORS.INVALID_PAYMENT_ID.status,
-                ERRORS.INVALID_PAYMENT_ID.code,
-                ERRORS.INVALID_PAYMENT_ID.message
-            );
+            return req.reject(ERRORS.INVALID_PAYMENT_ID);
         }
 
         logInfo(LOG_MESSAGES.GET_PAYMENT_STARTED);
@@ -409,21 +394,13 @@ const register = (srv) => {
                 }
             );
 
-            return req.reject(
-                ERRORS.DATABASE_QUERY_FAILED.status,
-                ERRORS.DATABASE_QUERY_FAILED.code,
-                ERRORS.DATABASE_QUERY_FAILED.message
-            );
+            return req.reject(ERRORS.DATABASE_QUERY_FAILED);
         }
 
         if (!payment) {
             logWarn(LOG_MESSAGES.PAYMENT_NOT_FOUND);
 
-            return req.reject(
-                ERRORS.PAYMENT_NOT_FOUND.status,
-                ERRORS.PAYMENT_NOT_FOUND.code,
-                ERRORS.PAYMENT_NOT_FOUND.message
-            );
+            return req.reject(ERRORS.PAYMENT_NOT_FOUND);
         }
 
         logInfo(LOG_MESSAGES.GET_PAYMENT_DB_SUCCESS);
@@ -457,11 +434,7 @@ const register = (srv) => {
                 }
             );
 
-            return req.reject(
-                ERRORS.ABAP_CALL_FAILED.status,
-                ERRORS.ABAP_CALL_FAILED.code,
-                ERRORS.ABAP_CALL_FAILED.message
-            );
+            return req.reject(ERRORS.ABAP_CALL_FAILED);
         }
 
         // Step 3: Map response
