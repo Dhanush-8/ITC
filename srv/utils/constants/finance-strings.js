@@ -17,6 +17,30 @@ const ENTITIES = Object.freeze({
 
 const SERVICES = Object.freeze({
     PORTAL_LOCK: "PortalLockService",
+    ERP: "ZDEALER_PORTAL_SRV",
+});
+
+const ERP_CLAIM_SCREEN = Object.freeze({
+    PATH: "Claim_ScreenSet",
+    FILTERS: Object.freeze({
+        customer: "CustomerID",
+        claimType: "ClaimType",
+        subClaimType: "SubClaimType",
+        businessArea: "BusiArea",
+        invoicingLocation: "InvoiceLoc",
+        docDateFrom: "DueDateFrom",
+        docDateTo: "DueDateTo",
+    }),
+    DATE_FIELDS: Object.freeze(["docDateFrom", "docDateTo"]),
+});
+
+const CLAIM_SEARCH_REQUIRED_FIELDS = Object.freeze({
+    customer: "Customer",
+    claimType: "Claim type",
+    subClaimType: "Sub claim type",
+    businessArea: "Business area",
+    docDateFrom: "Doc date from",
+    docDateTo: "Doc date to",
 });
 
 const CLAIM_DEFAULTS = Object.freeze({
@@ -49,10 +73,10 @@ const CLAIM_ERRORS = Object.freeze({
         message: `Sub claim type '${subClaimType}' is not valid for claim type '${claimType}'`,
         status: 400,
     }),
-    INVOICE_NUMBER_REQUIRED: {
-        code: "CLAIM_INVOICE_NUMBER_REQUIRED",
-        message: "Enter at least one invoice number or GST invoice number",
-        status: 400,
+    ERP_SEARCH_FAILED: {
+        code: "CLAIM_ERP_SEARCH_FAILED",
+        message: "Unable to fetch claim invoices from ERP",
+        status: 502,
     },
     INVALID_DATE_RANGE: {
         code: "CLAIM_INVALID_DATE_RANGE",
@@ -213,6 +237,8 @@ module.exports = Object.freeze({
     EVENTS,
     ENTITIES,
     SERVICES,
+    ERP_CLAIM_SCREEN,
+    CLAIM_SEARCH_REQUIRED_FIELDS,
     CLAIM_DEFAULTS,
     CLAIM_REQUIRED_FIELDS,
     CLAIM_ERRORS,

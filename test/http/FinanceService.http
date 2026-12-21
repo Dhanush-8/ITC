@@ -12,13 +12,12 @@ Content-Type: application/json
 {
   "criteria": {
     "customer": "42",
-    "claimType": "02",
-    "subClaimType": "01",
-    "businessArea": "Bhadrachalam",
-    "docDateFrom": "2024-11-06",
-    "docDateTo": "2025-11-06",
-    "invoiceNumbers": ["900113445", "900113446", "900113461"],
-    "gstInvoiceNumbers": ["1111224", "1111225", "1111226"],
+    "claimType": "01",
+    "subClaimType": "02",
+    "businessArea": "2000",
+    "invoicingLocation": "2000",
+    "docDateFrom": "2025-12-18",
+    "docDateTo": "2026-12-18",
     "inProcessClaims": false
   }
 }

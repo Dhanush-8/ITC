@@ -1,7 +1,7 @@
 "use strict";
 
 const cds = require("@sap/cds");
-const claimInvoices = require("../../../mock/claim-invoices");
+const claimInvoicesErp = require("./claim-invoices-erp");
 const { assertClaimsOpen } = require("./claim-lock");
 const { fail } = require("../common/errors");
 const {
@@ -9,10 +9,13 @@ const {
     ENTITIES,
     CLAIM_DEFAULTS,
     CLAIM_REQUIRED_FIELDS,
+    CLAIM_SEARCH_REQUIRED_FIELDS,
     CLAIM_ERRORS,
+    LOG_CATEGORY,
 } = require("../../../utils/constants/finance-strings");
 
 const { SELECT, INSERT } = cds.ql;
+const log = cds.log(LOG_CATEGORY);
 
 const amountOf = (v) => (v === undefined || v === null || v === "" ? 0 : Number(v));
 
@@ -30,8 +33,8 @@ const nextClaimNo = async (db) => {
     return prefix + String(next).padStart(CLAIM_DEFAULTS.NUMBER_LENGTH, "0");
 };
 
-const checkRequired = (req, data, prefix) => {
-    for (const [field, label] of Object.entries(CLAIM_REQUIRED_FIELDS)) {
+const checkRequired = (req, data, prefix, fields = CLAIM_REQUIRED_FIELDS) => {
+    for (const [field, label] of Object.entries(fields)) {
         if (blank(data[field])) fail(req, CLAIM_ERRORS.FIELD_REQUIRED(label), `${prefix}/${field}`);
     }
 };
@@ -44,10 +47,7 @@ const checkClaimType = async (req, claimType, subClaimType, target) => {
 };
 
 const validateSearch = async (req, c) => {
-    checkRequired(req, c, "criteria");
-    if (!(c.invoiceNumbers || []).length && !(c.gstInvoiceNumbers || []).length) {
-        fail(req, CLAIM_ERRORS.INVOICE_NUMBER_REQUIRED, "criteria/invoiceNumbers");
-    }
+    checkRequired(req, c, "criteria", CLAIM_SEARCH_REQUIRED_FIELDS);
     if (c.docDateFrom && c.docDateTo && c.docDateFrom > c.docDateTo) {
         fail(req, CLAIM_ERRORS.INVALID_DATE_RANGE, "criteria/docDateFrom");
     }
@@ -115,7 +115,12 @@ const register = (srv) => {
         const c = req.data.criteria || {};
         await validateSearch(req, c);
         if (req.errors) return;
-        return claimInvoices.search(c);
+        try {
+            return await claimInvoicesErp.search(c);
+        } catch (error) {
+            log.error(CLAIM_ERRORS.ERP_SEARCH_FAILED.message, { error: error?.message, reason: error?.reason?.message });
+            return fail(req, CLAIM_ERRORS.ERP_SEARCH_FAILED);
+        }
     });
 
     srv.on(EVENTS.SUBMIT_CLAIM, async (req) => {
