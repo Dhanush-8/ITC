@@ -32,10 +32,71 @@ async function createStockLotUploadTemplate() {
   const worksheet = workbook.addWorksheet("Stock Lot Upload");
 
   worksheet.addRow(STOCK_LOT_UPLOAD_HEADERS);
-  worksheet.getRow(1).font = { bold: true };
+  worksheet.views = [{ state: "frozen", ySplit: 1, topLeftCell: "A2" }];
+
+  const mandatoryHeaders = new Set([
+    "sloc",
+    "order id",
+    "item",
+    "mat_no",
+    "Age",
+  ]);
+
+  const headerRow = worksheet.getRow(1);
+  headerRow.height = 28;
+  headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  headerRow.alignment = { vertical: "middle", wrapText: true };
+
   STOCK_LOT_UPLOAD_HEADERS.forEach((header, index) => {
-    worksheet.getColumn(index + 1).width = Math.max(12, header.length + 2);
+    const column = worksheet.getColumn(index + 1);
+    column.width = Math.max(12, header.length + 2);
+
+    const headerCell = headerRow.getCell(index + 1);
+    headerCell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: {
+        argb: mandatoryHeaders.has(header)
+          ? "FFC00000"
+          : "FF4472C4",
+      },
+    };
+    headerCell.border = {
+      top: { style: "thin", color: { argb: "FF808080" } },
+      left: { style: "thin", color: { argb: "FF808080" } },
+      bottom: { style: "thin", color: { argb: "FF808080" } },
+      right: { style: "thin", color: { argb: "FF808080" } },
+    };
+
+    if (mandatoryHeaders.has(header)) {
+      headerCell.comment = {
+        text: "Mandatory field",
+        author: "ITC Dealer Portal",
+      };
+    }
+
+    headerCell.protection = { locked: true };
   });
+
+  for (let rowNumber = 2; rowNumber <= 1000; rowNumber += 1) {
+    for (let columnNumber = 1; columnNumber <= STOCK_LOT_UPLOAD_HEADERS.length; columnNumber += 1) {
+      worksheet.getCell(rowNumber, columnNumber).protection = {
+        locked: false,
+      };
+    }
+  }
+
+  await worksheet.protect("StockLotUpload", {
+    selectLockedCells: false,
+    selectUnlockedCells: true,
+    formatRows: false,
+    formatColumns: false,
+  });
+
+  worksheet.autoFilter = {
+    from: "A1",
+    to: `${worksheet.getColumn(STOCK_LOT_UPLOAD_HEADERS.length).letter}1`,
+  };
 
   return workbook.xlsx.writeBuffer();
 }

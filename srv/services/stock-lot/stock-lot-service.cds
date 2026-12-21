@@ -115,7 +115,7 @@ service StockLotService {
        bids :  ReviewerCustomerAuctionBidsList;
         totalInvitedDealers : Integer;
         totalBidsReceived   : Integer;
-        status              : String(30);
+        status              : db.AuctionStatus;
         stockType           : String(20);
         validityEndDateTime : Timestamp;
     }
@@ -139,13 +139,13 @@ service StockLotService {
         stockType            : String(20);
         invitedDealersCount  : Integer;
         bidsReceived         : Integer;
-        status               : String(30);
+        status               : db.AuctionStatus;
     }
 
     type StockLotDashboardAuctions : array of StockLotDashboardAuction;
 
     type StockLotDashboardStatusCount {
-        status : String(30);
+        status : db.AuctionStatus;
         count  : Integer;
     }
 
@@ -205,7 +205,7 @@ service StockLotService {
 
     type AuctionStockLotDetails {
         referenceNo         : String(30);
-        status              : String(30);
+        status              : db.AuctionStatus;
         stockType           : String(20);
         totalInvitedDealers : Integer;
         totalBidsReceived   : Integer;
@@ -266,7 +266,7 @@ service StockLotService {
                                @Core.OptionalParameter: true
                                customerId: String(40),
                                @Core.OptionalParameter: true
-                               status: String(30)) returns LargeBinary;
+                               status: db.AuctionStatus) returns LargeBinary;
 
     function downloadStockLotUploadTemplate() returns LargeBinary;
 

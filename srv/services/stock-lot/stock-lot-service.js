@@ -47,6 +47,23 @@ function formatStockLotForResponse(lot) {
   };
 }
 
+function getAuctionStatusEnum() {
+  const statusType =
+    cds.model?.definitions?.["itc.stockbidding.AuctionStatus"];
+  if (!statusType?.enum) {
+    throw new Error("AuctionStatus enum is missing");
+  }
+
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(statusType.enum).map(([name, definition]) => [
+        name,
+        definition.val ?? definition,
+      ]),
+    ),
+  );
+}
+
 function createCodeDescriptionIndex(records) {
   const index = new Map();
   for (const record of records) {
@@ -163,6 +180,10 @@ module.exports = cds.service.impl(async function () {
     StockLotTypes,
   } = cds.entities("itc.stockbidding");
   const { PaperMachine, SubPacking } = cds.entities("itc.migration");
+  const AUCTION_STATUS = getAuctionStatusEnum();
+  const AUCTION_STATUS_VALUES = Object.freeze(
+    Object.values(AUCTION_STATUS),
+  );
 
   this.before("DELETE", "StockLotAuctions", async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
@@ -187,17 +208,19 @@ module.exports = cds.service.impl(async function () {
     const now = new Date();
     await tx.run(
       UPDATE(StockLotAuctions)
-        .set({ status: "CLOSED" })
+        .set({ status: AUCTION_STATUS.CLOSED })
         .where({
-          status: { in: ["UPLOADED", "OPEN"] },
+          status: {
+            in: [AUCTION_STATUS.UPLOADED, AUCTION_STATUS.OPEN],
+          },
           validityEndDateTime: { "<=": now },
         }),
     );
     await tx.run(
       UPDATE(StockLotAuctions)
-        .set({ status: "OPEN" })
+        .set({ status: AUCTION_STATUS.OPEN })
         .where({
-          status: "UPLOADED",
+          status: AUCTION_STATUS.UPLOADED,
           startDateTime: { "<=": now },
           validityEndDateTime: { ">": now },
         }),
@@ -235,7 +258,10 @@ module.exports = cds.service.impl(async function () {
     const auction = await SELECT.one.from(StockLotAuctions).where({
       referenceNo,
     });
-    if (!auction || String(auction.status ?? "").toUpperCase() !== "OPEN") {
+    if (
+      !auction ||
+      String(auction.status ?? "").toUpperCase() !== AUCTION_STATUS.OPEN
+    ) {
       return rejectStockLotRequest(
         req,
         404,
@@ -298,7 +324,9 @@ module.exports = cds.service.impl(async function () {
       .columns("referenceNo")
       .where({
         referenceNo: { in: referenceNos },
-        status: { in: ["OPEN", "UPLOADED"] },
+        status: {
+          in: [AUCTION_STATUS.OPEN, AUCTION_STATUS.UPLOADED],
+        },
         validityEndDateTime: { ">": now },
       });
   };
@@ -501,9 +529,9 @@ module.exports = cds.service.impl(async function () {
 
     return {
       totalBiddings: Number(bidCount?.count || 0),
-      openForBidding: countsByStatus.get("OPEN") || 0,
-      uploadedAuctions: countsByStatus.get("UPLOADED") || 0,
-      closedAuctions: countsByStatus.get("CLOSED") || 0,
+      openForBidding: countsByStatus.get(AUCTION_STATUS.OPEN) || 0,
+      uploadedAuctions: countsByStatus.get(AUCTION_STATUS.UPLOADED) || 0,
+      closedAuctions: countsByStatus.get(AUCTION_STATUS.CLOSED) || 0,
       statusCounts: [...countsByStatus]
         .map(([status, count]) => ({ status, count }))
         .sort((left, right) => left.status.localeCompare(right.status)),
@@ -761,7 +789,7 @@ module.exports = cds.service.impl(async function () {
       );
       await tx.run(
         UPDATE(StockLotAuctions)
-          .set({ status: "CLOSED" })
+          .set({ status: AUCTION_STATUS.CLOSED })
           .where({ referenceNo }),
       );
 
@@ -884,13 +912,13 @@ module.exports = cds.service.impl(async function () {
       }
 
       const biddingPeriodEnded =
-        auction.status === "CLOSED" ||
+        auction.status === AUCTION_STATUS.CLOSED ||
         (auction.validityEndDateTime &&
           new Date(auction.validityEndDateTime).getTime() <= Date.now());
       if (biddingPeriodEnded) {
         await tx.run(
           UPDATE(StockLotAuctions)
-            .set({ status: "CLOSED" })
+            .set({ status: AUCTION_STATUS.CLOSED })
             .where({ referenceNo }),
         );
         return { biddingPeriodClosed: true };
@@ -1021,7 +1049,7 @@ module.exports = cds.service.impl(async function () {
       if (closeAuctionOnSuccess) {
         await tx.run(
           UPDATE(StockLotAuctions)
-            .set({ status: "CLOSED" })
+            .set({ status: AUCTION_STATUS.CLOSED })
             .where({ referenceNo }),
         );
       }
@@ -1157,7 +1185,7 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
-    if (status && !["UPLOADED", "OPEN", "CLOSED"].includes(status)) {
+    if (status && !AUCTION_STATUS_VALUES.includes(status)) {
       return rejectStockLotRequest(
         req,
         400,
@@ -1622,7 +1650,7 @@ module.exports = cds.service.impl(async function () {
           startDateTime,
           validityEndDateTime,
           bidsReceived: 0,
-          status: "OPEN",
+          status: AUCTION_STATUS.OPEN,
           stockType_code: normalizedStockType,
           uploadBatch_ID: batchID,
         }),

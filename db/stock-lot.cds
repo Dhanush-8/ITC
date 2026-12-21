@@ -3,6 +3,12 @@ namespace itc.stockbidding;
 using {cuid, managed} from '@sap/cds/common';
 using {itc.migration.PaperMachine, itc.migration.SubPacking} from './codelists';
 
+type AuctionStatus : String(30) enum {
+    UPLOADED = 'UPLOADED';
+    OPEN     = 'OPEN';
+    CLOSED   = 'CLOSED';
+}
+
 /**
  * Upload batch lifecycle:
  * RECEIVED -> VALIDATING -> VALIDATION_FAILED | READY_TO_IMPORT -> COMPLETED | FAILED
@@ -28,7 +34,7 @@ entity StockLotAuctions : managed {
     startDateTime     : Timestamp;
     validityEndDateTime : Timestamp;
     bidsReceived      : Integer not null default 0;
-    status            : String(30) not null default 'UPLOADED';
+    status            : AuctionStatus not null default 'UPLOADED';
     stockType         : Association to one StockLotTypes not null;
     uploadBatch       : Association to one UploadBatches not null;
     lots              : Composition of many StockLots
