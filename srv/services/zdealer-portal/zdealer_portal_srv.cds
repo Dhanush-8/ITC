@@ -4,6 +4,12 @@ using {
 
 service zdealerportalService {
 
+    type LoggedInUserCustomer {
+        customerId : String(40);
+    }
+
+    function getLoggedInUserCustomerId() returns LoggedInUserCustomer;
+
     entity Customers as projection on erp.CustomerSet;
 
     entity Plants as projection on erp.PlantSet;
