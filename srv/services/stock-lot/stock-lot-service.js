@@ -379,6 +379,15 @@ module.exports = cds.service.impl(async function () {
         ...requestedColumns.filter((column) => column.ref?.[0] !== "bids"),
         bidsColumn,
       ];
+      const notApprovedFilter = [
+        { ref: ["status"] },
+        "!=",
+        { val: STOCK_LOT_STATUS.APPROVED },
+      ];
+      const existingWhere = req.query.SELECT.where;
+      req.query.SELECT.where = existingWhere?.length
+        ? [{ xpr: existingWhere }, "and", ...notApprovedFilter]
+        : notApprovedFilter;
       return next();
     }
 

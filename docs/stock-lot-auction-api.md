@@ -211,7 +211,8 @@ resolved customer ID is invited, with `stockType`, `bidPrice`, `bidQty`, and
 `floorPrice`. Users with `ITC_Dealer_RC` and any additional role collection
 receive the broader response: each lot's `bids` array, with each bid's
 `invitedDealer` association expanded to include `customerId` and `customerName`.
-All bid statuses are included.
+All bid statuses are included, but stock lots whose status is `APPROVED` are
+omitted.
 
 Each stock lot has its own `status`: it starts as `OPEN` on upload, changes to
 `IN_PROGRESS` when a dealer submits a bid for it, and changes to `APPROVED`
