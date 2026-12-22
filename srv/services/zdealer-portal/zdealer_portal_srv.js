@@ -6,6 +6,7 @@ const {
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const STRING = require("../../utils/constants/zdealer-portal-strings");
 const { getLogger } = require("../../lib/logging/logger");
+const { getEmailSearchUsername } = require("../../utils/commons/email-search");
 
 module.exports = cds.service.impl(async function () {
 
@@ -36,23 +37,13 @@ module.exports = cds.service.impl(async function () {
             );
         }
 
-        const atIndex = email.indexOf("@");
-        const emailUsername =
-            atIndex > 0 ? email.slice(0, atIndex).toUpperCase() : "";
+        const emailUsername = getEmailSearchUsername(email);
         if (!emailUsername) {
             return rejectCustomerLookup(
                 req,
                 400,
                 STRING.ERRORS.TOKEN_EMAIL_INVALID,
                 STRING.LOG_REASONS.TOKEN_EMAIL_INVALID,
-            );
-        }
-        if (emailUsername.length > 19) {
-            return rejectCustomerLookup(
-                req,
-                400,
-                STRING.ERRORS.TOKEN_EMAIL_USERNAME_TOO_LONG,
-                STRING.LOG_REASONS.TOKEN_EMAIL_USERNAME_TOO_LONG,
             );
         }
 

@@ -31,6 +31,7 @@ const {
   getApplicationRoles,
   getJwtClaims,
 } = require("../../utils/commons/jwt-claims");
+const { getEmailSearchUsername } = require("../../utils/commons/email-search");
 
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
 
@@ -129,21 +130,12 @@ async function resolveDealerCustomerId(req) {
     );
   }
 
-  const atIndex = email.indexOf("@");
-  const emailUsername =
-    atIndex > 0 ? email.slice(0, atIndex).toUpperCase() : "";
+  const emailUsername = getEmailSearchUsername(email);
   if (!emailUsername) {
     return rejectStockLotRequest(
       req,
       400,
       STRING.ERRORS.TOKEN_EMAIL_INVALID,
-    );
-  }
-  if (emailUsername.length > 19) {
-    return rejectStockLotRequest(
-      req,
-      400,
-      STRING.ERRORS.TOKEN_EMAIL_USERNAME_TOO_LONG,
     );
   }
 

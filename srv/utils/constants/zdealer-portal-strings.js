@@ -24,7 +24,6 @@ module.exports = Object.freeze({
     LOG_REASONS: Object.freeze({
         TOKEN_EMAIL_REQUIRED: "TOKEN_EMAIL_REQUIRED",
         TOKEN_EMAIL_INVALID: "TOKEN_EMAIL_INVALID",
-        TOKEN_EMAIL_USERNAME_TOO_LONG: "TOKEN_EMAIL_USERNAME_TOO_LONG",
         CUSTOMER_ID_NOT_FOUND: "CUSTOMER_ID_NOT_FOUND",
         MULTIPLE_CUSTOMER_IDS_FOUND: "MULTIPLE_CUSTOMER_IDS_FOUND",
     }),
@@ -32,8 +31,6 @@ module.exports = Object.freeze({
     ERRORS: Object.freeze({
         TOKEN_EMAIL_REQUIRED: "Authenticated token does not contain an email",
         TOKEN_EMAIL_INVALID: "Authenticated token email is invalid",
-        TOKEN_EMAIL_USERNAME_TOO_LONG:
-            "Authenticated token email username is too long",
         CUSTOMER_ID_NOT_FOUND:
             "Customer ID was not found for the logged-in user",
         MULTIPLE_CUSTOMER_IDS_FOUND:

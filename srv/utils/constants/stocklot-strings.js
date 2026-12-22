@@ -68,8 +68,6 @@ module.exports = Object.freeze({
     TOKEN_EMAIL_REQUIRED: "Authenticated token does not contain an email",
     TOKEN_EMAIL_INVALID:
       "Authenticated token email must contain a username before @",
-    TOKEN_EMAIL_USERNAME_TOO_LONG:
-      "Email username must not exceed 19 characters",
     DEALER_CUSTOMER_NOT_FOUND: "No dealer customer was found for this email",
     DEALER_CUSTOMER_AMBIGUOUS:
       "Multiple dealer customers were found for this email",

@@ -194,7 +194,7 @@ resolves the customer ID from the authenticated token's email.
 For token-resolved dealer APIs (`getStockLotForDealer`, `submitBid`,
 `getOpenAuctionReferencesForDealer`, `submitBid`, `exportstocklotbid`, and
 `importstocklotbid`), the email username (the part before `@`) is uppercased
-and must not exceed 19 characters before lookup.
+and truncated to 19 characters before the ERP lookup.
 
 `getSlotAuction` requires both values and returns the lots only if the customer
 is invited to that auction. A missing or non-invited auction returns 404.
