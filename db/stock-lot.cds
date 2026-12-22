@@ -9,6 +9,12 @@ type AuctionStatus : String(30) enum {
     CLOSED   = 'CLOSED';
 }
 
+type StockLotStatus : String(30) enum {
+    OPEN        = 'OPEN';
+    IN_PROGRESS = 'IN_PROGRESS';
+    APPROVED    = 'APPROVED';
+}
+
 /**
  * Upload batch lifecycle:
  * RECEIVED -> VALIDATING -> VALIDATION_FAILED | READY_TO_IMPORT -> COMPLETED | FAILED
@@ -55,6 +61,7 @@ entity StockLotInvitedDealers : cuid, managed {
  */
 entity StockLots : cuid, managed {
     lotNumber    : String(50) not null;
+    status       : StockLotStatus not null default 'OPEN';
     uploadBatch  : Association to one UploadBatches not null;
     auction      : Association to one StockLotAuctions not null;
     machine      : Association to one PaperMachine;

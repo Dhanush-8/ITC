@@ -30,7 +30,7 @@ used for multipart Excel upload/download and bid workbook upload/download.
    invited-dealer records, and stock-lot records in one transaction. It assigns
    a reference number and a lot number to each row.
 4. Invited dealers can list eligible auction references, retrieve auction lots,
-   and submit or update bids directly or using the bid workbook.
+   and submit one bid per stock lot directly or using the bid workbook.
 5. A reviewer can retrieve bids and approve a bid for a lot.
 6. Auction status is refreshed at startup and every 60 seconds based on the
    configured start and end timestamps.
@@ -179,22 +179,47 @@ or request errors are rejected as HTTP/OData errors before a batch is created.
 
 ```http
 GET /odata/v4/stock-lot/getOpenAuctionReferences(customerId='CUSTOMER-001')
+GET /odata/v4/stock-lot/getOpenAuctionReferencesForDealer()
 GET /odata/v4/stock-lot/getSlotAuction(referenceNo='...',customerId='CUSTOMER-001')
 GET /odata/v4/stock-lot/getStockLotForDealer(referenceId='...')
 ```
 
-`getOpenAuctionReferences` requires a customer ID and returns references for
+`getOpenAuctionReferences` accepts a customer ID and returns references for
 auctions where that customer is invited and the auction is within its start/end
 window. It returns an empty list when there are no matching references.
+
+`getOpenAuctionReferencesForDealer` returns the same open references, but
+resolves the customer ID from the authenticated token's email.
+
+For token-resolved dealer APIs (`getStockLotForDealer`, `submitBid`,
+`getOpenAuctionReferencesForDealer`, `submitBid`, `exportstocklotbid`, and
+`importstocklotbid`), the email username (the part before `@`) is uppercased
+and must not exceed 19 characters before lookup.
 
 `getSlotAuction` requires both values and returns the lots only if the customer
 is invited to that auction. A missing or non-invited auction returns 404.
 
 `getStockLotForDealer` takes the auction reference and derives the customer ID
-from the part of the authenticated token's email before `@`. That username must
-be at most 19 characters; it is used in the `Email_serach` filter against
+from the authenticated token's email using the `Email_serach` filter against
 `ZDEALER_PORTAL_SRV/User_DetailsSet`. It returns stock only when the resolved
 customer is invited to that auction.
+
+The standard `StockLots` entity read is also role-aware. Users whose only role
+collection is `ITC_Dealer_RC` receive only lots from auctions where their
+resolved customer ID is invited, with `stockType`, `bidPrice`, `bidQty`, and
+`deliveryAddress` filled for that dealer; the dealer response omits
+`floorPrice`. Users with `ITC_Dealer_RC` and any additional role collection
+receive the broader response: each lot's `bids` array, with each bid's
+`invitedDealer` association expanded to include `customerId` and `customerName`.
+All bid statuses are included.
+
+Each stock lot has its own `status`: it starts as `OPEN` on upload, changes to
+`IN_PROGRESS` when a dealer submits a bid for it, and changes to `APPROVED`
+when that bid is approved.
+
+```http
+GET /odata/v4/stock-lot/StockLots?$filter=auction/referenceNo eq '202612-EXAMPLE'
+```
 
 ### Reviewer reads
 
@@ -207,9 +232,9 @@ The customer ID is optional. Without it, the response combines auction lots
 with invited-dealer bid details; with it, results are scoped to that invited
 dealer. For each lot/dealer combination, `bidStatus` is `NOT_SUBMITTED` when
 there is no bid, or the stored bid status (falling back to `SUBMITTED`) when a
-bid exists.
+bid exists. Stock lots whose status is `APPROVED` are omitted from the response.
 
-### Submit or update bids
+### Submit bids
 
 ```http
 POST /odata/v4/stock-lot/submitBid
@@ -238,15 +263,9 @@ The backend requires a non-empty bid list, unique lot IDs within that list,
 price and quantity greater than zero, a delivery address, an existing auction,
 and an invitation for the customer. Each lot must belong to the auction, have
 a numeric available quantity, and have enough quantity for the bid. A closed
-or expired auction returns 409. Valid submissions create a bid or overwrite
-that dealer's existing bid for the lot.
-
-Resubmission is allowed when the existing bid is `APPROVED`, provided the
-auction is still open. Before replacing any existing bid, the backend saves its
-current values and status in `StockLotBidHistory`. The active bid is then
-updated with the new values and returned to `SUBMITTED`, so the revised offer
-requires review again. The old `APPROVED` state remains in history and does not
-approve the revised bid.
+or expired auction returns 409. An invited dealer may submit one bid per stock
+lot; submitting again for the same lot returns 409. Different invited dealers
+may each submit a bid for the same stock lot.
 
 ### Download and upload bid workbooks
 
@@ -270,7 +289,8 @@ Include `file` (the workbook) and `referenceNo` as form fields; the dealer is
 resolved from the authenticated token's email.
 The first worksheet must contain Stock Lot ID, Bid Quantity, Bid Price, and
 Delivery Address columns. The backend parses the workbook and forwards its bid
-rows through the same `submitBid` validation and persistence path.
+rows through the same `submitBid` validation and persistence path. A dealer who
+has already submitted a bid for that auction cannot submit another workbook.
 
 ### Approve a bid
 
@@ -303,18 +323,16 @@ Statuses currently used by the implementation are:
 | Auction | `UPLOADED` | Auction created; before its start time |
 | Auction | `OPEN` | Start time reached and validity end is still in the future |
 | Auction | `CLOSED` | Validity end reached |
-| Stored bid | `SUBMITTED` | Bid saved or resubmitted |
+| Stock lot | `OPEN` | Lot created during upload |
+| Stock lot | `IN_PROGRESS` | Dealer submitted a bid for the lot |
+| Stock lot | `APPROVED` | Reviewer approved a bid for the lot |
+| Stored bid | `SUBMITTED` | Bid saved |
 | Stored bid | `APPROVED` | Reviewer approved the bid |
-| Submit response only | `UPDATED` | Existing bid was revised; the active bid is `SUBMITTED` |
 | Reviewer response only | `NOT_SUBMITTED` | No bid exists for this lot and invited dealer |
 
-`UPDATED` and `NOT_SUBMITTED` are response values, not persisted bid statuses.
+`NOT_SUBMITTED` is a response value, not a persisted bid status.
 There are no current persisted `REJECTED`, `CANCELLED`, or `PENDING_APPROVAL`
 transitions in this service.
-
-An approved bid may be resubmitted before the auction closes. The old approved
-version is retained in history; the new active version has status `SUBMITTED`
-and must be approved again.
 
 The database CDS comment describes a broader upload-batch lifecycle
 (`RECEIVED`, `VALIDATING`, `READY_TO_IMPORT`, and `FAILED` as well). Those
@@ -339,9 +357,9 @@ are:
 - `StockLotInvitedDealers`: customer IDs/names associated with an auction.
 - `StockLots`: validated source fields and generated lot number.
 - `StockLotBids`: one bid per invited dealer and stock lot.
-- `StockLotBidHistory`: immutable snapshots of each existing bid immediately
-  before it is replaced, including its values, status, and original managed
-  timestamps/user.
+- `StockLotBidHistory`: retains snapshots from earlier bid replacements. New
+  repeat submissions for the same dealer and stock lot are rejected and do
+  not create additional history rows.
 - `StockLotUploadErrors`: row-level validation issues.
 
 ## Email and ERP/system-data gaps
@@ -352,7 +370,7 @@ remaining work.
 ### Email notifications
 
 - Upload does not send an email to invited dealers or the uploader.
-- Bid submission, bid update, auction opening/closing, and approval do not send
+- Bid submission, auction opening/closing, and approval do not send
   emails.
 - `StockLotInvitedDealers` stores customer ID and name, but no email address.
 - The repository's standalone scheduled email example is not connected to
@@ -365,10 +383,8 @@ remaining work.
 - The status values currently in use are listed above; broader statuses in the
   database comment are not implemented by the upload handler.
 - There is no separate rejected-bid transition or notification status.
-- Resubmission creates a `StockLotBidHistory` snapshot before replacing the
-  active bid. This includes resubmission of an approved bid while its auction
-  remains open; the previous approval is retained only in history and the
-  revised active bid returns to `SUBMITTED`.
+- A second bid submission by the same invited dealer for an auction is rejected
+  with HTTP 409; existing bid values are not changed.
 - Reviewer approval sets `APPROVED`, but the handler does not implement other
   review outcomes or an explicit approval workflow state.
 - If distinct business statuses are required, define their meanings and

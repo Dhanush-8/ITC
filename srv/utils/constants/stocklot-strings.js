@@ -102,7 +102,7 @@ module.exports = Object.freeze({
     BID_QUANTITY_EXCEEDS_AVAILABLE:
       "Bid quantity for stock lot {stockLotID} cannot exceed its available quantity",
     BID_ALREADY_SUBMITTED:
-      "A bid has already been submitted for this auction",
+      "A bid has already been submitted for stock lot {stockLotID}",
     BIDDING_PERIOD_CLOSED: "The bidding period is closed",
     VALID_BIDDING_TIMES_REQUIRED:
       "A valid bidding start and end time are required; the end must be after the start",

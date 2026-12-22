@@ -65,6 +65,7 @@ service StockLotService {
     type ReviewerAuctionLotDetails {
         ID                  : UUID;
         lotNumber           : String(50);
+        status              : db.StockLotStatus;
         uploadBatch_ID      : UUID;
         auction_referenceNo : String(30);
         machine             : String(50);
@@ -163,6 +164,7 @@ service StockLotService {
     type AuctionStockLotDetail {
         ID                  : UUID;
         lotNumber           : String(50);
+        status              : db.StockLotStatus;
         uploadBatch_ID      : UUID;
         auction_referenceNo : String(30);
         machine             : String(50);

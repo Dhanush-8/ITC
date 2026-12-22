@@ -64,6 +64,23 @@ function getAuctionStatusEnum() {
   );
 }
 
+function getStockLotStatusEnum() {
+  const statusType =
+    cds.model?.definitions?.["itc.stockbidding.StockLotStatus"];
+  if (!statusType?.enum) {
+    throw new Error("StockLotStatus enum is missing");
+  }
+
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(statusType.enum).map(([name, definition]) => [
+        name,
+        definition.val ?? definition,
+      ]),
+    ),
+  );
+}
+
 function createCodeDescriptionIndex(records) {
   const index = new Map();
   for (const record of records) {
@@ -175,12 +192,12 @@ module.exports = cds.service.impl(async function () {
     StockLotInvitedDealers,
     StockLots,
     StockLotBids,
-    StockLotBidHistory,
     StockLotUploadErrors,
     StockLotTypes,
   } = cds.entities("itc.stockbidding");
   const { PaperMachine, SubPacking } = cds.entities("itc.migration");
   const AUCTION_STATUS = getAuctionStatusEnum();
+  const STOCK_LOT_STATUS = getStockLotStatusEnum();
   const AUCTION_STATUS_VALUES = Object.freeze(
     Object.values(AUCTION_STATUS),
   );
@@ -650,9 +667,14 @@ module.exports = cds.service.impl(async function () {
       );
     }
 
-    const lots = await SELECT.from(StockLots).where({
+    const allLots = await SELECT.from(StockLots).where({
       auction_referenceNo: referenceNo,
     });
+    const lots = allLots.filter(
+      ({ status }) =>
+        String(status ?? "").toUpperCase() !== STOCK_LOT_STATUS.APPROVED,
+    );
+    const allStockLotIDs = allLots.map(({ ID }) => ID);
     const stockLotIDs = lots.map(({ ID }) => ID);
 
     const [invitations, invitedDealerCount] = await Promise.all([
@@ -682,7 +704,7 @@ module.exports = cds.service.impl(async function () {
           })
         : [];
 
-    const totalBidCount = stockLotIDs.length
+    const totalBidCount = allStockLotIDs.length
       ? await SELECT.one
           .from(StockLotBids)
           .columns({
@@ -690,7 +712,7 @@ module.exports = cds.service.impl(async function () {
             args: [{ ref: ["stockLot_ID"] }],
             as: "count",
           })
-          .where({ stockLot_ID: { in: stockLotIDs } })
+          .where({ stockLot_ID: { in: allStockLotIDs } })
       : null;
     const lotById = new Map(lots.map((lot) => [lot.ID, lot]));
     const bidsByCustomer = new Map();
@@ -788,9 +810,9 @@ module.exports = cds.service.impl(async function () {
         UPDATE(StockLotBids).set({ status: "APPROVED" }).where(bidKey),
       );
       await tx.run(
-        UPDATE(StockLotAuctions)
-          .set({ status: AUCTION_STATUS.CLOSED })
-          .where({ referenceNo }),
+        UPDATE(StockLots)
+          .set({ status: STOCK_LOT_STATUS.APPROVED })
+          .where({ ID: stockLotID }),
       );
 
       return {
@@ -975,18 +997,11 @@ module.exports = cds.service.impl(async function () {
         }
       }
 
-      const dealerHasBid = await tx.run(
+      const dealerAlreadySubmitted = await tx.run(
         SELECT.one.from(StockLotBids).where({
           invitedDealer_ID: invitation.ID,
         }),
       );
-      if (dealerHasBid) {
-        return rejectStockLotRequest(
-          req,
-          409,
-          STRING.ERRORS.BID_ALREADY_SUBMITTED,
-        );
-      }
 
       const results = [];
 
@@ -998,6 +1013,16 @@ module.exports = cds.service.impl(async function () {
         const existingBid = await tx.run(
           SELECT.one.from(StockLotBids).where(bidKey),
         );
+        if (existingBid) {
+          return rejectStockLotRequest(
+            req,
+            409,
+            formatStockLotMessage(STRING.ERRORS.BID_ALREADY_SUBMITTED, {
+              stockLotID: bid.stockLotID,
+            }),
+          );
+        }
+
         const bidValues = {
           bidPrice: bid.bidPrice,
           bidQty: bid.bidQty,
@@ -1005,40 +1030,27 @@ module.exports = cds.service.impl(async function () {
           status: "SUBMITTED",
         };
 
-        if (existingBid) {
-          await tx.run(
-            INSERT.into(StockLotBidHistory).entries({
-              ID: randomUUID(),
-              invitedDealer_ID: invitation.ID,
-              stockLot_ID: bid.stockLotID,
-              bidPrice: existingBid.bidPrice,
-              bidQty: existingBid.bidQty,
-              deliveryAddress: existingBid.deliveryAddress,
-              status: existingBid.status,
-              originalCreatedAt: existingBid.createdAt,
-              originalCreatedBy: existingBid.createdBy,
-              originalModifiedAt: existingBid.modifiedAt,
-              originalModifiedBy: existingBid.modifiedBy,
-            }),
-          );
-          await tx.run(UPDATE(StockLotBids).set(bidValues).where(bidKey));
-        } else {
-          await tx.run(
-            INSERT.into(StockLotBids).entries({
-              ...bidKey,
-              ...bidValues,
-            }),
-          );
-        }
+        await tx.run(
+          INSERT.into(StockLotBids).entries({
+            ...bidKey,
+            ...bidValues,
+          }),
+        );
+
+        await tx.run(
+          UPDATE(StockLots)
+            .set({ status: STOCK_LOT_STATUS.IN_PROGRESS })
+            .where({ ID: bid.stockLotID }),
+        );
 
         results.push({
           stockLotID: bid.stockLotID,
           ...bidValues,
-          status: existingBid ? "UPDATED" : "SUBMITTED",
+          status: "SUBMITTED",
         });
       }
 
-      if (!dealerHasBid) {
+      if (!dealerAlreadySubmitted) {
         await tx.run(
           UPDATE(StockLotAuctions)
             .set({ bidsReceived: Number(auction.bidsReceived || 0) + 1 })
@@ -1057,7 +1069,7 @@ module.exports = cds.service.impl(async function () {
       return {
         referenceNo,
         bidsReceived:
-          Number(auction.bidsReceived || 0) + (dealerHasBid ? 0 : 1),
+          Number(auction.bidsReceived || 0) + (dealerAlreadySubmitted ? 0 : 1),
         results,
       };
     });
@@ -1570,6 +1582,7 @@ module.exports = cds.service.impl(async function () {
             ID: randomUUID(),
 
             lotNumber,
+            status: STOCK_LOT_STATUS.OPEN,
 
             uploadBatch_ID: batchID,
 

@@ -607,8 +607,8 @@
 <End EntitySet="Sal_Ord_ItemSet" Role="ToRole_Hdr_To_Itm"/>
 </AssociationSet>
 </EntityContainer>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
-<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/sap/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="self" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
+<atom:link xmlns:atom="http://www.w3.org/2005/Atom" rel="latest-version" href="http://pspdfiorigwd.pspd.com:8000/sap/opu/odata/SAP/ZDEALER_PORTAL_SRV/$metadata"/>
 </Schema>
 </edmx:DataServices>
 </edmx:Edmx>
