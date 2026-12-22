@@ -1,4 +1,4 @@
-const SapCfMailer = require("PSPD_BTP_Mail").default;
+const SapCfMailer = require("sap-cf-mailer").default;
 const STRING = require("../../../utils/constants/stocklot-strings");
 
 function escapeHtml(value) {
@@ -83,7 +83,7 @@ class StockLotEmailUtil {
         </div>
       </div>`;
 
-    const mailer = new SapCfMailer("sap_process_automation_mail");
+    const mailer = new SapCfMailer("PSPD_BTP_Mail");
     await mailer.sendMail({
       to,
       subject: `Stock lot bid approved - ${referenceNo}`,
