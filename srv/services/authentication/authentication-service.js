@@ -48,26 +48,6 @@ module.exports = cds.service.impl(function () {
   }
 
   /**
-   * Retrieves the authenticated user's Division
-   * from XSUAA user attributes.
-   *
-   * Expected JWT attribute:
-   * Division = ["PSPD"]
-   *
-   * @param {object} req
-   * @returns {string|null}
-   */
-  function getUserDivision(req) {
-  const divisionAttribute = req.user?.attr?.Division;
-
-  const division = Array.isArray(divisionAttribute)
-    ? divisionAttribute[0]
-    : divisionAttribute;
-
-  return normalizeErpCode(division);
-}
-
-  /**
    * Retrieves the saved ERP preference for a user.
    *
    * @param {string} userId
@@ -108,66 +88,6 @@ module.exports = cds.service.impl(function () {
   }
 
   /**
-   * Retrieves ERP systems authorized for the user
-   * based on both application authorization and
-   * the user's organizational Division.
-   *
-   * Authorization rule:
-   *
-   * Allowed ERPs =
-   * Role-authorized ERPs
-   * INTERSECT
-   * Division-authorized ERPs
-   *
-   * @param {object} req
-   * @returns {Array<object>}
-   */
-  function getUserAllowedErps(req) {
-
-    // Resolve ERP systems based on existing role authorization.
-    const roleAllowedErps = erp.getAllowedErps(req.user);
-
-    // Resolve the user's organizational Division from XSUAA.
-    const userDivision = getUserDivision(req);
-
-    // Fail closed when Division is missing or invalid.
-    if (!userDivision) {
-
-      authzLogger.warn(
-        STRINGS.LOG_MESSAGES.ERP_AUTHORIZATION_DENIED,
-        {
-          event: STRINGS.LOG_EVENTS.ERP_AUTHORIZATION_DENIED,
-          outcome: STRINGS.LOG_OUTCOMES.DENIED,
-          reason: "USER_DIVISION_MISSING",
-          userId: req.user?.id
-        }
-      );
-
-      return [];
-    }
-
-    // Restrict ERP access to the user's Division.
-    const allowedErps = roleAllowedErps.filter(
-      (system) =>
-        normalizeErpCode(system.code) === userDivision
-    );
-
-    authLogger.debug(
-      STRINGS.LOG_MESSAGES.USER_CONTEXT_RESOLVED,
-      {
-        event: STRINGS.LOG_EVENTS.USER_CONTEXT_RESOLVED,
-        outcome: STRINGS.LOG_OUTCOMES.SUCCESS,
-        userId: req.user?.id,
-        userDivision,
-        roleAllowedErpCount: roleAllowedErps.length,
-        divisionAllowedErpCount: allowedErps.length
-      }
-    );
-
-    return allowedErps;
-  }
-
-  /**
    * Builds the authenticated user's portal context.
    *
    * @param {object} req
@@ -177,9 +97,6 @@ module.exports = cds.service.impl(function () {
   async function buildUserContext(req, chosenCode = null) {
 
     const userId = req.user.id;
-
-    // Resolve ERP systems authorized by roles and Division.
-    const allowedErps = getUserAllowedErps(req);
 
     // Retrieve the user's previously saved ERP preference.
     const preference = await getUserErpPreference(userId);
