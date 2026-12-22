@@ -47,14 +47,15 @@ field name `file`. Other form fields are:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `stockType` | Yes for successful validation | Stock type selected for all uploaded rows |
-| `invitedDealers` | Yes | JSON array of `{ "customerId": "...", "customerName": "..." }` |
+| `invitedDealers` | Yes | JSON array of `{ "customerId": "...", "customerName": "...", "customerEmail": "..." }`; email is optional |
 | `plant` | Needed for lot-number generation | Plant code; when supplied, it overrides the plant on every parsed row |
 | `startDateTime` | Yes | Auction start timestamp |
 | `validityEndDateTime` | Yes | Auction end timestamp, later than the start |
 
 `invitedDealers` may be sent as a JSON string or as a parsed array. At least one
 dealer is required. Each dealer must have a non-empty ID and name, and a
-customer ID cannot be repeated in the same request.
+customer ID cannot be repeated in the same request. When provided,
+`customerEmail` is trimmed and saved with the invited dealer.
 
 The route converts the uploaded file to base64 and sends it to the CAP action.
 The response is JSON. A missing file returns HTTP 400; malformed dealer JSON
@@ -78,7 +79,11 @@ base64-encoded Excel content:
   "fileName": "stock-lots.xlsx",
   "stockType": "RB_ZOPN",
   "invitedDealers": [
-    { "customerId": "CUSTOMER-001", "customerName": "Dealer One" }
+    {
+      "customerId": "CUSTOMER-001",
+      "customerName": "Dealer One",
+      "customerEmail": "dealer@example.com"
+    }
   ],
   "plant": "1000",
   "startDateTime": "2026-12-10T09:00:00.000Z",
@@ -310,7 +315,10 @@ Content-Type: application/json
 
 The customer must be invited, the lot must belong to the auction, and a bid
 must exist for that customer and lot. A successful call sets the bid status to
-`APPROVED`.
+`APPROVED` and attempts to send the existing approval email to the invited
+dealer's `customerEmail`. The response includes `emailSent`; it is `false` if
+the dealer has no email address or the mail service fails. Email failure does
+not roll back the approval.
 
 ## Status reference
 

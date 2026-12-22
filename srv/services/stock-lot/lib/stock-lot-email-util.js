@@ -1,4 +1,4 @@
-const SapCfMailer = require("sap-cf-mailer").default;
+const SapCfMailer = require("PSPD_BTP_Mail").default;
 const STRING = require("../../../utils/constants/stocklot-strings");
 
 function escapeHtml(value) {

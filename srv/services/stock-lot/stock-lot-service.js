@@ -23,6 +23,7 @@ const {
   createBidWorkbook,
   createStockLotsWorkbook,
 } = require("./lib/workbooks");
+const StockLotEmailUtil = require("./lib/stock-lot-email-util");
 
 const STRING = require("../../utils/constants/stocklot-strings");
 const { DELETE, SELECT } = require("@sap/cds/lib/ql/cds-ql");
@@ -817,12 +818,36 @@ module.exports = cds.service.impl(async function () {
       );
 
       return {
-        referenceNo,
-        customerId,
-        stockLotID,
-        status: "APPROVED",
+        result: {
+          referenceNo,
+          customerId,
+          stockLotID,
+          status: "APPROVED",
+        },
+        emailDetails: {
+          to: invitation.customerEmail,
+          dealerName: invitation.customerName,
+          lotNumber: stockLot.lotNumber,
+          referenceNo,
+          bidPrice: bid.bidPrice,
+          approvedAt: new Date(),
+        },
       };
     });
+
+    let emailSent = true;
+    try {
+      await StockLotEmailUtil.sendBidApprovedEmail(approval.emailDetails);
+    } catch {
+      emailSent = false;
+      stockLotLogger.error(STRING.LOG_MESSAGES.BID_APPROVAL_EMAIL_FAILED, {
+        event: STRING.LOG_EVENTS.BID_APPROVAL_EMAIL_FAILED,
+        outcome: STRING.LOG_OUTCOMES.FAILURE,
+        referenceNo,
+        stockLotID,
+        reason: "EMAIL_NOTIFICATION_FAILED",
+      });
+    }
 
     stockLotLogger.info(STRING.LOG_MESSAGES.BID_APPROVAL_COMPLETED, {
       event: STRING.LOG_EVENTS.BID_APPROVAL_COMPLETED,
@@ -832,7 +857,7 @@ module.exports = cds.service.impl(async function () {
       stockLotID,
     });
 
-    return approval;
+    return { ...approval.result, emailSent };
   });
 
   const submitBid = async (
@@ -1677,6 +1702,7 @@ module.exports = cds.service.impl(async function () {
             auction_referenceNo: referenceNo,
             customerId: dealer.customerId,
             customerName: dealer.customerName,
+            customerEmail: dealer.customerEmail,
           })),
         ),
       );

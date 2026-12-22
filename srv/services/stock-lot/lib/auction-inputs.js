@@ -11,6 +11,7 @@ function normalizeInvitedDealers(value) {
   return value.map((dealer, index) => {
     const customerId = String(dealer?.customerId ?? "").trim();
     const customerName = String(dealer?.customerName ?? "").trim();
+    const customerEmail = String(dealer?.customerEmail ?? "").trim();
 
     if (!customerId || !customerName) {
       throw new Error(
@@ -31,7 +32,7 @@ function normalizeInvitedDealers(value) {
     }
 
     seenCustomerIds.add(customerId);
-    return { customerId, customerName };
+    return { customerId, customerName, customerEmail: customerEmail || null };
   });
 }
 

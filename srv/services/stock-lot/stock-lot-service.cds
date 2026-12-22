@@ -4,8 +4,9 @@ using {itc.stockbidding as db} from '../../../db/stock-lot';
 service StockLotService {
 
     type InvitedDealerInput {
-        customerId   : String(40);
-        customerName : String(120);
+        customerId    : String(40);
+        customerName  : String(120);
+        customerEmail : String(255);
     }
 
     type InvitedDealerInputs : array of InvitedDealerInput;
@@ -60,6 +61,7 @@ service StockLotService {
         customerId  : String(40);
         stockLotID  : UUID;
         status      : String(20);
+        emailSent   : Boolean;
     }
 
     type ReviewerAuctionLotDetails {

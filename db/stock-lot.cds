@@ -53,6 +53,7 @@ entity StockLotInvitedDealers : cuid, managed {
     auction      : Association to one StockLotAuctions not null;
     customerId   : String(40) not null;
     customerName : String(120) not null;
+    customerEmail : String(255);
 }
 
 /**
