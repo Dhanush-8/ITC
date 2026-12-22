@@ -42,3 +42,5 @@ entity Revw         : CodeList {}
 
 /** Source: secpack.gsimpletype */
 entity Secpack      : CodeList {}
+
+entity Location     : CodeList {}
