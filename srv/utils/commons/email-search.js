@@ -9,11 +9,7 @@ function getEmailSearchUsername(email) {
         return "";
     }
 
-    return normalizedEmail
-        .slice(0, atIndex)
-        .trim()
-        .toUpperCase()
-        .slice(0, EMAIL_SEARCH_LENGTH);
+    return normalizedEmail.toUpperCase().slice(0, EMAIL_SEARCH_LENGTH);
 }
 
 module.exports = { getEmailSearchUsername };
