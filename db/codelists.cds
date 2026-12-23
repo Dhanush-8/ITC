@@ -44,3 +44,5 @@ entity Revw         : CodeList {}
 entity Secpack      : CodeList {}
 
 entity Location     : CodeList {}
+
+entity sale_order_location : CodeList {}

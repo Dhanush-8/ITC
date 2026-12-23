@@ -22,4 +22,5 @@ service CodeListService  {
     @readonly entity Revw         as projection on db.Revw;
     @readonly entity Secpack      as projection on db.Secpack;
     @readonly entity Location     as projection on db.Location;
+    @readonly entity sale_order_location as projection on db.sale_order_location;
 }
