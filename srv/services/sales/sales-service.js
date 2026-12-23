@@ -3,9 +3,9 @@ const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const erp = require("../../lib/erp-context");
 const SapCfMailer = require("sap-cf-mailer").default;
 const ExcelJS = require("exceljs");
-// const  { getLogger } = require('../../utils/commons/logger');
-const { message } = require("@sap/cds/lib/log/cds-error");
-// const LOG = getLogger('itc.sales');
+const { getLogger } = require("../../lib/logging/logger");
+
+const LOG = getLogger("itc.sales");
 
 class SalesService extends cds.ApplicationService {
   async init() {
@@ -26,7 +26,7 @@ class SalesService extends cds.ApplicationService {
       // return backend.run(req.query);
 
       const rows = await backend.run(
-        SELECT.from(A_SalesOrder)
+        SELECT.from("A_SalesOrder")
           .columns(
             "SalesOrder",
             "SoldToParty",
@@ -35,6 +35,8 @@ class SalesService extends cds.ApplicationService {
           )
           .limit(req.query.SELECT.limit?.rows?.val ?? 50),
       );
+
+      return rows;
     });
 
     const db = cds.entities("itc.dealer");
@@ -336,7 +338,7 @@ class SalesService extends cds.ApplicationService {
 
         res.setHeader(
           "Content-Disposition",
-          `attachment; filename="Stocks_${referenceNo}.xlsx"`,
+          `attachment; filename="Stocks_${stockLogRef}.xlsx"`,
         );
 
         return res.status(200).send(Buffer.from(buffer));
