@@ -6,6 +6,8 @@ const EVENTS = Object.freeze({
     GET_PAYMENT: "getPayment",
     SEARCH_CLAIM_INVOICES: "searchClaimInvoices",
     SUBMIT_CLAIM: "submitClaim",
+    SEARCH_OPEN_ITEMS: "searchOpenItems",
+    SUBMIT_PAYMENT: "submitPayment",
 });
 
 const ENTITIES = Object.freeze({
@@ -13,6 +15,10 @@ const ENTITIES = Object.freeze({
     SUB_CLAIM_TYPES: "itc.finance.SubClaimTypes",
     CLAIM_DOCUMENTS: "itc.finance.ClaimDocuments",
     CLAIM_DOCUMENTS_PROJECTION: "ClaimDocuments",
+    PAYMENTS: "itc.finance.Payments",
+    PAYMENT_TYPES: "itc.finance.PaymentTypes",
+    PAYMENT_DOCUMENTS: "itc.finance.PaymentDocuments",
+    PAYMENT_DOCUMENTS_PROJECTION: "PaymentDocuments",
 });
 
 const SERVICES = Object.freeze({
@@ -135,6 +141,110 @@ const CLAIM_ERRORS = Object.freeze({
     }),
 });
 
+const PAYMENT_DEFAULTS = Object.freeze({
+    NUMBER_PREFIX: "PAY",
+    NUMBER_LENGTH: 6,
+    MAX_DOCUMENTS: 3,
+    INSTRUMENT_TYPES: Object.freeze(["RTGS", "NEFT", "UPI", "Cheque", "Demand Draft", "Bank Transfer", "Adjustment"]),
+});
+
+const PAYMENT_REQUIRED_FIELDS = Object.freeze({
+    customer: "Customer",
+    paymentType: "Payment type",
+    instrumentType: "Instrument type",
+    instrumentNumber: "Instrument number",
+    draweeBank: "Drawee bank",
+    paymentDate: "Payment date",
+});
+
+const PAYMENT_SEARCH_REQUIRED_FIELDS = Object.freeze({
+    customer: "Customer",
+    paymentType: "Payment type",
+});
+
+const PAYMENT_ERRORS = Object.freeze({
+    FIELD_REQUIRED: (label) => ({
+        code: "PAYMENT_FIELD_REQUIRED",
+        message: `${label} is required`,
+        status: 400,
+    }),
+    INVALID_PAYMENT_TYPE: (code) => ({
+        code: "PAYMENT_INVALID_PAYMENT_TYPE",
+        message: `Invalid payment type '${code}'`,
+        status: 400,
+    }),
+    INVALID_INSTRUMENT_TYPE: (type) => ({
+        code: "PAYMENT_INVALID_INSTRUMENT_TYPE",
+        message: `Invalid instrument type '${type}'`,
+        status: 400,
+    }),
+    INSTRUMENT_AMOUNT_INVALID: {
+        code: "PAYMENT_INSTRUMENT_AMOUNT_INVALID",
+        message: "Instrument amount must be greater than 0",
+        status: 400,
+    },
+    NEGATIVE_AMOUNT: (field) => ({
+        code: "PAYMENT_NEGATIVE_AMOUNT",
+        message: `${field} cannot be negative`,
+        status: 400,
+    }),
+    ITEMS_REQUIRED: {
+        code: "PAYMENT_ITEMS_REQUIRED",
+        message: "Select at least one open item",
+        status: 400,
+    },
+    ITEM_DOC_NO_REQUIRED: (line) => ({
+        code: "PAYMENT_ITEM_DOC_NO_REQUIRED",
+        message: `Item ${line}: document number is required`,
+        status: 400,
+    }),
+    ITEM_BALANCE_INVALID: (line) => ({
+        code: "PAYMENT_ITEM_BALANCE_INVALID",
+        message: `Item ${line}: balance amount must be greater than 0`,
+        status: 400,
+    }),
+    ITEM_NEGATIVE_VALUE: (line, field) => ({
+        code: "PAYMENT_ITEM_NEGATIVE_VALUE",
+        message: `Item ${line}: ${field} cannot be negative`,
+        status: 400,
+    }),
+    ITEM_BALANCE_EXCEEDS_DOC: (line) => ({
+        code: "PAYMENT_ITEM_BALANCE_EXCEEDS_DOC",
+        message: `Item ${line}: balance amount cannot be more than the document amount`,
+        status: 400,
+    }),
+    ITEM_TDS_EXCEEDS_BALANCE: (line) => ({
+        code: "PAYMENT_ITEM_TDS_EXCEEDS_BALANCE",
+        message: `Item ${line}: TDS amount cannot be more than the balance amount`,
+        status: 400,
+    }),
+    ITEM_DUPLICATE: (docNo) => ({
+        code: "PAYMENT_ITEM_DUPLICATE",
+        message: `Document ${docNo} is selected more than once`,
+        status: 400,
+    }),
+    LATE_REASON_REQUIRED: {
+        code: "PAYMENT_LATE_REASON_REQUIRED",
+        message: "Reason for payment after due date is required for overdue items",
+        status: 400,
+    },
+    PAYMENT_ID_REQUIRED: {
+        code: "PAYMENT_ID_REQUIRED",
+        message: "payment_ID is required",
+        status: 400,
+    },
+    PAYMENT_NOT_FOUND: (paymentID) => ({
+        code: "PAYMENT_NOT_FOUND",
+        message: `Payment ${paymentID} not found`,
+        status: 404,
+    }),
+    MAX_DOCUMENTS_EXCEEDED: (max) => ({
+        code: "PAYMENT_MAX_DOCUMENTS_EXCEEDED",
+        message: `A payment can have at most ${max} attachments`,
+        status: 400,
+    }),
+});
+
 const LOG_CATEGORY = "itc-finance";
 
 const LOG_MESSAGES = Object.freeze({
@@ -242,6 +352,10 @@ module.exports = Object.freeze({
     CLAIM_DEFAULTS,
     CLAIM_REQUIRED_FIELDS,
     CLAIM_ERRORS,
+    PAYMENT_DEFAULTS,
+    PAYMENT_REQUIRED_FIELDS,
+    PAYMENT_SEARCH_REQUIRED_FIELDS,
+    PAYMENT_ERRORS,
     LOG_CATEGORY,
     LOG_MESSAGES,
     ERRORS,

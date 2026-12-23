@@ -3,6 +3,95 @@
 @password=
 
 
+### searchOpenItems (step 1)
+# @name searchOpenItems
+POST {{server}}/odata/v4/finance/searchOpenItems
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "criteria": {
+    "customer": "42",
+    "paymentType": "SETTLE_WITH_PAY",
+    "docDateFrom": "2026-08-01",
+    "docDateTo": "2026-12-31",
+    "overdueDays": 0,
+    "docTypes": ["Invoice", "Credit Note"]
+  }
+}
+
+
+### submitPayment (step 2)
+# @name submitPayment
+POST {{server}}/odata/v4/finance/submitPayment
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "payment": {
+    "customer": "42",
+    "paymentType": "SETTLE_WITH_PAY",
+    "instrumentType": "NEFT",
+    "instrumentNumber": "HDFC458921",
+    "instrumentAmount": 566400,
+    "draweeBank": "HDFC Bank",
+    "depositingBank": "State Bank of India",
+    "tds194Q": 0,
+    "tds194A": 0,
+    "paymentDate": "2026-12-18",
+    "lateReason": "Funds released late",
+    "items": [
+      {
+        "businessArea": "2000",
+        "sapDocType": "RV",
+        "docType": "Invoice",
+        "docNo": "0900113433",
+        "invoiceNo": "0900113433",
+        "docDate": "2026-09-24",
+        "dueDate": "2026-10-24",
+        "paymentTerm": "C030",
+        "docAmount": 566400,
+        "balanceAmount": 566400,
+        "referenceNo": "E24AC22161000009",
+        "tds": 0,
+        "tdsBase": 0,
+        "tdsAmount": 0,
+        "overdue": true,
+        "remarks": "Full settlement"
+      }
+    ]
+  }
+}
+
+
+### Payment attachment metadata (after submitPayment)
+# @name PaymentDocuments_POST
+POST {{server}}/odata/v4/finance/PaymentDocuments
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "payment_ID": "{{submitPayment.response.body.ID}}",
+  "fileName": "payment-receipt.pdf",
+  "documentType": "Payment Receipt",
+  "mediaType": "application/pdf"
+}
+
+
+### Payment attachment content
+PUT {{server}}/odata/v4/finance/PaymentDocuments({{PaymentDocuments_POST.response.body.ID}})/content
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/pdf
+
+< ./sample.pdf
+
+
+### Payment with selected items
+# @name Payment_items_GET
+GET {{server}}/odata/v4/finance/Payments?$expand=items,documents&$orderby=createdAt desc
+Authorization: Basic {{username}}:{{password}}
+
+
 ### searchClaimInvoices (new claim, step 1)
 # @name searchClaimInvoices
 POST {{server}}/odata/v4/finance/searchClaimInvoices

@@ -67,8 +67,41 @@ entity Payments : cuid, managed {
     paymentAmount      : Decimal(15, 2) not null;
     currencyCode       : String(5) default 'INR';
 
+    instrumentAmount   : Decimal(15, 2);
+    draweeBank         : String(100);
+    depositingBank     : String(100);
+    tds194Q            : Decimal(15, 2) default 0;
+    tds194A            : Decimal(15, 2) default 0;
+    lateReason         : String(500);
+    remarks            : String(500);
+
+    items              : Composition of many PaymentItems
+        on items.payment = $self;
+
     documents          : Composition of many PaymentDocuments
         on documents.payment = $self;
+}
+
+entity PaymentItems : cuid {
+    payment       : Association to one Payments not null;
+    businessArea  : String(10);
+    sapDocType    : String(10);
+    docType       : String(50);
+    docNo         : String(30) not null;
+    invoiceNo     : String(30);
+    docDate       : Date;
+    dueDate       : Date;
+    paymentTerm   : String(10);
+    docAmount     : Decimal(15, 2);
+    balanceAmount : Decimal(15, 2) not null;
+    referenceNo   : String(50);
+    claimAmount   : Decimal(15, 2) default 0;
+    tds           : Decimal(15, 2) default 0;
+    tdsBase       : Decimal(15, 2) default 0;
+    tdsAmount     : Decimal(15, 2) default 0;
+    balancePayable : Decimal(15, 2);
+    overdue       : Boolean default false;
+    remarks       : String(500);
 }
 
 // -----------------------------------------------------

@@ -2,6 +2,7 @@
 "use strict";
 
 const cds = require("@sap/cds");
+const paymentSubmission = require("./payment-submission");
 
 const {
     EVENTS,
@@ -166,10 +167,8 @@ function buildPaymentQuery(Payments, filters) {
     });
 
     // All supplied database filters use AND logic.
-    if (conditions.length > 0) {
-        query.where({
-            and: conditions,
-        });
+    for (const condition of conditions) {
+        query.where(condition);
     }
 
     return query;
@@ -248,6 +247,8 @@ async function findPaymentById(req, Payments, ID) {
 // -----------------------------------------------------
 
 const register = (srv) => {
+
+    paymentSubmission.register(srv);
 
     const db = cds.entities("itc.finance");
     const Payments = db.Payments;
