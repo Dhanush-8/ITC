@@ -379,13 +379,17 @@ remaining work.
 ### Email notifications
 
 - Upload does not send an email to invited dealers or the uploader.
-- Bid submission, auction opening/closing, and approval do not send
-  emails.
-- `StockLotInvitedDealers` stores customer ID and name, but no email address.
+- Bid submission and auction opening/closing do not send emails.
+- Bid approval attempts to notify the invited dealer using the email address
+  stored in `StockLotInvitedDealers.customerEmail`. The notification uses the
+  `PSPD_BTP_Mail` destination to call Microsoft Graph `me/sendMail`; mail
+  delivery failure does not roll back approval.
+- `StockLotInvitedDealers` stores customer ID, name, and the optional email
+  address provided at upload.
 - The repository's standalone scheduled email example is not connected to
   `StockLotService` and does not provide a Stock Lot notification flow.
-- Therefore, notification recipients, triggering events, templates, and
-  failure/retry behavior still need to be defined and implemented.
+- Upload notifications, templates for other events, and retry behavior remain
+  to be defined and implemented.
 
 ### Status handling
 

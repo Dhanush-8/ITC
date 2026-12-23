@@ -1,5 +1,7 @@
-const SapCfMailer = require("sap-cf-mailer").default;
+const { executeHttpRequest } = require("@sap-cloud-sdk/http-client");
 const STRING = require("../../../utils/constants/stocklot-strings");
+
+const MAIL_DESTINATION = "PSPD_BTP_Mail";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -83,12 +85,28 @@ class StockLotEmailUtil {
         </div>
       </div>`;
 
-    const mailer = new SapCfMailer("PSPD_BTP_Mail");
-    await mailer.sendMail({
-      to,
-      subject: `Stock lot bid approved - ${referenceNo}`,
-      html,
-    });
+    await executeHttpRequest(
+      { destinationName: MAIL_DESTINATION },
+      {
+        method: "POST",
+        url: "/me/sendMail",
+        data: {
+          message: {
+            subject: `Stock lot bid approved - ${referenceNo}`,
+            body: {
+              contentType: "HTML",
+              content: html,
+            },
+            toRecipients: [
+              {
+                emailAddress: { address: to },
+              },
+            ],
+          },
+          saveToSentItems: true,
+        },
+      },
+    );
   }
 }
 
