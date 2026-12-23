@@ -4,3 +4,4 @@ using from './services/zdealer-portal/zdealer_portal_srv';
 using from './services/portal-lock/portal-lock-service';
 using from './services/finance/finance-service';
 using from './services/codelist/codelist-service';
+using from './services/planning/planning-service';
