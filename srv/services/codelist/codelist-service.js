@@ -2,7 +2,7 @@ const cds = require("@sap/cds");
 const STRING = require("../../utils/constants/codelist-strings");
 
 module.exports = cds.service.impl(function () {
-    const { PackingType } = this.entities;
+    const { Order_enquiry_packing_type } = this.entities;
 
     this.on(STRING.EVENTS.GET_PACKING_TYPES_BY_MATERIAL_CODE, async (req) => {
         const materialCode = String(req.data.materialCode ?? "").trim();
@@ -11,11 +11,12 @@ module.exports = cds.service.impl(function () {
         }
 
         const prefix = materialCode.charAt(0).toUpperCase();
-        if (prefix !== "S" && prefix !== "R") {
+        console.log(`Material code prefix: ${prefix}`);
+        if (prefix !== "S" && prefix !== "R" && prefix !== "B") {
             return [];
         }
 
-        const packingTypes = await cds.ql.SELECT.from(PackingType);
+        const packingTypes = await cds.ql.SELECT.from(Order_enquiry_packing_type);
         
         return packingTypes
             .filter(({ code }) =>

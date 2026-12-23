@@ -46,3 +46,5 @@ entity Secpack      : CodeList {}
 entity Location     : CodeList {}
 
 entity sale_order_location : CodeList {}
+
+entity Order_enquiry_packing_type : CodeList {}
