@@ -3,6 +3,7 @@
 module.exports = Object.freeze({
   EVENTS: Object.freeze({
     UPLOAD_STOCK_LOT: "uploadStockLot",
+    PREVIEW_STOCK_LOT_UPLOAD: "previewStockLotUpload",
     GET_STOCK_DASHBOARD: "getstocklotdashboard",
     EXPORT_STOCK_LOT_BID: "exportstocklotbid",
     DOWNLOAD_STOCK_LOTS: "downloadStockLots",
@@ -126,6 +127,8 @@ module.exports = Object.freeze({
     FLOOR_PRICE_NOT_FOUND:
       "SAP did not return a ZFLP floor price for this stock lot",
     STOCK_LOTS_UPLOADED: "Stock lots uploaded successfully",
+    STOCK_LOT_UPLOAD_READY_TO_SAVE:
+      "Stock lot upload passed validation and is ready to save",
     NO_INVITED_DEALERS: "At least one invited dealer is required",
     INVITED_DEALER_REQUIRED:
       "Invited dealer {index} must include a customer ID and name",

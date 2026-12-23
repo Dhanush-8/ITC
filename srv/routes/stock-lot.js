@@ -24,12 +24,8 @@ function findUploadedFile(req) {
   return files.find((uploadedFile) => uploadedFile.fieldname === "file");
 }
 
-router.post(
-  "/uploadStockLot",
-  cds.middlewares.context(),
-  cds.middlewares.auth(),
-  multipartUpload(),
-  async (req, res, next) => {
+function stockLotUploadHandler(event) {
+  return async (req, res, next) => {
     const file = findUploadedFile(req);
     if (!file) {
       logRouteRejection(
@@ -60,7 +56,7 @@ router.post(
       }
 
       const result = await cds.services.StockLotService.send(
-        STRING.EVENTS.UPLOAD_STOCK_LOT,
+        event,
         {
           file: file.buffer.toString("base64"),
           fileName: file.originalname,
@@ -75,7 +71,23 @@ router.post(
     } catch (error) {
       next(error);
     }
-  },
+  };
+}
+
+router.post(
+  "/previewStockLotUpload",
+  cds.middlewares.context(),
+  cds.middlewares.auth(),
+  multipartUpload(),
+  stockLotUploadHandler(STRING.EVENTS.PREVIEW_STOCK_LOT_UPLOAD),
+);
+
+router.post(
+  "/uploadStockLot",
+  cds.middlewares.context(),
+  cds.middlewares.auth(),
+  multipartUpload(),
+  stockLotUploadHandler(STRING.EVENTS.UPLOAD_STOCK_LOT),
 );
 
 router.get(

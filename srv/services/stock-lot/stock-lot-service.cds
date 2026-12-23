@@ -33,6 +33,57 @@ service StockLotService {
         referenceNo   : String(30);
     }
 
+    type StockLotUploadPreviewRow {
+        excelRow       : Integer;
+        lotNumber      : String(50);
+        status         : db.StockLotStatus;
+        machine        : String(50);
+        machineCode    : String(50);
+        sloc           : String(20);
+        category       : String(20);
+        orderId        : String(20);
+        item           : String(10);
+        materialNo     : String(20);
+        type_code      : String(20);
+        packing        : String(50);
+        packingCode    : String(50);
+        gsm            : Decimal(13, 3);
+        width          : Decimal(13, 3);
+        length         : Decimal(13, 3);
+        roll_od        : Decimal(13, 3);
+        coreType       : String(50);
+        rollsPerPack   : Decimal(13, 3);
+        net_wt         : Decimal(13, 3);
+        age            : String(40);
+        prod_code      : String(50);
+        sales_office   : String(50);
+        stockClass     : String(1);
+        aval_qty       : Decimal(13, 3);
+        grood_wt       : Decimal(13, 3);
+        sto_no         : String(50);
+        plant          : String(10);
+        description    : String(255);
+        floorPrice     : Decimal(15, 2);
+    }
+
+    type StockLotUploadPreviewRows : array of StockLotUploadPreviewRow;
+
+    type StockLotUploadPreviewResult {
+        status              : String(30);
+        totalRows           : Integer;
+        acceptedRows        : Integer;
+        rejectedRows        : Integer;
+        message             : LargeString;
+        errors              : UploadValidationErrors;
+        fileName            : String(255);
+        stockType           : String(20);
+        plant               : String(10);
+        startDateTime       : Timestamp;
+        validityEndDateTime : Timestamp;
+        invitedDealers      : InvitedDealerInputs;
+        stockLots           : StockLotUploadPreviewRows;
+    }
+
     type BidInput {
         stockLotID      : UUID;
         bidPrice        : Decimal(15, 2);
@@ -284,6 +335,15 @@ service StockLotService {
                        plant: String(10),
                        startDateTime: Timestamp,
                        validityEndDateTime: Timestamp) returns UploadResult;
+
+    action previewStockLotUpload(file: LargeString,
+                       fileName: String(255),
+                       stockType: String(20),
+                       invitedDealers: InvitedDealerInputs,
+                       plant: String(10),
+                       startDateTime: Timestamp,
+                       validityEndDateTime: Timestamp)
+                       returns StockLotUploadPreviewResult;
 
     
 

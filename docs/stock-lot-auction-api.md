@@ -61,6 +61,19 @@ The route converts the uploaded file to base64 and sends it to the CAP action.
 The response is JSON. A missing file returns HTTP 400; malformed dealer JSON
 also returns HTTP 400.
 
+### Previewing before saving
+
+Call `POST /stock-lot/previewStockLotUpload` with the same multipart fields to
+validate the workbook before saving. A successful preview returns
+`READY_TO_SAVE`, normalized invited dealers, and the proposed stock-lot rows.
+Validation failures return `VALIDATION_FAILED` with row-level `errors`. Preview
+does not create an upload batch, auction, invitations, stock lots, or reserve
+lot numbers. Generated lot numbers and the auction reference are assigned only
+when the client calls `/stock-lot/uploadStockLot`.
+
+The upload action validates again when saving, so changes made after preview
+cannot bypass validation.
+
 ### OData action upload
 
 The same action is exposed at:
@@ -93,6 +106,10 @@ base64-encoded Excel content:
 
 `fileName` is optional; the service uses `stock-lot-upload.xlsx` if it is not
 provided. The end timestamp must be later than the start timestamp.
+
+The OData preview action is available at
+`POST /odata/v4/stock-lot/previewStockLotUpload` and accepts the same JSON
+fields as `uploadStockLot`.
 
 ### Excel format and row mapping
 

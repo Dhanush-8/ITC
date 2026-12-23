@@ -42,6 +42,73 @@ function formatStockLotMessage(template, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 }
 
+function formatUploadValidationErrors(errors) {
+  return errors.map((error) => ({
+    excelRow: error.excelRow ?? 0,
+    fieldName: error.fieldName ?? null,
+    errorCode: error.errorCode || "VALIDATION_ERROR",
+    message: error.message,
+    sourceValue:
+      error.sourceValue == null
+        ? null
+        : String(error.sourceValue).substring(0, 255),
+  }));
+}
+
+function countRejectedUploadRows(errors) {
+  return new Set(
+    errors.map((error) => error.excelRow).filter((rowNumber) => rowNumber > 0),
+  ).size;
+}
+
+function finiteNumberOrNull(value) {
+  return Number.isFinite(value) ? value : null;
+}
+
+function summarizeUploadErrors(errors, fallbackMessage) {
+  const distinctMessages = [
+    ...new Set(errors.map((error) => error.message).filter(Boolean)),
+  ];
+  return distinctMessages.length > 0
+    ? distinctMessages.join("; ")
+    : fallbackMessage;
+}
+
+function toStockLotUploadPreviewRows(rows) {
+  return rows.map((row) => ({
+    excelRow: row.excelRow,
+    lotNumber: null,
+    status: "OPEN",
+    machine: row.machine ?? null,
+    machineCode: row.machineCode ?? null,
+    sloc: row.sloc,
+    category: row.category,
+    orderId: row.orderId,
+    item: row.item,
+    materialNo: row.materialNo,
+    type_code: row.type_code,
+    packing: row.packing ?? null,
+    packingCode: row.packingCode ?? null,
+    gsm: finiteNumberOrNull(row.gsm),
+    width: finiteNumberOrNull(row.width),
+    length: finiteNumberOrNull(row.length),
+    roll_od: finiteNumberOrNull(row.roll_od),
+    coreType: row.coreType,
+    rollsPerPack: finiteNumberOrNull(row.rollsPerPack),
+    net_wt: finiteNumberOrNull(row.net_wt),
+    age: row.age,
+    prod_code: row.prod_code,
+    sales_office: row.sales_office,
+    stockClass: row.stockClass,
+    aval_qty: finiteNumberOrNull(row.aval_qty),
+    grood_wt: finiteNumberOrNull(row.grood_wt),
+    sto_no: row.sto_no,
+    plant: row.plant,
+    description: row.description,
+    floorPrice: finiteNumberOrNull(row.floorPrice),
+  }));
+}
+
 function formatStockLotForResponse(lot) {
   const { machine_code, packing_code, ...lotDetails } = lot;
   return {
@@ -202,6 +269,235 @@ module.exports = cds.service.impl(async function () {
   const AUCTION_STATUS_VALUES = Object.freeze(
     Object.values(AUCTION_STATUS),
   );
+
+  const prepareStockLotUpload = async (req) => {
+    const {
+      file,
+      fileName,
+      stockType,
+      invitedDealers,
+      plant,
+      startDateTime,
+      validityEndDateTime,
+    } = req.data;
+
+    const startTime =
+      startDateTime == null ? NaN : new Date(startDateTime).getTime();
+    const endTime =
+      validityEndDateTime == null
+        ? NaN
+        : new Date(validityEndDateTime).getTime();
+    if (
+      !Number.isFinite(startTime) ||
+      !Number.isFinite(endTime) ||
+      endTime <= startTime
+    ) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        STRING.ERRORS.VALID_BIDDING_TIMES_REQUIRED,
+      );
+    }
+
+    let normalizedInvitedDealers;
+    try {
+      normalizedInvitedDealers = normalizeInvitedDealers(invitedDealers);
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.VALIDATION_FAILED,
+      );
+    }
+
+    let rows;
+    try {
+      const workbook = validateAndReadExcel(file);
+      rows = parseExcel(workbook);
+      if (plant) {
+        rows.forEach((row) => {
+          row.plant = plant;
+        });
+      }
+
+      if (!rows.length) {
+        return rejectStockLotRequest(
+          req,
+          400,
+          STRING.ERRORS.EXCEL_FILE_EMPTY,
+          STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+        );
+      }
+    } catch (error) {
+      return rejectStockLotRequest(
+        req,
+        400,
+        error.message,
+        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
+      );
+    }
+
+    let erpValidation;
+    try {
+      erpValidation = await validateERPOrders(rows, req);
+    } catch (error) {
+      if (error.statusCode === 501) {
+        return rejectStockLotRequest(
+          req,
+          error.statusCode,
+          error.message,
+          STRING.LOG_REASONS.PROCESSING_FAILED,
+        );
+      }
+      return rejectStockLotRequest(
+        req,
+        502,
+        STRING.ERRORS.SALES_ORDER_LOOKUP_FAILED,
+        error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+      );
+    }
+
+    let priceSimulation = {
+      floorPriceByExcelRow: new Map(),
+      errors: [],
+    };
+    if (erpValidation.errors.length === 0) {
+      try {
+        priceSimulation = await simulateStockLotPrices(
+          rows,
+          stockType,
+          plant,
+          req,
+        );
+      } catch (error) {
+        if (error.statusCode === 501) {
+          return rejectStockLotRequest(
+            req,
+            error.statusCode,
+            error.message,
+            STRING.LOG_REASONS.PROCESSING_FAILED,
+          );
+        }
+        return rejectStockLotRequest(
+          req,
+          502,
+          STRING.ERRORS.STOCK_LOT_PRICE_LOOKUP_FAILED,
+          error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
+        );
+      }
+    }
+
+    for (const row of rows) {
+      row.erpCustomerId = erpValidation.customerByOrder.get(
+        String(row.orderId ?? "").trim(),
+      );
+      row.floorPrice = priceSimulation.floorPriceByExcelRow.get(row.excelRow);
+    }
+
+    return {
+      fileName,
+      stockType,
+      normalizedInvitedDealers,
+      plant,
+      startDateTime,
+      validityEndDateTime,
+      rows,
+      erpValidation,
+      priceSimulation,
+    };
+  };
+
+  const validateStockLotUploadRows = async (
+    tx,
+    rows,
+    stockType,
+    erpValidation,
+    priceSimulation,
+  ) => {
+    const errors = [...priceSimulation.errors];
+    const existingStockLotKeys = await tx.run(
+      SELECT.from(StockLots).columns("orderId", "item", "age", "sloc"),
+    );
+    const duplicateErrors = validateDuplicates(rows, existingStockLotKeys);
+
+    if (duplicateErrors.length > 0) {
+      errors.push(...duplicateErrors);
+      return { normalizedStockType: normalizeStockType(stockType), errors };
+    }
+
+    const normalizedStockType = normalizeStockType(stockType);
+    const stockTypeRecord = await tx.run(
+      SELECT.one.from(StockLotTypes).where({
+        code: normalizedStockType,
+        active: true,
+      }),
+    );
+    errors.push(...validateStockRows(rows, stockType, stockTypeRecord));
+
+    const machineValues = rows
+      .map((row) => String(row.machine ?? "").trim())
+      .filter(Boolean);
+    const paperMachines = machineValues.length
+      ? await tx.run(SELECT.from(PaperMachine).columns("code", "description"))
+      : [];
+    const paperMachineByValue = createCodeDescriptionIndex(paperMachines);
+
+    for (const row of rows) {
+      const machineValue = String(row.machine ?? "").trim();
+      if (!machineValue) {
+        row.machineCode = null;
+        continue;
+      }
+
+      const paperMachine = paperMachineByValue.get(machineValue.toUpperCase());
+      if (!paperMachine) {
+        errors.push({
+          excelRow: row.excelRow,
+          fieldName: "machine",
+          errorCode: "PAPER_MACHINE_NOT_FOUND",
+          message: STRING.ERRORS.PAPER_MACHINE_NOT_FOUND,
+          sourceValue: machineValue,
+        });
+        continue;
+      }
+
+      row.machineCode = paperMachine.code;
+    }
+
+    const packingValues = rows
+      .map((row) => String(row.packing ?? "").trim())
+      .filter(Boolean);
+    const subPackings = packingValues.length
+      ? await tx.run(SELECT.from(SubPacking).columns("code", "description"))
+      : [];
+    const subPackingByValue = createCodeDescriptionIndex(subPackings);
+
+    for (const row of rows) {
+      const packingValue = String(row.packing ?? "").trim();
+      if (!packingValue) {
+        row.packingCode = null;
+        continue;
+      }
+
+      const subPacking = subPackingByValue.get(packingValue.toUpperCase());
+      if (!subPacking) {
+        errors.push({
+          excelRow: row.excelRow,
+          fieldName: "packing",
+          errorCode: "SUB_PACKING_NOT_FOUND",
+          message: STRING.ERRORS.SUB_PACKING_NOT_FOUND,
+          sourceValue: packingValue,
+        });
+        continue;
+      }
+
+      row.packingCode = subPacking.code;
+    }
+
+    errors.push(...erpValidation.errors);
+    return { normalizedStockType, errors };
+  };
 
   this.before("DELETE", "StockLotAuctions", async (req) => {
     const referenceNo = String(req.data.referenceNo ?? "").trim();
@@ -1355,136 +1651,55 @@ module.exports = cds.service.impl(async function () {
     return submitBid(req, referenceNo, customerId, bids, true);
   });
 
+  this.on(STRING.EVENTS.PREVIEW_STOCK_LOT_UPLOAD, async (req) => {
+    const prepared = await prepareStockLotUpload(req);
+    const validation = await cds.tx((tx) =>
+      validateStockLotUploadRows(
+        tx,
+        prepared.rows,
+        prepared.stockType,
+        prepared.erpValidation,
+        prepared.priceSimulation,
+      ),
+    );
+    const errors = formatUploadValidationErrors(validation.errors);
+    const isValid = errors.length === 0;
+
+    return {
+      status: isValid ? "READY_TO_SAVE" : "VALIDATION_FAILED",
+      totalRows: prepared.rows.length,
+      acceptedRows: isValid ? prepared.rows.length : 0,
+      rejectedRows: countRejectedUploadRows(errors),
+      message: summarizeUploadErrors(
+        errors,
+        isValid
+          ? STRING.ERRORS.STOCK_LOT_UPLOAD_READY_TO_SAVE
+          : STRING.ERRORS.STOCK_LOT_UPLOAD_VALIDATION_FAILED,
+      ),
+      errors,
+      fileName: prepared.fileName || "stock-lot-upload.xlsx",
+      stockType: validation.normalizedStockType,
+      plant: prepared.plant,
+      startDateTime: prepared.startDateTime,
+      validityEndDateTime: prepared.validityEndDateTime,
+      invitedDealers: prepared.normalizedInvitedDealers,
+      stockLots: toStockLotUploadPreviewRows(prepared.rows),
+    };
+  });
+
   this.on(STRING.EVENTS.UPLOAD_STOCK_LOT, async (req) => {
+    const prepared = await prepareStockLotUpload(req);
     const {
-      file,
       fileName,
       stockType,
-      invitedDealers,
+      normalizedInvitedDealers,
       plant,
       startDateTime,
       validityEndDateTime,
-    } = req.data;
-
-    const startTime =
-      startDateTime == null ? NaN : new Date(startDateTime).getTime();
-    const endTime =
-      validityEndDateTime == null
-        ? NaN
-        : new Date(validityEndDateTime).getTime();
-    if (
-      !Number.isFinite(startTime) ||
-      !Number.isFinite(endTime) ||
-      endTime <= startTime
-    ) {
-      return rejectStockLotRequest(
-        req,
-        400,
-        STRING.ERRORS.VALID_BIDDING_TIMES_REQUIRED,
-      );
-    }
-
-    // --------------------------------------------------
-    // 1. Validate and parse the uploaded Excel file
-    // --------------------------------------------------
-    let normalizedInvitedDealers;
-    try {
-      normalizedInvitedDealers = normalizeInvitedDealers(invitedDealers);
-    } catch (error) {
-      return rejectStockLotRequest(
-        req,
-        400,
-        error.message,
-        STRING.LOG_REASONS.VALIDATION_FAILED,
-      );
-    }
-
-    let rows;
-
-    try {
-      const workbook = validateAndReadExcel(file);
-
-      rows = parseExcel(workbook);
-      if (plant) {
-        rows.forEach((row) => {
-          row.plant = plant;
-        });
-      }
-
-      if (!rows.length) {
-        return rejectStockLotRequest(
-          req,
-          400,
-          STRING.ERRORS.EXCEL_FILE_EMPTY,
-          STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
-        );
-      }
-    } catch (error) {
-      return rejectStockLotRequest(
-        req,
-        400,
-        error.message,
-        STRING.LOG_REASONS.FILE_VALIDATION_FAILED,
-      );
-    }
-
-    let erpValidation;
-    try {
-      erpValidation = await validateERPOrders(rows, req);
-    } catch (error) {
-      if (error.statusCode === 501) {
-        return rejectStockLotRequest(
-          req,
-          error.statusCode,
-          error.message,
-          STRING.LOG_REASONS.PROCESSING_FAILED,
-        );
-      }
-      return rejectStockLotRequest(
-        req,
-        502,
-        STRING.ERRORS.SALES_ORDER_LOOKUP_FAILED,
-        error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
-      );
-    }
-
-    let priceSimulation = {
-      floorPriceByExcelRow: new Map(),
-      errors: [],
-    };
-    if (erpValidation.errors.length === 0) {
-      try {
-        priceSimulation = await simulateStockLotPrices(
-          rows,
-          stockType,
-          plant,
-          req,
-        );
-        console.log("priceSimulation",priceSimulation)
-      } catch (error) {
-        if (error.statusCode === 501) {
-          return rejectStockLotRequest(
-            req,
-            error.statusCode,
-            error.message,
-            STRING.LOG_REASONS.PROCESSING_FAILED,
-          );
-        }
-        return rejectStockLotRequest(
-          req,
-          502,
-          STRING.ERRORS.STOCK_LOT_PRICE_LOOKUP_FAILED,
-          error.message || STRING.LOG_REASONS.PROCESSING_FAILED,
-        );
-      }
-    }
-
-    for (const row of rows) {
-      row.erpCustomerId = erpValidation.customerByOrder.get(
-        String(row.orderId ?? "").trim(),
-      );
-      row.floorPrice = priceSimulation.floorPriceByExcelRow.get(row.excelRow);
-    }
+      rows,
+      erpValidation,
+      priceSimulation,
+    } = prepared;
 
     // --------------------------------------------------
     // 2. Create upload batch and perform validations
@@ -1508,111 +1723,13 @@ module.exports = cds.service.impl(async function () {
 
       await tx.run(INSERT.into(UploadBatches).entries(batch));
 
-      let errors = [...priceSimulation.errors];
-
-      // --------------------------------------------------
-      // 3. Duplicate validation
-      // --------------------------------------------------
-
-      const existingStockLotKeys = await tx.run(
-        SELECT.from(StockLots).columns("orderId", "item", "age", "sloc"),
+      const { normalizedStockType, errors } = await validateStockLotUploadRows(
+        tx,
+        rows,
+        stockType,
+        erpValidation,
+        priceSimulation,
       );
-      const duplicateErrors = validateDuplicates(rows, existingStockLotKeys);
-
-      if (duplicateErrors.length > 0) {
-        errors.push(...duplicateErrors);
-
-        // Required exact business error message
-        return await saveFailedBatch(
-          tx,
-          batchID,
-          rows.length,
-          errors,
-          STRING.ERRORS.DUPLICATE_STOCK_LOTS,
-        );
-      }
-
-      // --------------------------------------------------
-      // 4. Stock type and mandatory field validation
-      // --------------------------------------------------
-
-      const normalizedStockType = normalizeStockType(stockType);
-      const stockTypeRecord = await tx.run(
-        SELECT.one.from(StockLotTypes).where({
-          code: normalizedStockType,
-          active: true,
-        }),
-      );
-      const stockErrors = validateStockRows(rows, stockType, stockTypeRecord);
-
-      errors.push(...stockErrors);
-      const machineValues = rows
-        .map((row) => String(row.machine ?? "").trim())
-        .filter(Boolean);
-      const paperMachines = machineValues.length
-        ? await tx.run(
-            SELECT.from(PaperMachine).columns("code", "description"),
-          )
-        : [];
-      const paperMachineByValue = createCodeDescriptionIndex(paperMachines);
-
-      for (const row of rows) {
-        const machineValue = String(row.machine ?? "").trim();
-        if (!machineValue) {
-          row.machineCode = null;
-          continue;
-        }
-
-        const paperMachine = paperMachineByValue.get(
-          machineValue.toUpperCase(),
-        );
-        if (!paperMachine) {
-          errors.push({
-            excelRow: row.excelRow,
-            fieldName: "machine",
-            errorCode: "PAPER_MACHINE_NOT_FOUND",
-            message: STRING.ERRORS.PAPER_MACHINE_NOT_FOUND,
-            sourceValue: machineValue,
-          });
-          continue;
-        }
-
-        row.machineCode = paperMachine.code;
-      }
-
-      const packingValues = rows
-        .map((row) => String(row.packing ?? "").trim())
-        .filter(Boolean);
-      const subPackings = packingValues.length
-        ? await tx.run(SELECT.from(SubPacking).columns("code", "description"))
-        : [];
-      const subPackingByValue = createCodeDescriptionIndex(subPackings);
-
-      for (const row of rows) {
-        const packingValue = String(row.packing ?? "").trim();
-        if (!packingValue) {
-          row.packingCode = null;
-          continue;
-        }
-
-        const subPacking = subPackingByValue.get(
-          packingValue.toUpperCase(),
-        );
-        if (!subPacking) {
-          errors.push({
-            excelRow: row.excelRow,
-            fieldName: "packing",
-            errorCode: "SUB_PACKING_NOT_FOUND",
-            message: STRING.ERRORS.SUB_PACKING_NOT_FOUND,
-            sourceValue: packingValue,
-          });
-          continue;
-        }
-
-        row.packingCode = subPacking.code;
-      }
-
-      errors.push(...erpValidation.errors);
 
       // --------------------------------------------------
       // 5. Stop if any validation errors exist
@@ -1793,38 +1910,22 @@ module.exports = cds.service.impl(async function () {
     // --------------------------------------------------
 
     async function saveFailedBatch(tx, batchID, totalRows, errors, message) {
-      const validationErrors = errors.map((error) => ({
-        excelRow: error.excelRow ?? 0,
-        fieldName: error.fieldName ?? null,
-        errorCode: error.errorCode || "VALIDATION_ERROR",
-        message: error.message,
-        sourceValue:
-          error.sourceValue == null
-            ? null
-            : String(error.sourceValue).substring(0, 255),
-      }));
+      const validationErrors = formatUploadValidationErrors(errors);
       const errorEntries = validationErrors.map((error) => ({
         ...error,
         ID: randomUUID(),
         uploadBatch_ID: batchID,
       }));
-      const distinctMessages = [
-        ...new Set(validationErrors.map((error) => error.message).filter(Boolean)),
-      ];
-      const responseMessage =
-        distinctMessages.length > 0
-          ? distinctMessages.join("; ")
-          : message;
+      const responseMessage = summarizeUploadErrors(
+        validationErrors,
+        message,
+      );
 
       if (errorEntries.length > 0) {
         await tx.run(INSERT.into(StockLotUploadErrors).entries(errorEntries));
       }
 
-      const rejectedRows = new Set(
-        errors
-          .map((error) => error.excelRow)
-          .filter((rowNumber) => rowNumber > 0),
-      ).size;
+      const rejectedRows = countRejectedUploadRows(errors);
 
       stockLotLogger.warn(STRING.LOG_MESSAGES.UPLOAD_VALIDATION_FAILED, {
         event: STRING.LOG_EVENTS.UPLOAD_VALIDATION_FAILED,
