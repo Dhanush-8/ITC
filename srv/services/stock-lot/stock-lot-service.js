@@ -8,6 +8,7 @@ const { validateERPOrders } = require("./lib/erp-validator");
 const {
   simulateStockLotPrices,
 } = require("./integrations/stock-lot-simulation-service");
+const { connectToErp } = require("./integrations/erp-connection");
 const {
   validateStockRows,
   normalizeStockType,
@@ -33,6 +34,7 @@ const {
   getJwtClaims,
 } = require("../../utils/commons/jwt-claims");
 const { getEmailSearchUsername } = require("../../utils/commons/email-search");
+const { getErp } = require("../../utils/commons/erp-context");
 
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
 
@@ -140,9 +142,9 @@ async function resolveDealerCustomerId(req) {
     );
   }
 
-  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  const erp = await connectToErp(req);
   const { User_DetailsSet } = erp.entities;
-   console.log("emailUsername",emailUsername)
+  console.log("emailUsername", emailUsername);
   const userDetails = await erp.run(
     SELECT.from(User_DetailsSet).where({ Email_serach: emailUsername }),
   );
@@ -177,6 +179,12 @@ async function resolveDealerCustomerId(req) {
 }
 
 module.exports = cds.service.impl(async function () {
+  this.before("*", (req) => {
+    req.erp = String(getErp(req) ?? "")
+      .trim()
+      .toUpperCase();
+  });
+
   const { salesLot, stockLotItem } = cds.entities;
 
   const {
@@ -838,7 +846,7 @@ module.exports = cds.service.impl(async function () {
     let emailSent = true;
     try {
       await StockLotEmailUtil.sendBidApprovedEmail(approval.emailDetails);
-    } catch {
+    } catch (error) {
       emailSent = false;
       stockLotLogger.error(STRING.LOG_MESSAGES.BID_APPROVAL_EMAIL_FAILED, {
         event: STRING.LOG_EVENTS.BID_APPROVAL_EMAIL_FAILED,
@@ -846,6 +854,9 @@ module.exports = cds.service.impl(async function () {
         referenceNo,
         stockLotID,
         reason: "EMAIL_NOTIFICATION_FAILED",
+        errorName: error?.name ?? typeof error,
+        errorCode: error?.code ?? null,
+        errorMessage: error?.message ?? String(error),
       });
     }
 
@@ -1416,8 +1427,16 @@ module.exports = cds.service.impl(async function () {
 
     let erpValidation;
     try {
-      erpValidation = await validateERPOrders(rows);
+      erpValidation = await validateERPOrders(rows, req);
     } catch (error) {
+      if (error.statusCode === 501) {
+        return rejectStockLotRequest(
+          req,
+          error.statusCode,
+          error.message,
+          STRING.LOG_REASONS.PROCESSING_FAILED,
+        );
+      }
       return rejectStockLotRequest(
         req,
         502,
@@ -1432,9 +1451,22 @@ module.exports = cds.service.impl(async function () {
     };
     if (erpValidation.errors.length === 0) {
       try {
-        priceSimulation = await simulateStockLotPrices(rows, stockType, plant);
+        priceSimulation = await simulateStockLotPrices(
+          rows,
+          stockType,
+          plant,
+          req,
+        );
         console.log("priceSimulation",priceSimulation)
       } catch (error) {
+        if (error.statusCode === 501) {
+          return rejectStockLotRequest(
+            req,
+            error.statusCode,
+            error.message,
+            STRING.LOG_REASONS.PROCESSING_FAILED,
+          );
+        }
         return rejectStockLotRequest(
           req,
           502,

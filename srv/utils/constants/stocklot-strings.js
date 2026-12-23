@@ -73,6 +73,8 @@ module.exports = Object.freeze({
     DEALER_CUSTOMER_NOT_FOUND: "No dealer customer was found for this email",
     DEALER_CUSTOMER_AMBIGUOUS:
       "Multiple dealer customers were found for this email",
+    S4_ERP_NOT_IMPLEMENTED:
+      "The selected ERP is not supported yet; S/4 integration is not implemented",
     REFERENCE_CUSTOMER_AND_STOCK_LOT_REQUIRED:
       "Reference number, customer ID, and stock lot ID are required",
     AUCTION_NOT_FOUND: "Auction was not found",

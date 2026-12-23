@@ -1,5 +1,5 @@
-const cds = require("@sap/cds");
 const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
+const { connectToErp } = require("./erp-connection");
 
 const MAX_CONCURRENT_LOOKUPS = 8;
 
@@ -41,7 +41,7 @@ function getSalesOrderResults(value) {
   return response ? [response] : [];
 }
 
-async function fetchSalesOrders(orderNumbers) {
+async function fetchSalesOrders(orderNumbers, req) {
   const uniqueOrderNumbers = [
     ...new Set(orderNumbers.map((orderNumber) => String(orderNumber).trim())),
   ].filter(Boolean);
@@ -50,7 +50,7 @@ async function fetchSalesOrders(orderNumbers) {
     return [];
   }
 
-  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  const erp = await connectToErp(req);
   console.log("erp",erp)
   const { Sal_Ord_HeaderSet } = erp.entities;
   console.log("Sal_Ord_HeaderSet",Sal_Ord_HeaderSet);

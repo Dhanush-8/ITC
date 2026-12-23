@@ -1,4 +1,4 @@
-const cds = require("@sap/cds");
+const { connectToErp } = require("./erp-connection");
 const STRING = require("../../../utils/constants/stocklot-strings");
 
 const BATCH_SIZE = 10;
@@ -209,7 +209,7 @@ function collectFloorPrices(response, rows) {
   return { floorPriceByExcelRow, errors };
 }
 
-async function simulateStockLotPrices(rows, stockType, plant) {
+async function simulateStockLotPrices(rows, stockType, plant, req) {
   const errors = getSimulationInputErrors(rows, plant);
   console.log("stimulation Erro",errors)
   const floorPriceByExcelRow = new Map();
@@ -225,7 +225,7 @@ async function simulateStockLotPrices(rows, stockType, plant) {
 
   const purchaseNumber = formatPurchaseNumber(new Date());
   const batches = groupRowsIntoBatches(rows);
-  const erp = await cds.connect.to("ZDEALER_PORTAL_SRV");
+  const erp = await connectToErp(req);
 
   for (const batch of batches) {
     const payload = buildSimulationPayload(

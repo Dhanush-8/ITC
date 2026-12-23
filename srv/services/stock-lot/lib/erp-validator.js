@@ -12,13 +12,13 @@ function getUniqueOrders(rows) {
 
 const STRING = require("../../../utils/constants/stocklot-strings");
 
-async function validateERPOrders(rows) {
+async function validateERPOrders(rows, req) {
   const orderNumbers = getUniqueOrders(rows);
   if (orderNumbers.length === 0) {
     return { errors: [], customerByOrder: new Map() };
   }
 
-  const erpOrders = await fetchSalesOrders(orderNumbers);
+  const erpOrders = await fetchSalesOrders(orderNumbers, req);
   console.log("erpOrders",erpOrders);
   const ordersByNumber = new Map(
     erpOrders.map((order) => [String(order.orderId ?? "").trim(), order]),

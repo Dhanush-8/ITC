@@ -38,6 +38,7 @@ module.exports = cds.service.impl(async function () {
         }
 
         const emailUsername = getEmailSearchUsername(email);
+        console.log("emailUsername", emailUsername);
         if (!emailUsername) {
             return rejectCustomerLookup(
                 req,
