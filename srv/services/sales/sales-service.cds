@@ -67,8 +67,6 @@ service SalesService {
 
     function getReelInnerDiameters() returns array of CodeOption;
 
-    function getRequirementLocations() returns array of CodeOption;
-
     action exportStocks() returns LargeBinary;
 
 
