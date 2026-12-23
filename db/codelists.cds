@@ -47,4 +47,10 @@ entity Location     : CodeList {}
 
 entity sale_order_location : CodeList {}
 
+entity sale_order_method : CodeList {}
+
+entity sale_order_type : CodeList {}
+
+entity sales_innerDiameter_Data : CodeList {}
+
 entity Order_enquiry_packing_type : CodeList {}

@@ -48,6 +48,9 @@ service SalesService {
     @readonly
     entity Plants          as projection on db.Plants;
 
+    @readonly
+    entity OrderTypes      as projection on db.OrderTypes;
+
     entity SalesOrders     as projection on db.SalesOrders;
 
     @cds.redirection.target: true
