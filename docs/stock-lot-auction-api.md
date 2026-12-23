@@ -382,8 +382,12 @@ remaining work.
 - Bid submission and auction opening/closing do not send emails.
 - Bid approval attempts to notify the invited dealer using the email address
   stored in `StockLotInvitedDealers.customerEmail`. The notification uses the
-  `PSPD_BTP_Mail` destination to call Microsoft Graph `me/sendMail`; mail
-  delivery failure does not roll back approval.
+  `PSPD_BTP_Mail` destination to call Microsoft Graph
+  `/users/{sender}/sendMail`; mail delivery failure does not roll back approval.
+- Configure the destination with `OAuth2ClientCredentials` and set
+  `PSPD_BTP_MAIL_SENDER` to the sending mailbox's user principal name or email.
+  The Microsoft application needs the Graph application `Mail.Send` permission
+  with admin consent. Keep client credentials in the destination, not code.
 - `StockLotInvitedDealers` stores customer ID, name, and the optional email
   address provided at upload.
 - The repository's standalone scheduled email example is not connected to

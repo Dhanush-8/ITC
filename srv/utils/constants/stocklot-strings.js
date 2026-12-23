@@ -167,6 +167,8 @@ module.exports = Object.freeze({
       "Cannot send bid approval email with an invalid quote",
     BID_APPROVAL_EMAIL_TIME_INVALID:
       "Cannot send bid approval email with an invalid approval time",
+    BID_APPROVAL_EMAIL_SENDER_REQUIRED:
+      "The Microsoft Graph sender mailbox is not configured",
     REQUEST_VALIDATION_FAILED: "Request validation failed",
     REQUEST_FAILED: "Stock-lot request failed",
     FIELD_RECEIVED_EXPECTED: "{field} received {received}; expected {expected}",

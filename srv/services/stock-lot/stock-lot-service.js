@@ -848,6 +848,7 @@ module.exports = cds.service.impl(async function () {
       await StockLotEmailUtil.sendBidApprovedEmail(approval.emailDetails);
     } catch (error) {
       emailSent = false;
+      const rootCause = error?.rootCause ?? error?.cause ?? null;
       stockLotLogger.error(STRING.LOG_MESSAGES.BID_APPROVAL_EMAIL_FAILED, {
         event: STRING.LOG_EVENTS.BID_APPROVAL_EMAIL_FAILED,
         outcome: STRING.LOG_OUTCOMES.FAILURE,
@@ -857,6 +858,8 @@ module.exports = cds.service.impl(async function () {
         errorName: error?.name ?? typeof error,
         errorCode: error?.code ?? null,
         errorMessage: error?.message ?? String(error),
+        causeName: rootCause?.name ?? null,
+        causeMessage: rootCause?.message ?? null,
       });
     }
 

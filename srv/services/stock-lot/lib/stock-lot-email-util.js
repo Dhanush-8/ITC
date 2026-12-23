@@ -2,6 +2,7 @@ const { executeHttpRequest } = require("@sap-cloud-sdk/http-client");
 const STRING = require("../../../utils/constants/stocklot-strings");
 
 const MAIL_DESTINATION = "PSPD_BTP_Mail";
+const MAIL_SENDER_ENV = "PSPD_BTP_MAIL_SENDER";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -23,6 +24,13 @@ class StockLotEmailUtil {
   }) {
     if (!to) {
       throw new Error(STRING.ERRORS.BID_APPROVAL_EMAIL_RECIPIENT_REQUIRED);
+    }
+
+    const sender = "mandapati.nageswararao@itc.in"
+    if (!sender) {
+      throw new Error(
+        STRING.ERRORS.BID_APPROVAL_EMAIL_SENDER_REQUIRED,
+      );
     }
 
     const price = Number(bidPrice);
@@ -89,7 +97,7 @@ class StockLotEmailUtil {
       { destinationName: MAIL_DESTINATION },
       {
         method: "POST",
-        url: "/me/sendMail",
+        url: `/users/${encodeURIComponent(sender)}/sendMail`,
         data: {
           message: {
             subject: `Stock lot bid approved - ${referenceNo}`,
