@@ -284,11 +284,13 @@ same token-based customer resolution.
 
 The backend requires a non-empty bid list, unique lot IDs within that list,
 price and quantity greater than zero, a delivery address, an existing auction,
-and an invitation for the customer. Each lot must belong to the auction, have
-a numeric available quantity, and have enough quantity for the bid. A closed
-or expired auction returns 409. An invited dealer may submit one bid per stock
-lot; submitting again for the same lot returns 409. Different invited dealers
-may each submit a bid for the same stock lot.
+and an invitation for the customer. Each bid price must also be strictly
+greater than that lot's stored `floorPrice`; lots without a valid floor price
+cannot be bid on. Each lot must belong to the auction, have a numeric available
+quantity, and have enough quantity for the bid. A closed or expired auction
+returns 409. An invited dealer may submit one bid per stock lot; submitting
+again for the same lot returns 409. Different invited dealers may each submit
+a bid for the same stock lot.
 
 ### Download and upload bid workbooks
 

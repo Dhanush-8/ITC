@@ -94,6 +94,12 @@ module.exports = Object.freeze({
       "Stock lot {stockLotID} appears more than once in the bid list",
     BID_PRICE_MUST_BE_POSITIVE:
       "Bid {index} price must be greater than zero",
+    STOCK_LOT_FLOOR_PRICE_MISSING:
+      "Stock lot {stockLotID} has no floor price",
+    STOCK_LOT_FLOOR_PRICE_INVALID:
+      "Stock lot {stockLotID} has an invalid floor price",
+    BID_PRICE_MUST_EXCEED_FLOOR:
+      "Bid price for stock lot {stockLotID} must be greater than its floor price",
     BID_QUANTITY_MUST_BE_POSITIVE:
       "Bid {index} quantity must be greater than zero",
     BID_DELIVERY_ADDRESS_REQUIRED:

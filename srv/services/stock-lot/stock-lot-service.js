@@ -1221,6 +1221,8 @@ module.exports = cds.service.impl(async function () {
           }),
         );
       }
+
+    
       if (!Number.isFinite(bidQty) || bidQty <= 0) {
         return rejectStockLotRequest(
           req,
@@ -1301,6 +1303,43 @@ module.exports = cds.service.impl(async function () {
             STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
           );
         }
+        if (
+          stockLot.floorPrice === null ||
+          stockLot.floorPrice === undefined ||
+          stockLot.floorPrice === ""
+        ) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(
+              STRING.ERRORS.STOCK_LOT_FLOOR_PRICE_MISSING,
+              { stockLotID: bid.stockLotID },
+            ),
+          );
+        }
+
+        const floorPrice = Number(stockLot.floorPrice);
+        if (!Number.isFinite(floorPrice)) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(
+              STRING.ERRORS.STOCK_LOT_FLOOR_PRICE_INVALID,
+              { stockLotID: bid.stockLotID },
+            ),
+          );
+        }
+        if (bid.bidPrice <= floorPrice) {
+          return rejectStockLotRequest(
+            req,
+            400,
+            formatStockLotMessage(
+              STRING.ERRORS.BID_PRICE_MUST_EXCEED_FLOOR,
+              { stockLotID: bid.stockLotID },
+            ),
+          );
+        }
+
         if (stockLot.aval_qty == null) {
           return rejectStockLotRequest(
             req,
