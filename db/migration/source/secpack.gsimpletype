@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimpleType>
+    <typeKind>SimpleType</typeKind>
+    <prefix>com.itc.pspd</prefix>
+    <name>secpack</name>
+    <backendName></backendName>
+    <baseTypeName></baseTypeName>
+    <baseTypeName></baseTypeName>    
+    <builtInType>string</builtInType>
+    <classRepresentation>false</classRepresentation>
+    <ExternalRepresentation>
+        <format></format>
+        <uppercase>false</uppercase>
+        <readOnly>false</readOnly>
+        <translateFlag>false</translateFlag>
+        <maxExternalLength>0</maxExternalLength> 
+        <defaultValue></defaultValue>
+    </ExternalRepresentation>
+    <TextObject>
+        <description></description>
+        <fieldLabel></fieldLabel>
+        <columnLabel></columnLabel>
+        <quickInfo></quickInfo>
+        <docuUrl></docuUrl>
+        <locale></locale>
+    </TextObject>
+    <EnumerationValues>
+        <EnumerationValue>
+            <value>1</value>
+            <description>Stretch</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>2</value>
+            <description>HDPE</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>3</value>
+            <description>Shrink</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>4</value>
+            <description>None</description>
+        </EnumerationValue>
+    </EnumerationValues>
+</SimpleType>

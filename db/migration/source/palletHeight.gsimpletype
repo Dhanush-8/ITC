@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimpleType>
+    <typeKind>SimpleType</typeKind>
+    <prefix>com.itc.pspd</prefix>
+    <name>palletHeight</name>
+    <backendName></backendName>
+    <baseTypeName></baseTypeName>
+    <baseTypeName></baseTypeName>    
+    <builtInType>string</builtInType>
+    <classRepresentation>false</classRepresentation>
+    <ExternalRepresentation>
+        <format></format>
+        <uppercase>false</uppercase>
+        <readOnly>false</readOnly>
+        <translateFlag>false</translateFlag>
+        <maxExternalLength>0</maxExternalLength> 
+        <defaultValue></defaultValue>
+    </ExternalRepresentation>
+    <TextObject>
+        <description></description>
+        <fieldLabel></fieldLabel>
+        <columnLabel></columnLabel>
+        <quickInfo></quickInfo>
+        <docuUrl></docuUrl>
+        <locale></locale>
+    </TextObject>
+    <EnumerationValues>
+        <EnumerationValue>
+            <value>100 cm</value>
+            <description>100 cm</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>110 cm</value>
+            <description>110 cm</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>120 cm</value>
+            <description>120 cm</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>130 cm</value>
+            <description>130 cm</description>
+        </EnumerationValue>
+        <EnumerationValue>
+            <value>150 cm</value>
+            <description>150 cm</description>
+        </EnumerationValue>
+    </EnumerationValues>
+</SimpleType>

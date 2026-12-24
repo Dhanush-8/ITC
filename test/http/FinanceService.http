@@ -1,24 +1,218 @@
-@baseUrl = http://localhost:4004/finance
-@paymentAdjustmentId = f0000000-0000-0000-0000-000000000001
-@invoiceStatusId = a0000000-0000-0000-0000-000000000002
-@claimId = b0000000-0000-0000-0000-000000000002
+@server=http://localhost:4004
+@username=alice
+@password=
 
-### List payments / adjustments
-GET {{baseUrl}}/PaymentAdjustments?$select=refNo,submittedOn,paymentType,instrumentType,instrumentUtrNo,paymentDate,amount,currency,fileName,status,modifiedAt
 
-### Read one payment / adjustment
-GET {{baseUrl}}/PaymentAdjustments({{paymentAdjustmentId}})
-
-### Download attached document
-POST {{baseUrl}}/PaymentAdjustments({{paymentAdjustmentId}})/FinanceService.downloadDocument
+### searchOpenItems (step 1)
+# @name searchOpenItems
+POST {{server}}/odata/v4/finance/searchOpenItems
+Authorization: Basic {{username}}:{{password}}
 Content-Type: application/json
 
-{}
+{
+  "criteria": {
+    "customer": "42",
+    "paymentType": "SETTLE_WITH_PAY",
+    "docDateFrom": "2026-08-01",
+    "docDateTo": "2026-12-31",
+    "overdueDays": 0,
+    "docTypes": ["Invoice", "Credit Note"]
+  }
+}
 
-GET {{baseUrl}}/getInvoiceStatuses()
 
-GET {{baseUrl}}/getInvoiceStatus(ID={{invoiceStatusId}})
+### submitPayment (step 2)
+# @name submitPayment
+POST {{server}}/odata/v4/finance/submitPayment
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
 
-GET {{baseUrl}}/getClaims()
+{
+  "payment": {
+    "customer": "42",
+    "paymentType": "SETTLE_WITH_PAY",
+    "instrumentType": "NEFT",
+    "instrumentNumber": "HDFC458921",
+    "instrumentAmount": 566400,
+    "draweeBank": "HDFC Bank",
+    "depositingBank": "State Bank of India",
+    "tds194Q": 0,
+    "tds194A": 0,
+    "paymentDate": "2026-12-18",
+    "lateReason": "Funds released late",
+    "items": [
+      {
+        "businessArea": "2000",
+        "sapDocType": "RV",
+        "docType": "Invoice",
+        "docNo": "0900113433",
+        "invoiceNo": "0900113433",
+        "docDate": "2026-09-24",
+        "dueDate": "2026-10-24",
+        "paymentTerm": "C030",
+        "docAmount": 566400,
+        "balanceAmount": 566400,
+        "referenceNo": "E24AC22161000009",
+        "tds": 0,
+        "tdsBase": 0,
+        "tdsAmount": 0,
+        "overdue": true,
+        "remarks": "Full settlement"
+      }
+    ]
+  }
+}
 
-GET {{baseUrl}}/getClaim(ID={{claimId}})
+
+### Payment attachment metadata (after submitPayment)
+# @name PaymentDocuments_POST
+POST {{server}}/odata/v4/finance/PaymentDocuments
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "payment_ID": "{{submitPayment.response.body.ID}}",
+  "fileName": "payment-receipt.pdf",
+  "documentType": "Payment Receipt",
+  "mediaType": "application/pdf"
+}
+
+
+### Payment attachment content
+PUT {{server}}/odata/v4/finance/PaymentDocuments({{PaymentDocuments_POST.response.body.ID}})/content
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/pdf
+
+< ./sample.pdf
+
+
+### Payment with selected items
+# @name Payment_items_GET
+GET {{server}}/odata/v4/finance/Payments?$expand=items,documents&$orderby=createdAt desc
+Authorization: Basic {{username}}:{{password}}
+
+
+### searchClaimInvoices (new claim, step 1)
+# @name searchClaimInvoices
+POST {{server}}/odata/v4/finance/searchClaimInvoices
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "criteria": {
+    "customer": "42",
+    "claimType": "01",
+    "subClaimType": "02",
+    "businessArea": "2000",
+    "invoicingLocation": "2000",
+    "docDateFrom": "2025-12-18",
+    "docDateTo": "2026-12-18",
+    "inProcessClaims": false
+  }
+}
+
+
+### submitClaim (new claim, step 2)
+# @name submitClaim
+POST {{server}}/odata/v4/finance/submitClaim
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "claim": {
+    "customer": "42",
+    "claimType": "02",
+    "subClaimType": "01",
+    "businessArea": "Bhadrachalam",
+    "debitNoteNo": "DN-0001",
+    "debitNoteDate": "2026-12-18",
+    "debitNoteAmount": 1000,
+    "debitNoteAmountGst": 180,
+    "remarks": "Damaged rolls received",
+    "items": [
+      {
+        "businessArea": "Bhadrachalam",
+        "invoicingLocation": "ITC Limited-PSPD-BCM",
+        "invoiceNo": "900113486",
+        "gstInvoiceNo": "1111227",
+        "deliveryNo": "80174190",
+        "itemNo": "000010",
+        "invoiceDate": "2025-09-18",
+        "invoiceAmount": 122291,
+        "invoiceQty": 0.1,
+        "claimHistory": 0,
+        "product": "SARTM0210",
+        "claimQty": 0.1,
+        "claimBasis": "LumpSum",
+        "amount": 1000,
+        "consignee": "42",
+        "crmRefNo": "",
+        "cenvat": false,
+        "otherCharges": 0,
+        "claimValue": 1000
+      }
+    ]
+  }
+}
+
+
+### Claim attachment (max 3), use the ID returned by submitClaim
+# @name ClaimDocuments_POST
+POST {{server}}/odata/v4/finance/ClaimDocuments
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/json
+
+{
+  "claim_ID": "{{submitClaim.response.body.ID}}",
+  "fileName": "debit-note.pdf",
+  "mediaType": "application/pdf"
+}
+
+
+### Claim attachment content
+PUT {{server}}/odata/v4/finance/ClaimDocuments({{ClaimDocuments_POST.response.body.ID}})/content
+Authorization: Basic {{username}}:{{password}}
+Content-Type: application/pdf
+
+< ./sample.pdf
+
+
+### Submitted claims with items and attachments
+GET {{server}}/odata/v4/finance/Claims?$expand=items,documents&$orderby=createdAt desc
+Authorization: Basic {{username}}:{{password}}
+
+
+### getPayments
+# @name getPayments_GET
+GET {{server}}/odata/v4/finance/getPayments()
+Authorization: Basic {{username}}:{{password}}
+
+
+### getPayment
+# @name getPayment_GET
+GET {{server}}/odata/v4/finance/getPayment(ID=16892111-b6b2-49ac-aa44-4340a715892e)
+Authorization: Basic {{username}}:{{password}}
+
+
+### getInvoiceStatuses
+# @name getInvoiceStatuses_GET
+GET {{server}}/odata/v4/finance/getInvoiceStatuses()
+Authorization: Basic {{username}}:{{password}}
+
+
+### getInvoiceStatus
+# @name getInvoiceStatus_GET
+GET {{server}}/odata/v4/finance/getInvoiceStatus(ID=11223318-6fa0-4b0c-b93d-50e56b7dee32)
+Authorization: Basic {{username}}:{{password}}
+
+
+### getClaims
+# @name getClaims_GET
+GET {{server}}/odata/v4/finance/getClaims()
+Authorization: Basic {{username}}:{{password}}
+
+
+### getClaim
+# @name getClaim_GET
+GET {{server}}/odata/v4/finance/getClaim(ID=13237570-ad15-488e-9be9-2906e028c6bc)
+Authorization: Basic {{username}}:{{password}}
