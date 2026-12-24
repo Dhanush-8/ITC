@@ -7,7 +7,18 @@ service CodeListService  {
         description : String(255);
     }
 
+    type PlantPackingDropdownOptions {
+        packingTypes  : array of PackingTypeOption;
+        paperMachines : array of PackingTypeOption;
+        subPackings   : array of PackingTypeOption;
+    }
+
     function getPackingTypesByMaterialCode(materialCode : String(40)) returns array of PackingTypeOption;
+    function getPlantPackingDropdownOptions(
+        @Core.OptionalParameter: true materialCode : String(40),
+        @Core.OptionalParameter: true plant : String(10),
+        @Core.OptionalParameter: true packingType : String(50)
+    ) returns PlantPackingDropdownOptions;
 
     @readonly entity Coasts       as projection on db.Coasts;
     @readonly entity Coret        as projection on db.Coret;
