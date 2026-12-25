@@ -1,4 +1,3 @@
-
 {
   "xsappname": "com-itc-dealerportal-auth-service",
   "tenant-mode": "dedicated",
@@ -136,6 +135,16 @@
     {
       "name": "$XSAPPNAME.Claim.Escalation.Read",
       "description": "View pending claim escalation information"
+    },
+
+    {
+      "name": "$XSAPPNAME.StockLot.Manage",
+      "description": "Upload and delete stock lot auctions"
+    },
+
+    {
+      "name": "$XSAPPNAME.StockLot.Approve",
+      "description": "Approve stock lot bids"
     }
   ],
 
@@ -160,9 +169,7 @@
         "$XSAPPNAME.StockLot.Read",
         "$XSAPPNAME.StockLot.Bid"
       ],
-      "attribute-references": [
-        "Division"
-      ]
+      "attribute-references": ["Division"]
     },
     {
       "name": "Branch",
@@ -173,8 +180,8 @@
         "$XSAPPNAME.Order.Monitor",
         "$XSAPPNAME.Dispatch.Read",
         "$XSAPPNAME.StockLot.Read",
-        "$XSAPPNAME.StockLot.Bid"
-
+        "$XSAPPNAME.StockLot.Bid",
+        "$XSAPPNAME.StockLot.Manage"
       ]
     },
     {
@@ -232,7 +239,8 @@
         "$XSAPPNAME.StockLot.Read",
         "$XSAPPNAME.StockLot.Bid",
         "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
+        "$XSAPPNAME.Claim.Approve",
+        "$XSAPPNAME.StockLot.Approve"
       ]
     },
     {
@@ -258,66 +266,42 @@
     {
       "name": "RegionalManager",
       "description": "Regional Manager claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "HeadOfMarketing",
       "description": "Head of Marketing claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "DHQFinance",
       "description": "DHQ Finance claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "HoFOperations",
       "description": "HoF Operations claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "CreditControlManager",
       "description": "Credit Control Manager claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "HoDMarketingFinance",
       "description": "HoD Marketing Finance claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "Fin4VPFinance",
       "description": "Fin4 or VP Finance claims approval access",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Approve"]
     },
     {
       "name": "HoDWorkItemTransfer",
       "description": "HoD access for claim work-item transfer",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Transfer"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Read", "$XSAPPNAME.Claim.Transfer"]
     },
     {
       "name": "DesignatedManager",
@@ -338,16 +322,12 @@
     {
       "name": "MDMTeam",
       "description": "MDM Team access for Accounts Manager master maintenance",
-      "scope-references": [
-        "$XSAPPNAME.Claim.AccountManagerMaster.Manage"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.AccountManagerMaster.Manage"]
     },
     {
       "name": "ReportingManager",
       "description": "Reporting Manager access to claim escalation information",
-      "scope-references": [
-        "$XSAPPNAME.Claim.Escalation.Read"
-      ]
+      "scope-references": ["$XSAPPNAME.Claim.Escalation.Read"]
     }
   ],
 
@@ -355,158 +335,115 @@
     {
       "name": "ITC_Dealer_RC",
       "description": "Dealer role collection",
-      "role-template-references": [
-        "$XSAPPNAME.Dealer"
-      ]
+      "role-template-references": ["$XSAPPNAME.Dealer"]
     },
     {
       "name": "ITC_Branch_RC",
       "description": "Branch role collection",
-      "role-template-references": [
-        "$XSAPPNAME.Branch"
-      ]
+      "role-template-references": ["$XSAPPNAME.Branch"]
     },
     {
       "name": "ITC_Sales_Admin_RC",
       "description": "Sales Admin role collection",
-      "role-template-references": [
-        "$XSAPPNAME.SalesAdmin"
-      ]
+      "role-template-references": ["$XSAPPNAME.SalesAdmin"]
     },
     {
       "name": "ITC_Finance_Admin_RC",
       "description": "Finance Admin role collection",
-      "role-template-references": [
-        "$XSAPPNAME.FinanceAdmin"
-      ]
+      "role-template-references": ["$XSAPPNAME.FinanceAdmin"]
     },
     {
       "name": "ITC_Planner_RC",
       "description": "Planner role collection",
-      "role-template-references": [
-        "$XSAPPNAME.Planner"
-      ]
+      "role-template-references": ["$XSAPPNAME.Planner"]
     },
     {
       "name": "ITC_Designated_ITC_User_RC",
       "description": "Designated ITC User role collection",
-      "role-template-references": [
-        "$XSAPPNAME.DesignatedITCUser"
-      ]
+      "role-template-references": ["$XSAPPNAME.DesignatedITCUser"]
     },
     {
       "name": "ITC_NSM_RC",
       "description": "NSM role collection",
-      "role-template-references": [
-        "$XSAPPNAME.NSM"
-      ]
+      "role-template-references": ["$XSAPPNAME.NSM"]
     },
     {
       "name": "ITC_Account_Manager_RC",
       "description": "Account Manager role collection",
-      "role-template-references": [
-        "$XSAPPNAME.AccountManager"
-      ]
+      "role-template-references": ["$XSAPPNAME.AccountManager"]
     },
     {
       "name": "ITC_Officer_Finance_RC",
       "description": "Officer Finance role collection",
-      "role-template-references": [
-        "$XSAPPNAME.OfficerFinance"
-      ]
+      "role-template-references": ["$XSAPPNAME.OfficerFinance"]
     },
     {
       "name": "ITC_Regional_Manager_RC",
       "description": "Regional Manager role collection",
-      "role-template-references": [
-        "$XSAPPNAME.RegionalManager"
-      ]
+      "role-template-references": ["$XSAPPNAME.RegionalManager"]
     },
     {
       "name": "ITC_Head_Of_Marketing_RC",
       "description": "Head of Marketing role collection",
-      "role-template-references": [
-        "$XSAPPNAME.HeadOfMarketing"
-      ]
+      "role-template-references": ["$XSAPPNAME.HeadOfMarketing"]
     },
     {
       "name": "ITC_DHQ_Finance_RC",
       "description": "DHQ Finance role collection",
-      "role-template-references": [
-        "$XSAPPNAME.DHQFinance"
-      ]
+      "role-template-references": ["$XSAPPNAME.DHQFinance"]
     },
     {
       "name": "ITC_HoF_Operations_RC",
       "description": "HoF Operations role collection",
-      "role-template-references": [
-        "$XSAPPNAME.HoFOperations"
-      ]
+      "role-template-references": ["$XSAPPNAME.HoFOperations"]
     },
     {
       "name": "ITC_Credit_Control_Manager_RC",
       "description": "Credit Control Manager role collection",
-      "role-template-references": [
-        "$XSAPPNAME.CreditControlManager"
-      ]
+      "role-template-references": ["$XSAPPNAME.CreditControlManager"]
     },
     {
       "name": "ITC_HoD_Marketing_Finance_RC",
       "description": "HoD Marketing Finance role collection",
-      "role-template-references": [
-        "$XSAPPNAME.HoDMarketingFinance"
-      ]
+      "role-template-references": ["$XSAPPNAME.HoDMarketingFinance"]
     },
     {
       "name": "ITC_Fin4_VP_Finance_RC",
       "description": "Fin4 or VP Finance role collection",
-      "role-template-references": [
-        "$XSAPPNAME.Fin4VPFinance"
-      ]
+      "role-template-references": ["$XSAPPNAME.Fin4VPFinance"]
     },
     {
       "name": "ITC_HoD_Work_Item_Transfer_RC",
       "description": "HoD Work-item Transfer role collection",
-      "role-template-references": [
-        "$XSAPPNAME.HoDWorkItemTransfer"
-      ]
+      "role-template-references": ["$XSAPPNAME.HoDWorkItemTransfer"]
     },
     {
       "name": "ITC_Designated_Manager_RC",
       "description": "Designated Manager role collection",
-      "role-template-references": [
-        "$XSAPPNAME.DesignatedManager"
-      ]
+      "role-template-references": ["$XSAPPNAME.DesignatedManager"]
     },
     {
       "name": "ITC_Super_User_RC",
       "description": "Super User role collection",
-      "role-template-references": [
-        "$XSAPPNAME.SuperUser"
-      ]
+      "role-template-references": ["$XSAPPNAME.SuperUser"]
     },
     {
       "name": "ITC_MDM_Team_RC",
       "description": "MDM Team role collection",
-      "role-template-references": [
-        "$XSAPPNAME.MDMTeam"
-      ]
+      "role-template-references": ["$XSAPPNAME.MDMTeam"]
     },
     {
       "name": "ITC_Reporting_Manager_RC",
       "description": "Reporting Manager role collection",
-      "role-template-references": [
-        "$XSAPPNAME.ReportingManager"
-      ]
+      "role-template-references": ["$XSAPPNAME.ReportingManager"]
     }
   ],
 
-  "oauth2-configuration": {     
-    "redirect-uris": [      
-       "https://pspd-dev-development-com-itc-dealerportal-router.cfapps.in30.hana.ondemand.com/",       
-       "https://oauth.pstmn.io/v1/browser-callback",
-       "https://oauth.pstmn.io/v1/callback"
-       ]   
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://pspd-dev-development-com-itc-dealerportal-router.cfapps.in30.hana.ondemand.com/",
+      "https://oauth.pstmn.io/v1/browser-callback",
+      "https://oauth.pstmn.io/v1/callback"
+    ]
   }
- 
 }

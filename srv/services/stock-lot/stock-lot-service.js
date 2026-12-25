@@ -30,13 +30,13 @@ const STRING = require("../../utils/constants/stocklot-strings");
 const { DELETE, SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const { getLogger } = require("../../lib/logging/logger");
 const {
-  getApplicationRoles,
   getJwtClaims,
 } = require("../../utils/commons/jwt-claims");
 const { getEmailSearchUsername } = require("../../utils/commons/email-search");
 const { getErp } = require("../../utils/commons/erp-context");
 
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
+const STOCK_LOT_BID_SCOPE = "StockLot.Bid";
 
 function formatStockLotMessage(template, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
@@ -646,11 +646,7 @@ module.exports = cds.service.impl(async function () {
   };
 
   this.on("READ", "StockLots", async (req, next) => {
-    const roleCollections = getApplicationRoles(req.user);
-    const hasDealerOnlyRole =
-      roleCollections.length === 1 &&
-      roleCollections[0] === "ITC_Dealer_RC";
-    if (!hasDealerOnlyRole) {
+    if (!req.user.is(STOCK_LOT_BID_SCOPE)) {
       const bidsColumn = {
         ref: ["bids"],
         expand: [
