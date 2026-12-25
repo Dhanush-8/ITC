@@ -103,6 +103,7 @@ entity StockLotBids : managed {
     bidPrice          : Decimal(15, 2) not null;
     bidQty            : Decimal(13, 3) not null;
     deliveryAddress   : String(255) not null;
+    consignee         : String(255);
     status            : String(20);
 }
 
@@ -113,6 +114,7 @@ entity StockLotBidHistory : cuid, managed {
     bidPrice            : Decimal(15, 2) not null;
     bidQty              : Decimal(13, 3) not null;
     deliveryAddress     : String(255) not null;
+    consignee           : String(255);
     status              : String(20);
     originalCreatedAt   : Timestamp;
     originalCreatedBy   : String(255);

@@ -70,9 +70,10 @@ function parseBidWorkbook(workbook) {
     bidQty: headers.indexOf("BIDQUANTITY"),
     bidPrice: headers.indexOf("BIDPRICE"),
     deliveryAddress: headers.indexOf("DELIVERYADDRESS"),
+    consignee: headers.indexOf("CONSIGNEE"),
   };
   const missingHeaders = Object.entries(columnIndexes)
-    .filter(([, index]) => index < 0)
+    .filter(([name, index]) => name !== "consignee" && index < 0)
     .map(([name]) => name);
 
   if (missingHeaders.length > 0) {
@@ -98,6 +99,10 @@ function parseBidWorkbook(workbook) {
         bidQty: row[columnIndexes.bidQty],
         bidPrice: row[columnIndexes.bidPrice],
         deliveryAddress: row[columnIndexes.deliveryAddress],
+        consignee:
+          columnIndexes.consignee >= 0
+            ? row[columnIndexes.consignee]
+            : "",
       },
     ];
   });

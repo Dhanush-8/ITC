@@ -606,6 +606,7 @@ module.exports = cds.service.impl(async function () {
         bidPrice: bid?.bidPrice ?? null,
         bidQty: bid?.bidQty ?? null,
         deliveryAddress: bid?.deliveryAddress ?? null,
+        consignee: bid?.consignee ?? null,
       };
     });
   };
@@ -659,6 +660,7 @@ module.exports = cds.service.impl(async function () {
           { ref: ["createdAt"] },
           { ref: ["createdBy"] },
           { ref: ["deliveryAddress"] },
+          { ref: ["consignee"] },
           { ref: ["invitedDealer_ID"] },
           { ref: ["modifiedAt"] },
           { ref: ["modifiedBy"] },
@@ -788,6 +790,7 @@ module.exports = cds.service.impl(async function () {
         bidPrice: bid?.bidPrice ?? null,
         bidQty: bid?.bidQty ?? null,
         deliveryAddress: bid?.deliveryAddress ?? null,
+        consignee: bid?.consignee ?? null,
       };
     });
   });
@@ -1038,6 +1041,7 @@ module.exports = cds.service.impl(async function () {
         bidPrice: bid.bidPrice,
         bidQty: bid.bidQty,
         deliveryAddress: bid.deliveryAddress,
+        consignee: bid.consignee ?? null,
         bidStatus: bid.status || "SUBMITTED",
         bidCreatedAt: bid.createdAt,
         bidModifiedAt: bid.modifiedAt,
@@ -1193,6 +1197,7 @@ module.exports = cds.service.impl(async function () {
       const bidPrice = Number(bid?.bidPrice);
       const bidQty = Number(bid?.bidQty);
       const deliveryAddress = String(bid?.deliveryAddress ?? "").trim();
+      const consignee = String(bid?.consignee ?? "").trim() || null;
 
       if (!stockLotID) {
         return rejectStockLotRequest(
@@ -1248,6 +1253,7 @@ module.exports = cds.service.impl(async function () {
         bidPrice,
         bidQty,
         deliveryAddress,
+        consignee,
       });
     }
 
@@ -1402,6 +1408,7 @@ module.exports = cds.service.impl(async function () {
           bidPrice: bid.bidPrice,
           bidQty: bid.bidQty,
           deliveryAddress: bid.deliveryAddress,
+          consignee: bid.consignee,
           status: "SUBMITTED",
         };
 

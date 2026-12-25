@@ -126,6 +126,7 @@ async function createBidWorkbook(lots, existingBids) {
     { header: "Bid Quantity", key: "bidQty", width: 16 },
     { header: "Bid Price", key: "bidPrice", width: 16 },
     { header: "Delivery Address", key: "deliveryAddress", width: 40 },
+    { header: "Consignee", key: "consignee", width: 30 },
   ];
   worksheet.getColumn("stockLotID").hidden = true;
   worksheet.getRow(1).font = { bold: true };
@@ -150,6 +151,7 @@ async function createBidWorkbook(lots, existingBids) {
       bidQty: existingBid?.bidQty,
       bidPrice: existingBid?.bidPrice,
       deliveryAddress: existingBid?.deliveryAddress,
+      consignee: existingBid?.consignee,
     });
   }
 
@@ -159,9 +161,12 @@ async function createBidWorkbook(lots, existingBids) {
     });
   });
 
-  const editableColumnNumbers = ["bidQty", "bidPrice", "deliveryAddress"].map(
-    (key) => worksheet.getColumn(key).number,
-  );
+  const editableColumnNumbers = [
+    "bidQty",
+    "bidPrice",
+    "deliveryAddress",
+    "consignee",
+  ].map((key) => worksheet.getColumn(key).number);
   for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
     for (const columnNumber of editableColumnNumbers) {
       const cell = worksheet.getCell(rowNumber, columnNumber);
@@ -224,6 +229,7 @@ async function createStockLotsWorkbook(lots, auction, invitation, bids) {
     { header: "Bid Quantity", key: "bidQty", width: 16 },
     { header: "Bid Price", key: "bidPrice", width: 16 },
     { header: "Delivery Address", key: "deliveryAddress", width: 40 },
+    { header: "Consignee", key: "consignee", width: 30 },
   ];
   worksheet.getRow(1).font = { bold: true };
 
@@ -264,6 +270,7 @@ async function createStockLotsWorkbook(lots, auction, invitation, bids) {
       bidQty: bid?.bidQty ?? "",
       bidPrice: bid?.bidPrice ?? "",
       deliveryAddress: bid?.deliveryAddress ?? "",
+      consignee: bid?.consignee ?? "",
     });
   }
 

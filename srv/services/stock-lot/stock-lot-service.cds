@@ -89,6 +89,7 @@ service StockLotService {
         bidPrice        : Decimal(15, 2);
         bidQty          : Decimal(13, 3);
         deliveryAddress : String(255);
+        consignee       : String(255);
     }
 
     type BidInputs : array of BidInput;
@@ -98,6 +99,7 @@ service StockLotService {
         bidPrice        : Decimal(15, 2);
         bidQty          : Decimal(13, 3);
         deliveryAddress : String(255);
+        consignee       : String(255);
         status          : String(20);
     }
 
@@ -152,6 +154,7 @@ service StockLotService {
         bidPrice            : Decimal(15, 2);
         bidQty              : Decimal(13, 3);
         deliveryAddress     : String(255);
+        consignee           : String(255);
         bidStatus           : String(20);
         bidCreatedAt        : Timestamp;
         bidModifiedAt       : Timestamp;
@@ -248,6 +251,7 @@ service StockLotService {
         bidPrice            : Decimal(15, 2);
         bidQty              : Decimal(13, 3);
         deliveryAddress     : String(255);
+        consignee           : String(255);
         createdAt           : Timestamp;
         createdBy           : String(255);
         modifiedAt          : Timestamp;
@@ -272,7 +276,8 @@ service StockLotService {
         virtual null as stockType : String(20),
         virtual null as bidPrice : Decimal(15, 2),
         virtual null as bidQty : Decimal(13, 3),
-        virtual null as deliveryAddress : String(255)
+        virtual null as deliveryAddress : String(255),
+        virtual null as consignee : String(255)
     };
     entity StockLotBids as projection on db.StockLotBids;
     entity StockLotTypes as projection on db.StockLotTypes{
