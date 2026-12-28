@@ -1,4 +1,4 @@
-/* checksum : f65fbc0fbbfd6168b5c646d04afb0dc8 */
+/* checksum : 79c62b3434e4ea5794a09937a255815f */
 @cds.external : true
 @m.IsDefaultEntityContainer : 'true'
 @sap.supported.formats : 'atom json xlsx'
@@ -926,9 +926,9 @@ service ZDEALER_PORTAL_SRV {
     @sap.filterable : 'false'
     SepaMandateId : String(35) not null;
     SimulateHdrtocondNav : Association to many Sim_cond_dataSet {  };
-    SimulateHdrtoItemNAV : Association to many OrderItemdataSet {  };
-    SimulateHdrtoPatnrNAV : Association to many OrderPatnerSet {  };
     SimulateHdrtoconditionNAV : Association to many Simulate_ord_condition_exSet {  };
+    SimulateHdrtoPatnrNAV : Association to many OrderPatnerSet {  };
+    SimulateHdrtoItemNAV : Association to many OrderItemdataSet {  };
   };
 
   @cds.external : true
@@ -2400,6 +2400,906 @@ service ZDEALER_PORTAL_SRV {
     @sap.sortable : 'false'
     @sap.filterable : 'false'
     KUNNR : String not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity FileUploadSet {
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key DocumentName : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocumentType : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocumentNumber : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocumentVersion : String not null;
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocumentPart : String not null;
+    @Core.MediaType : 'application/octet-stream'
+    blob : LargeBinary;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity ClaimSubmitSet {
+    @sap.label : 'Name 1'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key Name1 : String(30) not null;
+    @sap.label : 'Customer'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Customer : String(10) not null;
+    @sap.label : 'Name 1'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ShName : String(30) not null;
+    @sap.label : 'Name 1'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PlantName : String(30) not null;
+    @sap.label : 'Others Rsn'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OthrRsn : String(100) not null;
+    @sap.label : 'Document Number'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    RsdlDoc : String(10) not null;
+    @sap.label : 'Fiscal Year'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    RsdlYr : String(4) not null;
+    @sap.label : 'Line item'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    RsdlPos : String(3) not null;
+    @sap.label : 'Company Code'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Bukrs : String(4) not null;
+    @sap.label : 'Sales Org.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Salesorg : String(4) not null;
+    @sap.label : 'Business Area'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    BusArea : String(4) not null;
+    @sap.label : 'Business Place'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Bupla : String(4) not null;
+    @sap.label : 'Sales Office'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    SalesOff : String(4) not null;
+    @sap.label : 'Plant'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Plant : String(4) not null;
+    @sap.label : 'Billing Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocType : String(4) not null;
+    @sap.label : 'Invoice Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InvType : String(1) not null;
+    @sap.label : 'Billing Doc.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocNumber : String(10) not null;
+    @sap.label : 'Item'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ItmNumber : String(6) not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'Billing Date'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocDate : Timestamp not null;
+    @sap.label : 'Ship-to party'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ShipTo : String(10) not null;
+    @sap.label : 'Invoice Qt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InvQty : String not null;
+    @sap.label : 'Sales unit'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    SalesUnit : String(3) not null;
+    @sap.label : 'Quantity'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    AtctlUnit : String(3) not null;
+    @sap.label : 'Invoice Amount'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InvAmnt : Decimal(15, 2) not null;
+    @sap.label : 'Net Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    NetValue : Decimal(15, 2) not null;
+    @sap.label : 'Acnt Stats'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    BalValue : String(1) not null;
+    @sap.label : 'Stax type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StaxType : String(4) not null;
+    @sap.label : 'Material'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Material : String(40) not null;
+    @sap.label : 'Description'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    MatlDesc : String(40) not null;
+    @sap.label : 'Cr. Memo Req. No.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Cmrno : String(10) not null;
+    @sap.label : 'Cr. Memo Number'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Crmemo : String(10) not null;
+    @sap.label : 'Credit Memo Item'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CrmeItem : String(6) not null;
+    @sap.label : 'Fiscal Year'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CrdmYear : String(4) not null;
+    @sap.label : 'Claimed Amnt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimAmnt : Decimal(17, 2) not null;
+    @sap.label : 'Flag Indic'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    XmillFlag : Boolean not null;
+    @sap.label : 'XMill / Lmpsm'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    XtlmFlag : String(1) not null;
+    @sap.label : 'Pr.Mt Chrged'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PrMtChrgd : Decimal(31, 0) not null;
+    @sap.label : 'Pr. Mt Agrd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PrMtAgrd : Decimal(15, 2) not null;
+    @sap.label : 'Cenvat Flag'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CenvatFlag : String(1) not null;
+    @sap.label : 'Cash Dscnt %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CashDscnt : Decimal(13, 2) not null;
+    @sap.label : 'Net price'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    NetPrice : Decimal(11, 2) not null;
+    @sap.label : 'Tax amount'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    TaxPrice : Decimal(13, 2) not null;
+    @sap.label : 'Claim Val.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimVal : Decimal(15, 2) not null;
+    @sap.label : 'Net price'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    NetVal : Decimal(15, 2) not null;
+    @sap.label : 'Tax amount'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    TaxVal : Decimal(13, 2) not null;
+    @sap.label : 'Nature.Complnt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    NatureCmpl : String(1) not null;
+    @sap.label : 'Qlty Clm Qt.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimQty : String not null;
+    @sap.label : 'Base Unit'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimUom : String(3) not null;
+    @sap.label : 'Xmil PMTR'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    XmilRatep : Decimal(15, 2) not null;
+    @sap.label : 'Condition value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Amount : Decimal(13, 2) not null;
+    @sap.label : 'Complaint No.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CrmRefnum : String(10) not null;
+    @sap.label : 'CRM Status'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    CrmStatus : String(1) not null;
+    @sap.label : 'Blnkt Chrgs'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    BlnktChrgs : Decimal(15, 2) not null;
+    @sap.label : 'Slvge PMT'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    SlvgePmt : Decimal(15, 2) not null;
+    @sap.label : 'Sht Skpd Qty'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ShskpdQty : String not null;
+    @sap.label : 'Ins Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InsChrgd : Decimal(15, 2) not null;
+    @sap.label : 'Ins Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InsAgrd : Decimal(13, 2) not null;
+    @sap.label : 'Insurance %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InsPrcnt : Decimal(13, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgd : Decimal(15, 2) not null;
+    @sap.label : 'Stax Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxAgrd : Decimal(13, 2) not null;
+    @sap.label : 'Stax %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcnt : Decimal(13, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgdJosg : Decimal(15, 2) not null;
+    @sap.label : 'Stax Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxAgrdJosg : Decimal(13, 2) not null;
+    @sap.label : 'Stax %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcntJosg : Decimal(13, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgdJocg : Decimal(15, 2) not null;
+    @sap.label : 'Stax Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxAgrdJocg : Decimal(13, 2) not null;
+    @sap.label : 'Stax %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcntJocg : Decimal(13, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgdJoug : Decimal(15, 2) not null;
+    @sap.label : 'Stax Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxAgrdJoug : Decimal(13, 2) not null;
+    @sap.label : 'Stax %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcntJoug : Decimal(13, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgdJoig : Decimal(15, 2) not null;
+    @sap.label : 'Stax Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxAgrdJoig : Decimal(13, 2) not null;
+    @sap.label : 'Stax %'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcntJoig : Decimal(13, 2) not null;
+    @sap.label : 'TCS Rate'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxPrcntJtc1 : Decimal(7, 3) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxChrgdJtc1 : Decimal(15, 2) not null;
+    @sap.label : 'Stax Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    StxClaimJtc1 : Decimal(15, 2) not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'Invoice Dt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InvoiceDt : Timestamp not null;
+    @sap.label : 'Others'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OthAmnt : Decimal(13, 2) not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'Baseline Date'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DueDt : Timestamp not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'Pymnt Dt.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PmntDt : Timestamp not null;
+    @sap.label : 'OD Days'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OdDays : Integer not null;
+    @sap.label : 'OD Chrgd'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OdCharged : Decimal(15, 2) not null;
+    @sap.label : 'ODI Val.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OdChargbl : Decimal(15, 2) not null;
+    @sap.label : 'Waiver Amnt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    WaiverAmt : Decimal(15, 2) not null;
+    @sap.label : 'Waiver Rsn'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    WaiverRsn : String(2) not null;
+    @sap.label : 'Nat.Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    NatureClaim : String(1) not null;
+    @sap.label : 'Agreed Val'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    AgreedVal : Decimal(15, 2) not null;
+    @sap.label : 'Sales Document'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DebitNote : String(10) not null;
+    @sap.label : 'Net Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DebitAmnt : Decimal(15, 2) not null;
+    @sap.label : 'Claim Val.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    TotalClaimVal : Decimal(15, 2) not null;
+    @sap.label : 'Condition value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    FreightVal : Decimal(13, 2) not null;
+    @sap.label : 'Claim Dets'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimDets : String(50) not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    FlagSel : Boolean not null;
+    @sap.label : 'Flag Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    FlagType : String(1) not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ExtraFlag : Boolean not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Flagx : Boolean not null;
+    @sap.label : 'Remarks'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Remarks : String(255) not null;
+    @sap.label : 'Currency'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Waers : String(5) not null;
+    @sap.label : 'Amount in LC'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ZsplDisc : Decimal(13, 2) not null;
+    @sap.label : 'Amount in LC'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ZdliIncn : Decimal(13, 2) not null;
+    @sap.label : 'Amount in LC'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ZchdDisc : Decimal(13, 2) not null;
+    @sap.label : 'Others Claim Reason'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    OthRsnPrv : String(2) not null;
+    @sap.label : 'SGST Condition Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    JosgVal : Decimal(13, 2) not null;
+    @sap.label : 'CGST Condition Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    JocgVal : Decimal(13, 2) not null;
+    @sap.label : 'IGST Condition Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    JoigVal : Decimal(13, 2) not null;
+    @sap.label : 'UGST Condition Value'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    JougVal : Decimal(13, 2) not null;
+    @sap.label : 'SGST Value of Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimJosg : Decimal(13, 2) not null;
+    @sap.label : 'CGST Value of Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimJocg : Decimal(13, 2) not null;
+    @sap.label : 'UGST Value of Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimJoug : Decimal(13, 2) not null;
+    @sap.label : 'IGST Value of Claim'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimJoig : Decimal(13, 2) not null;
+    @sap.label : 'Control code'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    HsnCode : String(16) not null;
+    @sap.label : 'Amount in LC'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimRej : Decimal(13, 2) not null;
+    @sap.label : 'Amount in LC'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClmdVal : Decimal(13, 2) not null;
+    @sap.label : 'Freight charges'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimFreight : Decimal(13, 2) not null;
+    @sap.label : 'Reason for Sales off'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ZrejSoff : String(2) not null;
+    @sap.label : 'Customer debit note'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    XdebitNote : String(16) not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'Customer Debit date'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DnDate : Timestamp not null;
+    @sap.label : 'Debit Note Amt'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DnAmt : Decimal(13, 2) not null;
+    @sap.label : 'DN GST Amount'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DnGst : Decimal(13, 2) not null;
+    @sap.label : 'Business area'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    BusText : String(30) not null;
+    @sap.label : 'Description'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    DocText : String(20) not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    FlagExtr : Boolean not null;
+    @sap.label : 'Tax amount'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    InvTax : Decimal(13, 2) not null;
+    @sap.label : 'SGST Condition Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Josg : String(4) not null;
+    @sap.label : 'CGST Condition Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Jocg : String(4) not null;
+    @sap.label : 'IGST Condition Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Joig : String(4) not null;
+    @sap.label : 'UGST Condition Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Joug : String(4) not null;
+    @odata.Type : 'Edm.DateTime'
+    @odata.Precision : 7
+    @sap.label : 'GST Go Live Date'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    GstCutOfDate : Timestamp not null;
+    @sap.label : 'Char20'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    Rejclmnoyr : String(20) not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    FlagRej : Boolean not null;
+    @sap.label : 'Indicator'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    RejEp : Boolean not null;
+    @sap.label : 'Delivery'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    VbelnVl : String(10) not null;
+    @sap.label : 'Item'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    PosnrVl : String(6) not null;
+    @sap.label : 'Claim No.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimNumber : String(10) not null;
+    @sap.label : 'Claim Yr.'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    ClaimYear : String(4) not null;
+  };
+
+  @cds.external : true
+  @cds.persistence.skip : true
+  @sap.creatable : 'false'
+  @sap.updatable : 'false'
+  @sap.deletable : 'false'
+  @sap.pageable : 'false'
+  @sap.addressable : 'false'
+  @sap.content.version : '1'
+  entity ClaimSubmithdrSet {
+    @sap.label : 'Customer'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    key Customer : String(10) not null;
+    @sap.label : 'Claim Type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    claimType : String(2) not null;
+    @sap.label : 'Subclaim type'
+    @sap.creatable : 'false'
+    @sap.updatable : 'false'
+    @sap.sortable : 'false'
+    @sap.filterable : 'false'
+    SubClaimType : String(2) not null;
   };
 };
 

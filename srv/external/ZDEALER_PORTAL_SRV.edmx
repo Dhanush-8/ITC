@@ -205,9 +205,9 @@
 <Property Name="RefDocCa" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Prec.doc.categ." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="SepaMandateId" Type="Edm.String" Nullable="false" MaxLength="35" sap:label="Mandate Ref." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <NavigationProperty Name="SimulateHdrtocondNav" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtocond" FromRole="FromRole_SimulateHdrtocond" ToRole="ToRole_SimulateHdrtocond"/>
-<NavigationProperty Name="SimulateHdrtoItemNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoItem" FromRole="FromRole_SimulateHdrtoItem" ToRole="ToRole_SimulateHdrtoItem"/>
-<NavigationProperty Name="SimulateHdrtoPatnrNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoPatnr" FromRole="FromRole_SimulateHdrtoPatnr" ToRole="ToRole_SimulateHdrtoPatnr"/>
 <NavigationProperty Name="SimulateHdrtoconditionNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtocondition" FromRole="FromRole_SimulateHdrtocondition" ToRole="ToRole_SimulateHdrtocondition"/>
+<NavigationProperty Name="SimulateHdrtoPatnrNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoPatnr" FromRole="FromRole_SimulateHdrtoPatnr" ToRole="ToRole_SimulateHdrtoPatnr"/>
+<NavigationProperty Name="SimulateHdrtoItemNAV" Relationship="ZDEALER_PORTAL_SRV.SimulateHdrtoItem" FromRole="FromRole_SimulateHdrtoItem" ToRole="ToRole_SimulateHdrtoItem"/>
 </EntityType>
 <EntityType Name="Bapi_ret" sap:content-version="1">
 <Key>
@@ -486,6 +486,164 @@
 <Property Name="ORD_QTY" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 <Property Name="KUNNR" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
 </EntityType>
+<EntityType Name="FileUpload" m:HasStream="true" sap:content-version="1">
+<Key>
+<PropertyRef Name="DocumentName"/>
+</Key>
+<Property Name="DocumentName" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocumentType" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocumentNumber" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocumentVersion" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocumentPart" Type="Edm.String" Nullable="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="ClaimSubmit" sap:content-version="1">
+<Key>
+<PropertyRef Name="Name1"/>
+</Key>
+<Property Name="Customer" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Customer" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Name1" Type="Edm.String" Nullable="false" MaxLength="30" sap:label="Name 1" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ShName" Type="Edm.String" Nullable="false" MaxLength="30" sap:label="Name 1" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PlantName" Type="Edm.String" Nullable="false" MaxLength="30" sap:label="Name 1" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OthrRsn" Type="Edm.String" Nullable="false" MaxLength="100" sap:label="Others Rsn" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="RsdlDoc" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Document Number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="RsdlYr" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Fiscal Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="RsdlPos" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Line item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Bukrs" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Company Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Salesorg" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Sales Org." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="BusArea" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Business Area" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Bupla" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Business Place" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="SalesOff" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Sales Office" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocType" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Billing Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InvType" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Invoice Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocNumber" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Billing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ItmNumber" Type="Edm.String" Nullable="false" MaxLength="6" sap:label="Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocDate" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="Billing Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ShipTo" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Ship-to party" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InvQty" Type="Edm.String" Nullable="false" sap:label="Invoice Qt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="SalesUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Sales unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="AtctlUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Quantity" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InvAmnt" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Invoice Amount" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="NetValue" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Net Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="BalValue" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Acnt Stats" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StaxType" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Stax type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Material" Type="Edm.String" Nullable="false" MaxLength="40" sap:label="Material" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="MatlDesc" Type="Edm.String" Nullable="false" MaxLength="40" sap:label="Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Cmrno" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Cr. Memo Req. No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Crmemo" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Cr. Memo Number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CrmeItem" Type="Edm.String" Nullable="false" MaxLength="6" sap:label="Credit Memo Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CrdmYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Fiscal Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimAmnt" Type="Edm.Decimal" Nullable="false" Precision="17" Scale="2" sap:label="Claimed Amnt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="XmillFlag" Type="Edm.Boolean" Nullable="false" sap:label="Flag Indic" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="XtlmFlag" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="XMill / Lmpsm" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PrMtChrgd" Type="Edm.Decimal" Nullable="false" Precision="31" Scale="0" sap:label="Pr.Mt Chrged" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PrMtAgrd" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Pr. Mt Agrd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CenvatFlag" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Cenvat Flag" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CashDscnt" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Cash Dscnt %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="NetPrice" Type="Edm.Decimal" Nullable="false" Precision="11" Scale="2" sap:label="Net price" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="TaxPrice" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Tax amount" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimVal" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Claim Val." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="NetVal" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Net price" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="TaxVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Tax amount" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="NatureCmpl" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Nature.Complnt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimQty" Type="Edm.String" Nullable="false" sap:label="Qlty Clm Qt." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimUom" Type="Edm.String" Nullable="false" MaxLength="3" sap:label="Base Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="XmilRatep" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Xmil PMTR" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Amount" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Condition value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CrmRefnum" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Complaint No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="CrmStatus" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="CRM Status" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="BlnktChrgs" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Blnkt Chrgs" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="SlvgePmt" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Slvge PMT" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ShskpdQty" Type="Edm.String" Nullable="false" sap:label="Sht Skpd Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InsChrgd" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Ins Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InsAgrd" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Ins Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InsPrcnt" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Insurance %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgd" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxAgrd" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcnt" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgdJosg" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxAgrdJosg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcntJosg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgdJocg" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxAgrdJocg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcntJocg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgdJoug" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxAgrdJoug" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcntJoug" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgdJoig" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxAgrdJoig" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcntJoig" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Stax %" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxPrcntJtc1" Type="Edm.Decimal" Nullable="false" Precision="7" Scale="3" sap:label="TCS Rate" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxChrgdJtc1" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="StxClaimJtc1" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Stax Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InvoiceDt" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="Invoice Dt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OthAmnt" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Others" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DueDt" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="Baseline Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PmntDt" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="Pymnt Dt." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OdDays" Type="Edm.Int32" Nullable="false" sap:label="OD Days" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OdCharged" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="OD Chrgd" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OdChargbl" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="ODI Val." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="WaiverAmt" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Waiver Amnt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="WaiverRsn" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Waiver Rsn" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="NatureClaim" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Nat.Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="AgreedVal" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Agreed Val" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DebitNote" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Sales Document" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DebitAmnt" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Net Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="TotalClaimVal" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="2" sap:label="Claim Val." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="FreightVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Condition value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimDets" Type="Edm.String" Nullable="false" MaxLength="50" sap:label="Claim Dets" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="FlagSel" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="FlagType" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Flag Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ExtraFlag" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Flagx" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Remarks" Type="Edm.String" Nullable="false" MaxLength="255" sap:label="Remarks" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Waers" Type="Edm.String" Nullable="false" MaxLength="5" sap:label="Currency" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ZsplDisc" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Amount in LC" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ZdliIncn" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Amount in LC" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ZchdDisc" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Amount in LC" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="OthRsnPrv" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Others Claim Reason" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="JosgVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="SGST Condition Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="JocgVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="CGST Condition Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="JoigVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="IGST Condition Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="JougVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="UGST Condition Value" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimJosg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="SGST Value of Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimJocg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="CGST Value of Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimJoug" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="UGST Value of Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimJoig" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="IGST Value of Claim" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="HsnCode" Type="Edm.String" Nullable="false" MaxLength="16" sap:label="Control code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimRej" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Amount in LC" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClmdVal" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Amount in LC" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimFreight" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Freight charges" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ZrejSoff" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Reason for Sales off" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="XdebitNote" Type="Edm.String" Nullable="false" MaxLength="16" sap:label="Customer debit note" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DnDate" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="Customer Debit date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DnAmt" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Debit Note Amt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DnGst" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="DN GST Amount" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="BusText" Type="Edm.String" Nullable="false" MaxLength="30" sap:label="Business area" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="DocText" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="FlagExtr" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="InvTax" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="2" sap:label="Tax amount" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Josg" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="SGST Condition Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Jocg" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="CGST Condition Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Joig" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="IGST Condition Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Joug" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="UGST Condition Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="GstCutOfDate" Type="Edm.DateTime" Nullable="false" Precision="7" sap:label="GST Go Live Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="Rejclmnoyr" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Char20" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="FlagRej" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="RejEp" Type="Edm.Boolean" Nullable="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="VbelnVl" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Delivery" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="PosnrVl" Type="Edm.String" Nullable="false" MaxLength="6" sap:label="Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimNumber" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Claim No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="ClaimYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:label="Claim Yr." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
+<EntityType Name="ClaimSubmithdr" sap:content-version="1">
+<Key>
+<PropertyRef Name="Customer"/>
+</Key>
+<Property Name="Customer" Type="Edm.String" Nullable="false" MaxLength="10" sap:label="Customer" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="claimType" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Claim Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+<Property Name="SubClaimType" Type="Edm.String" Nullable="false" MaxLength="2" sap:label="Subclaim type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+</EntityType>
 <Association Name="HeaderToItem" sap:content-version="1">
 <End Type="ZDEALER_PORTAL_SRV.SO_Header" Multiplicity="1" Role="FromRole_HeaderToItem"/>
 <End Type="ZDEALER_PORTAL_SRV.SO_Item" Multiplicity="*" Role="ToRole_HeaderToItem"/>
@@ -582,6 +740,9 @@
 <EntitySet Name="Comp_statusSet" EntityType="ZDEALER_PORTAL_SRV.Comp_status" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Test_CertificateSet" EntityType="ZDEALER_PORTAL_SRV.Test_Certificate" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <EntitySet Name="Material_sheet_invSet" EntityType="ZDEALER_PORTAL_SRV.Material_sheet_inv" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="FileUploadSet" EntityType="ZDEALER_PORTAL_SRV.FileUpload" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="ClaimSubmitSet" EntityType="ZDEALER_PORTAL_SRV.ClaimSubmit" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+<EntitySet Name="ClaimSubmithdrSet" EntityType="ZDEALER_PORTAL_SRV.ClaimSubmithdr" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
 <AssociationSet Name="SimulateHdrtocondSet" Association="ZDEALER_PORTAL_SRV.SimulateHdrtocond" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
 <End EntitySet="Simulate_ord_headSet" Role="FromRole_SimulateHdrtocond"/>
 <End EntitySet="Sim_cond_dataSet" Role="ToRole_SimulateHdrtocond"/>

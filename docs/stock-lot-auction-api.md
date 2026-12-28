@@ -1,12 +1,12 @@
-# Stock Lot Auction API and Current Gaps
+# Stock Lot Auction API and Validation Reference
 
 This guide documents the current Stock Lot upload and dealer-bidding flow. The
 service and database use the name **Stock Lot** (`StockLotService`); “stock-slot”
 is treated here as a reference to that feature.
 
-The final section records requested or apparent gaps. Those are documentation
-findings, not implemented behavior: email notifications and live ERP/system-data
-validation are not currently part of the working upload flow.
+Validation details below reflect the active implementation. ERP order lookup
+and SAP floor-price simulation are part of upload validation; item matching and
+customer-code matching against ERP are not currently enforced.
 
 ## Service and routes
 
@@ -14,7 +14,7 @@ validation are not currently part of the working upload flow.
 | --- | --- |
 | CAP service | `StockLotService` |
 | OData V4 base URL | `/odata/v4/stock-lot` |
-| Additional HTTP routes | `/stock-lot` |
+| Additional HTTP routes | `/api/stock-lot` |
 | Upload file limit | 10 MiB |
 
 OData functions and actions use the OData base URL. The custom HTTP routes are
@@ -35,20 +35,21 @@ used for multipart Excel upload/download and bid workbook upload/download.
 6. Auction status is refreshed at startup and every 60 seconds based on the
    configured start and end timestamps.
 
-There is no email step in this flow.
+Bid approval attempts to send an email to the invited dealer. Email delivery
+failure does not roll back the approval.
 
 ## Uploading stock lots
 
 ### Multipart HTTP upload
 
-`POST /stock-lot/uploadStockLot` accepts multipart form data. The file must use the
+`POST /api/stock-lot/uploadStockLot` accepts multipart form data. The file must use the
 field name `file`. Other form fields are:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `stockType` | Yes for successful validation | Stock type selected for all uploaded rows |
 | `invitedDealers` | Yes | JSON array of `{ "customerId": "...", "customerName": "...", "customerEmail": "..." }`; email is optional |
-| `plant` | Needed for lot-number generation | Plant code; when supplied, it overrides the plant on every parsed row |
+| `plant` | Yes for SAP simulation and lot-number generation | Plant code; when supplied, it is applied to every parsed row |
 | `startDateTime` | Yes | Auction start timestamp |
 | `validityEndDateTime` | Yes | Auction end timestamp, later than the start |
 
@@ -63,16 +64,25 @@ also returns HTTP 400.
 
 ### Previewing before saving
 
-Call `POST /stock-lot/previewStockLotUpload` with the same multipart fields to
+Call `POST /api/stock-lot/previewStockLotUpload` with the same multipart fields to
 validate the workbook before saving. A successful preview returns
 `READY_TO_SAVE`, normalized invited dealers, and the proposed stock-lot rows.
 Validation failures return `VALIDATION_FAILED` with row-level `errors`. Preview
 does not create an upload batch, auction, invitations, stock lots, or reserve
 lot numbers. Generated lot numbers and the auction reference are assigned only
-when the client calls `/stock-lot/uploadStockLot`.
+when the client calls `/api/stock-lot/uploadStockLot`.
 
 The upload action validates again when saving, so changes made after preview
 cannot bypass validation.
+
+### Upload template download
+
+The template is served as a raw Excel response through the authenticated
+Express route, avoiding OData binary response processing:
+
+```http
+GET /api/stock-lot/downloadStockLotUploadTemplate
+```
 
 ### OData action upload
 
@@ -125,7 +135,7 @@ punctuation, and letter case do not affect matching. The required columns are:
 | Machine | | `M/C`, `PAPER MACHINE` |
 | Material number | | `Material`, `MAT NO`, `GRADE` |
 | Packing | | `Packing Type` |
-| Roll OD | | `OD` |
+| Roll OD | | `ROOL_OD`, `OD` |
 | Core type | | `Core` |
 | Rolls per pack | | |
 | Net weight | | `Net Wt` |
@@ -133,49 +143,91 @@ punctuation, and letter case do not affect matching. The required columns are:
 | Gross weight | | `Gross Wt` |
 | Product code | | `Prod Code` |
 | Description | | `DESC`, `DESCT` |
-| Customer code | | `Customer` |
-
-Other recognized columns include category, type code, GSM, width, length,
-sales office, STO number, customer name, and stock type. Stock type is assigned
-from the action's `stockType` selection during validation; it is not taken as
-the authority from each row.
+Other accepted optional columns include category (`Category`, `CATGRY`,
+`CAT`), type code (`TYPE_CODE`, `TYPE CODE`), GSM, width, length, sales office,
+and STO number. `REJ_REASON` and `NO_OF_BATCH` are accepted but ignored. The
+stock type comes from the action's `stockType` parameter; it is not read from a
+worksheet column. Headers such as `Customer`,
+`Customer Code`, `Customer Name`, and `StockType` are not currently accepted
+and cause an unexpected-column error.
 
 Rows start at Excel row 2 for error reporting. Blank rows are skipped.
-Numeric cells are parsed after removing commas. A non-numeric value is retained
-as an invalid number and reported during stock validation.
+Header matching ignores case, spaces, and punctuation. Numeric cells are
+parsed after removing commas. A non-numeric value is retained as an invalid
+number and reported during stock validation.
 
 ### Backend upload validations
 
 Validation is performed by the backend; the workbook's own formatting or
 worksheet protection is not a substitute for these checks.
 
-1. **File:** base64 content must be present, decode to non-empty bytes, be no
-   larger than 10 MiB, contain a readable Excel workbook, and include a
-   worksheet and data rows.
-2. **Required headers:** SLOC, Order ID, Item, and AGE must be present.
-3. **Auction request:** start and end timestamps must be valid and end must be
-   after start. At least one invited dealer is required; dealer IDs and names
-   must be populated and IDs must be unique.
-4. **Duplicate lots:** the duplicate key is Order ID + Item + Age + SLOC.
-   Values are trimmed and compared case-insensitively. A duplicate is rejected
-   if it occurs in the current workbook or already exists in stored Stock Lots.
-   The implementation rejects the upload batch when duplicates are found.
-5. **Stock type:** accepted values are `RB_ZOPN`, `RB_ZPRO`, `RB_ZPUC`, and
-   `RB_ZSLO`. Their assigned stock classes are respectively P, O, U, and S.
-   The short aliases `ZOPN`, `ZPRO`, `ZPUC`, and `ZSLO` are also accepted.
-6. **Required row values:** Order ID, Item, Age, SLOC, and Material are
-   required.
-7. **Conditional material fields:** for stock classes U and S, material
-   numbers beginning with R require Packing, Machine, Width, Roll OD, Core,
-   and Rolls Per Pack. Material numbers beginning with S require Packing,
-   Machine, Width, and Length.
-8. **Numeric values:** when supplied, GSM, Width, Length, Roll OD, Rolls Per
-   Pack, Net Weight, Available Quantity, and Gross Weight must be numeric.
+Upload and preview use the same validation pipeline. The upload action repeats
+validation before persisting, so a prior successful preview does not authorize
+changed data.
 
-Available quantity is **not currently enforced as a required, positive value
-at upload time**; that check is present only as commented-out code. Bid
-submission separately requires a valid available quantity and prevents a bid
-quantity from exceeding it.
+1. **Request fields and bidding window**
+   - `startDateTime` and `validityEndDateTime` must parse as timestamps, and
+     the end must be later than the start.
+   - `invitedDealers` must be a non-empty array. Each dealer needs a non-empty
+     `customerId` and `customerName`; customer IDs must be unique in the
+     request. `customerEmail` is optional and trimmed.
+   - `plant` must be provided for SAP price simulation and lot-number
+     generation. If supplied, it is applied to every parsed row.
+2. **File and workbook**
+   - The file must be present as base64 (a data-URL prefix is accepted), decode
+     to non-empty bytes, be at most 10 MiB, and parse as an Excel workbook.
+   - The workbook must contain a worksheet and data rows; the first worksheet
+     is used.
+   - Required headers are SLOC (or LOC), Order ID, Item, and AGE. Unknown
+     non-empty headers are rejected.
+3. **Row values and numbers**
+   - Order ID, Item, Age, SLOC, and Material are required for every row.
+   - When stock class is U or S, material numbers beginning with R require
+     Packing, Machine, Width, Roll OD, Core, and Rolls Per Pack. Material
+     numbers beginning with S require Packing, Machine, Width, and Length.
+   - GSM, Width, Length, Roll OD, Rolls Per Pack, Net Weight, Available
+     Quantity, and Gross Weight must be numeric when supplied. Commas are
+     removed before numeric parsing. This check is numeric-format validation,
+     not a positivity/range check.
+   - The SAP simulation additionally requires a plant and a present, numeric
+     Available Quantity for every row. Upload code does not independently
+     require Available Quantity to be greater than zero.
+4. **Stock type and reference data**
+   - The selected type is normalized to uppercase. `ZOPN`, `ZPRO`, `ZPUC`,
+     and `ZSLO` are aliases for `RB_ZOPN`, `RB_ZPRO`, `RB_ZPUC`, and
+     `RB_ZSLO`.
+   - The normalized stock type must exist and be active in `StockLotTypes`.
+     The seeded stock classes are P, O, U, and S, respectively.
+   - A supplied Machine must match a code or description in `PaperMachine`;
+     supplied Packing must match a code or description in `SubPacking`.
+     The conditional material rules above determine when those fields are
+     required; lookup validation applies whenever a value is supplied.
+5. **Duplicate lots**
+   - The duplicate key is Order ID + Item + Age + SLOC. Each component is
+     trimmed and compared case-insensitively.
+   - A duplicate within the workbook or against an existing Stock Lot is a
+     validation error. Rows missing any part of the key are handled by the
+     required-field checks instead.
+6. **ERP order check**
+   - For the PSPD ERP, unique non-empty Order IDs are looked up through the
+     dealer-portal sales-order service. An order not returned by ERP produces
+     an `ORDER_NOT_FOUND` row error.
+   - A customer-code mismatch is not checked. Although ERP items are fetched,
+     the current validator does not compare the uploaded Item with those items.
+   - An unsupported ERP returns HTTP 501. ERP lookup failures return HTTP 502;
+     these request-level failures occur before the upload batch is created.
+7. **SAP floor-price simulation**
+   - If ERP order validation has no errors, rows are simulated in groups of up
+     to 10. SAP must return a finite `ZFLP` floor price for each row/item.
+   - A missing or invalid floor price is a row validation error. A simulation
+     service failure returns HTTP 502 before batch creation.
+
+If duplicate errors are found, the row/reference-data checks return early for
+that upload, though the earlier ERP and price-simulation preparation may
+already have run. Validation errors produced by the upload pipeline are saved
+with a `VALIDATION_FAILED` batch and no lots are persisted. File, request, or
+external-service failures rejected before batch creation do not create an
+upload batch.
 
 ### Upload result and persisted validation errors
 
@@ -192,8 +244,11 @@ The action returns an `UploadResult`:
 | `referenceNo` | Created auction reference on success |
 
 Validation errors are also saved in `StockLotUploadErrors`, including Excel row,
-field, error code, message, and (when available) the source value. File parsing
-or request errors are rejected as HTTP/OData errors before a batch is created.
+field, error code, message, and (when available) the source value (truncated to
+255 characters). `excelRow: 0` identifies a request-level validation issue.
+`rejectedRows` counts distinct workbook row numbers with errors. Any validation
+error rejects the entire batch: `acceptedRows` is zero and no auction, dealer
+invitation, or stock lot is saved.
 
 ## Auction and bid APIs
 
@@ -272,50 +327,80 @@ Content-Type: application/json
       "stockLotID": "00000000-0000-0000-0000-000000000001",
       "bidPrice": 150.00,
       "bidQty": 25.000,
-      "deliveryAddress": "Dealer delivery address"
+      "deliveryAddress": "Dealer delivery address",
+      "consignee": "Consignee name (optional)"
     }
   ]
 }
 ```
 
 The dealer customer ID is resolved from the authenticated token's email; do not
-send `customerId`. The `exportstocklotbid` and `importstocklotbid` APIs use the
-same token-based customer resolution.
+send `customerId`. The email username is uppercased and truncated to 19
+characters for the ERP `Email_serach` lookup. The `exportstocklotbid` and
+`importstocklotbid` service operations use the same token-based lookup.
 
-The backend requires a non-empty bid list, unique lot IDs within that list,
-price and quantity greater than zero, a delivery address, an existing auction,
-and an invitation for the customer. Each bid price must also be strictly
-greater than that lot's stored `floorPrice`; lots without a valid floor price
-cannot be bid on. Each lot must belong to the auction, have a numeric available
-quantity, and have enough quantity for the bid. A closed or expired auction
-returns 409. An invited dealer may submit one bid per stock lot; submitting
-again for the same lot returns 409. Different invited dealers may each submit
-a bid for the same stock lot.
+#### Submit-bid validations
+
+The backend validates the entire bid list before inserting bid rows:
+
+1. `referenceNo` is required. The authenticated user must have an email claim,
+   and the ERP lookup must resolve exactly one customer ID (missing email,
+   invalid email, no customer, or multiple customers are rejected).
+2. `bids` must be a non-empty array.
+3. Every item must have a non-empty `stockLotID`; lot IDs must be unique within
+   the request.
+4. `bidPrice` and `bidQty` are converted to numbers and must be finite and
+   greater than zero. `bidPrice` must be strictly greater than the lot's
+   stored `floorPrice`.
+5. `deliveryAddress` must be non-empty after trimming. `consignee` is optional;
+   it is trimmed and stored as `null` when empty.
+6. The auction and an invitation for the resolved dealer must exist. Each lot
+   must exist within that auction.
+7. The lot must have a present, finite `floorPrice` and available quantity.
+   The bid quantity must not exceed the available quantity.
+8. A bid for the same dealer and lot cannot already exist. That conflict
+   returns HTTP 409; a different invited dealer can bid on the same lot.
+9. A missing auction/invitation or lot returns HTTP 404. Invalid input, floor
+   price, or quantity returns HTTP 400. A closed or expired auction returns
+   HTTP 409 and is marked `CLOSED`.
+
+The current action checks auction status `CLOSED` and whether
+`validityEndDateTime` has passed. It does **not** check that the start time has
+arrived, require status `OPEN`, or reject a lot based on its own status. Avoid
+relying on those as submit-time safeguards unless the handler is updated.
+
+The uniqueness rule is per dealer and stock lot, not one submission per
+auction. The same dealer can submit another request for a different lot in
+that auction; `bidsReceived` increments only on their first bid for that
+auction.
 
 ### Download and upload bid workbooks
 
 Download a bid workbook using the custom HTTP route:
 
 ```http
-GET /stock-lot/downloadBidExcel?referenceNo=...&customerId=CUSTOMER-001
+GET /api/stock-lot/downloadBidExcel?referenceNo=...
 ```
 
-The workbook contains the invited customer's lots and any existing bids. The
-editable columns are Bid Quantity, Bid Price, and Delivery Address.
+The dealer is resolved from the authenticated token; do not pass
+`customerId`. The workbook contains the invited customer's lots and any
+existing bids. The editable columns are Bid Quantity, Bid Price, Delivery
+Address, and Consignee.
 
 Upload a completed workbook using:
 
 ```http
-POST /stock-lot/importstocklotbid
+POST /api/stock-lot/importstocklotbid
 Content-Type: multipart/form-data
 ```
 
 Include `file` (the workbook) and `referenceNo` as form fields; the dealer is
 resolved from the authenticated token's email.
 The first worksheet must contain Stock Lot ID, Bid Quantity, Bid Price, and
-Delivery Address columns. The backend parses the workbook and forwards its bid
-rows through the same `submitBid` validation and persistence path. A dealer who
-has already submitted a bid for that auction cannot submit another workbook.
+Delivery Address columns. Consignee is optional, including for older workbook
+templates. The backend parses the workbook and forwards its bid rows through
+the same validation and persistence path. A successful workbook import also
+sets the auction status to `CLOSED`; direct `submitBid` does not do this.
 
 ### Approve a bid
 
@@ -385,28 +470,25 @@ are:
 - `StockLotInvitedDealers`: customer IDs/names associated with an auction.
 - `StockLots`: validated source fields and generated lot number.
 - `StockLotBids`: one bid per invited dealer and stock lot.
-- `StockLotBidHistory`: retains snapshots from earlier bid replacements. New
-  repeat submissions for the same dealer and stock lot are rejected and do
-  not create additional history rows.
+- `StockLotBidHistory`: defined in the persistence model, but the current bid
+  submission handler does not write history records.
 - `StockLotUploadErrors`: row-level validation issues.
 
-## Email and ERP/system-data gaps
-
-These are current implementation gaps to account for when planning the
-remaining work.
+## Remaining validation limitations and notifications
 
 ### Email notifications
 
-- Upload does not send an email to invited dealers or the uploader.
-- Bid submission and auction opening/closing do not send emails.
+- Upload and bid submission do not send email notifications.
+- Auction opening/closing does not send email notifications.
 - Bid approval attempts to notify the invited dealer using the email address
   stored in `StockLotInvitedDealers.customerEmail`. The notification uses the
   `PSPD_BTP_Mail` destination to call Microsoft Graph
   `/users/{sender}/sendMail`; mail delivery failure does not roll back approval.
-- Configure the destination with `OAuth2ClientCredentials` and set
-  `PSPD_BTP_MAIL_SENDER` to the sending mailbox's user principal name or email.
-  The Microsoft application needs the Graph application `Mail.Send` permission
-  with admin consent. Keep client credentials in the destination, not code.
+- The destination is expected to use `OAuth2ClientCredentials`; the Microsoft
+  application needs the Graph application `Mail.Send` permission with admin
+  consent. The current utility declares `PSPD_BTP_MAIL_SENDER` but hard-codes
+  the sender instead of reading that environment variable. Keep credentials
+  in the destination, not code.
 - `StockLotInvitedDealers` stores customer ID, name, and the optional email
   address provided at upload.
 - The repository's standalone scheduled email example is not connected to
@@ -419,31 +501,28 @@ remaining work.
 - The status values currently in use are listed above; broader statuses in the
   database comment are not implemented by the upload handler.
 - There is no separate rejected-bid transition or notification status.
-- A second bid submission by the same invited dealer for an auction is rejected
-  with HTTP 409; existing bid values are not changed.
+- A second bid for the same lot by the same invited dealer is rejected with
+  HTTP 409; a bid for a different lot in that auction is allowed.
 - Reviewer approval sets `APPROVED`, but the handler does not implement other
   review outcomes or an explicit approval workflow state.
 - If distinct business statuses are required, define their meanings and
   allowed transitions before changing persisted values or client behavior.
 
-### Backend validation against ERP/system data
+### ERP and validation boundaries
 
-- Upload currently validates the workbook and the application's stored Stock
-  Lots. It does **not** validate order/item/customer data against live ERP
-  records.
-- `validateERPOrders` contains intended checks for sales-order existence,
-  item existence, and optional customer match, but its call in the upload
-  handler is commented out.
-- The ERP connector attempts to connect to `ERP_SALES`, but the actual OData
-  entity/property mapping is not configured; the connector currently throws
-  `ERP Sales Order OData mapping is not configured`.
-- The `itc.system.System` entity contains system name, label, and URL, while
-  portal ERP configuration uses codes, destination names, and active flags.
-  The Stock Lot upload validation does not read either model to select a
-  system/destination. `SystemService.connectSystem` is a separate service and
-  is not called by Stock Lot upload.
-- Consequently, ERP-backed validation is **not active**. Enabling it requires
-  the target system and its service metadata/destination mapping, then wiring
-  the validation into the upload transaction and defining how remote-system
-  outages affect an upload. The current local validations remain the only
-  active business-data checks.
+- PSPD upload validation performs a live sales-order existence lookup and SAP
+  price simulation through the `ZDEALER_PORTAL_SRV` connection selected by
+  the request ERP context. Other ERP selections are not implemented and return
+  HTTP 501.
+- The sales-order lookup currently does not compare the uploaded item number
+  with ERP order items or enforce a customer-code match. Do not treat either
+  as validated.
+- A missing order or simulated floor price is a row validation error. An
+  external ERP/SAP request failure is a request-level error; it is not returned
+  as a row error and does not create an upload batch.
+- Numeric upload validation does not enforce positive values or business
+  ranges for every measurement. In particular, Available Quantity must be
+  present and numeric for SAP simulation, but upload code does not explicitly
+  require it to be greater than zero. Bid submission separately requires a
+  positive bid quantity and prevents it from exceeding the stored available
+  quantity.
