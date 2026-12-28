@@ -26,7 +26,7 @@ class StockLotEmailUtil {
       throw new Error(STRING.ERRORS.BID_APPROVAL_EMAIL_RECIPIENT_REQUIRED);
     }
 
-    const sender = "mandapati.nageswararao@itc.in"
+    const sender = "Itcpspd.Wowadmin@itc.in"
     if (!sender) {
       throw new Error(
         STRING.ERRORS.BID_APPROVAL_EMAIL_SENDER_REQUIRED,

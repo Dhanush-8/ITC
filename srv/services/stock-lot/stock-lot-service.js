@@ -1521,11 +1521,6 @@ module.exports = cds.service.impl(async function () {
       invitedDealer_ID: invitation.ID,
     });
     const buffer = await createBidWorkbook(lots, existingBids);
-    const fileName = `Stock_Lot_Bids_${referenceNo.replace(
-      /[^A-Za-z0-9_-]/g,
-      "_",
-    )}.xlsx`;
-    const res = req.http.res;
 
     stockLotLogger.info(STRING.LOG_MESSAGES.BID_WORKBOOK_EXPORTED, {
       event: STRING.LOG_EVENTS.BID_WORKBOOK_EXPORTED,
@@ -1534,13 +1529,7 @@ module.exports = cds.service.impl(async function () {
       referenceNo,
     });
 
-    res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    );
-    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
-
-    res.status(200).send(Buffer.from(buffer));
+    return Buffer.from(buffer);
   });
 
   this.on("downloadStockLotUploadTemplate", async (req) => {

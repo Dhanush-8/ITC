@@ -123,19 +123,18 @@ router.get(
   cds.middlewares.auth(),
   async (req, res, next) => {
     try {
-      const result = await cds.services.StockLotService.send(
-        "downloadBidExcel",
-        {
-          referenceNo: req.query.referenceNo,
-          customerId: req.query.customerId,
-        },
+      const referenceNo = String(req.query.referenceNo ?? "").trim();
+      const buffer = Buffer.from(
+        await cds.services.StockLotService.send(
+          STRING.EVENTS.EXPORT_STOCK_LOT_BID,
+          { referenceNo },
+        ),
       );
-      const referenceNo = String(req.query.referenceNo).replace(
+      const fileReferenceNo = referenceNo.replace(
         /[^A-Za-z0-9_-]/g,
         "_",
       );
-      const fileName = `Stock_Lot_Bids_${referenceNo}.xlsx`;
-      const buffer = Buffer.from(result.fileContent, "base64");
+      const fileName = `Stock_Lot_Bids_${fileReferenceNo}.xlsx`;
 
       res.setHeader(
         "Content-Type",
@@ -146,7 +145,7 @@ router.get(
         `attachment; filename="${fileName}"`,
       );
       res.setHeader("Content-Length", buffer.length);
-      res.end(buffer);
+      res.status(200).end(buffer);
     } catch (error) {
       next(error);
     }
