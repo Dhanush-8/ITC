@@ -151,6 +151,7 @@
         "$XSAPPNAME.Claim.Rework",
         "$XSAPPNAME.DealerFGStock.Read",
         "$XSAPPNAME.Payment.Read",
+        "$XSAPPNAME.Payment.Initiate",
         "$XSAPPNAME.Adjustment.Read",
         "$XSAPPNAME.FinanceOverview.Read",
         "$XSAPPNAME.Invoice.Read",

@@ -106,20 +106,30 @@ extend service FinanceService with {
     @readonly
     entity SubClaimTypes as projection on db.SubClaimTypes where active = true;
 
+    @requires: 'Claim.Read'
     function getClaims()            returns array of ClaimRow;
 
+    @requires: 'Claim.Read'
     function getClaim(ID : UUID)    returns ClaimRow;
 
+    @requires: 'Claim.Read'
     @readonly
     entity Claims         as projection on db.Claims;
 
+    @requires: 'Claim.Read'
     @readonly
     entity ClaimItems     as projection on db.ClaimItems;
 
+    @restrict: [
+        { grant: 'READ', to: 'Claim.Read' },
+        { grant: ['CREATE', 'UPDATE'], to: 'Claim.Submit' }
+    ]
     entity ClaimDocuments as projection on db.ClaimDocuments;
 
+    @requires: 'Claim.Submit'
     action searchClaimInvoices(criteria : ClaimInvoiceSearch) returns array of ClaimInvoiceRow;
 
+    @requires: 'Claim.Submit'
     action submitClaim(claim : ClaimInput)                     returns SubmitClaimResult;
 
 };

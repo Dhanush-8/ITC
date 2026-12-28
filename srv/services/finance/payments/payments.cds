@@ -128,6 +128,7 @@ type SubmitPaymentResult : {
 extend service FinanceService with {
 
     // Payment entity projection
+    @requires: 'Payment.Read'
     @readonly
     entity Payments as projection on db.Payments {
         key ID,
@@ -157,13 +158,20 @@ extend service FinanceService with {
         virtual null as documentCount : Integer
     };
 
+    @requires: 'Payment.Read'
     @readonly
     entity PaymentItems as projection on db.PaymentItems;
 
+    @restrict: [
+        { grant: 'READ', to: 'Payment.Read' },
+        { grant: ['CREATE', 'UPDATE'], to: 'Payment.Initiate' }
+    ]
     entity PaymentDocuments as projection on db.PaymentDocuments;
 
+    @requires: 'Payment.Initiate'
     action searchOpenItems(criteria : OpenItemSearch) returns array of OpenItemRow;
 
+    @requires: 'Payment.Initiate'
     action submitPayment(payment : PaymentInput) returns SubmitPaymentResult;
 
     @requires: 'Payment.Read'

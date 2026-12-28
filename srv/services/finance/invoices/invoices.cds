@@ -20,8 +20,10 @@ type InvoiceStatusRow : {
 
 extend service FinanceService with {
 
+    @requires: 'Invoice.Read'
     function getInvoiceStatuses()        returns array of InvoiceStatusRow;
 
+    @requires: 'Invoice.Read'
     function getInvoiceStatus(ID : UUID) returns InvoiceStatusRow;
 
 };
