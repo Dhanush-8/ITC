@@ -294,7 +294,7 @@ service StockLotService {
     function getStockLotForDealer(referenceNo: String(30))
         returns many AuctionStockLotDetail;
 
-    function getOpenAuctionReferences()
+    function getOpenAuctionReferences(customerId: String(40))
         returns AuctionReferenceList;
 
     function getOpenAuctionReferencesForDealer()

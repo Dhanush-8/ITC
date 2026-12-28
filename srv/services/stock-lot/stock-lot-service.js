@@ -634,15 +634,13 @@ module.exports = cds.service.impl(async function () {
       return [];
     }
 
-    const now = new Date();
     return SELECT.from(StockLotAuctions)
       .columns("referenceNo")
       .where({
         referenceNo: { in: referenceNos },
         status: {
           in: [AUCTION_STATUS.OPEN, AUCTION_STATUS.UPLOADED],
-        },
-        validityEndDateTime: { ">": now },
+        }
       });
   };
 
