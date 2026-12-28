@@ -796,7 +796,7 @@ module.exports = cds.service.impl(async function () {
   });
 
   this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
-    const customerId = String(req.data.customerId ?? "").trim();
+    const customerId = await resolveDealerCustomerId(req);
     return getOpenAuctionReferences(customerId);
   });
 
