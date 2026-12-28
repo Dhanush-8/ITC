@@ -1542,7 +1542,7 @@ module.exports = cds.service.impl(async function () {
     );
     res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
 
-    return res.status(200).send(Buffer.from(buffer));
+    res.status(200).send(Buffer.from(buffer));
   });
 
   this.on("downloadStockLotUploadTemplate", async (req) => {
@@ -1558,7 +1558,7 @@ module.exports = cds.service.impl(async function () {
       'attachment; filename="Stock_Lot_Upload_Template.xlsx"',
     );
 
-    return res.status(200).send(Buffer.from(buffer));
+    res.status(200).send(Buffer.from(buffer));
   });
 
   this.on(STRING.EVENTS.DOWNLOAD_STOCK_LOTS, async (req) => {
@@ -1666,7 +1666,7 @@ module.exports = cds.service.impl(async function () {
     );
     res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
 
-    return res.status(200).send(Buffer.from(buffer));
+    res.status(200).send(Buffer.from(buffer));
   });
 
   this.on(STRING.EVENTS.IMPORT_STOCK_LOT_BID, async (req) => {

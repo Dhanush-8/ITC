@@ -4,6 +4,9 @@ const multipartUpload = require("../middleware/multipart-upload");
 const { formatStockLotError } = require("./stock-lot-errors");
 const STRING = require("../utils/constants/stocklot-strings");
 const { getLogger } = require("../lib/logging/logger");
+const {
+  createStockLotUploadTemplate,
+} = require("../services/stock-lot/lib/workbooks");
 
 const router = express.Router();
 const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
@@ -88,6 +91,30 @@ router.post(
   cds.middlewares.auth(),
   multipartUpload(),
   stockLotUploadHandler(STRING.EVENTS.UPLOAD_STOCK_LOT),
+);
+
+router.get(
+  "/downloadStockLotUploadTemplate",
+  cds.middlewares.context(),
+  cds.middlewares.auth(),
+  async (_req, res, next) => {
+    try {
+      const buffer = Buffer.from(await createStockLotUploadTemplate());
+
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      );
+      res.setHeader(
+        "Content-Disposition",
+        'attachment; filename="Stock_Lot_Upload_Template.xlsx"',
+      );
+      res.setHeader("Content-Length", buffer.length);
+      res.end(buffer);
+    } catch (error) {
+      next(error);
+    }
+  },
 );
 
 router.get(
