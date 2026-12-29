@@ -154,10 +154,10 @@ entity ClaimItems : cuid {
     itemNo            : String(10) not null;
     invoiceDate       : Date;
     invoiceAmount     : Decimal(15, 2);
-    invoiceQty        : Decimal(13, 3);
+    invoiceQty        : Decimal(15, 6);
     claimHistory      : Decimal(13, 3);
     product           : String(40);
-    claimQty          : Decimal(13, 3);
+    claimQty          : Decimal(15, 6);
     claimBasis        : String(30);
     amount            : Decimal(15, 2);
     consignee         : String(50);
@@ -173,4 +173,9 @@ entity ClaimDocuments : cuid, managed {
     mediaType : String(100);
     size      : Integer;
     content   : LargeBinary @Core.MediaType: mediaType;
+
+    @readonly dmsDocumentID      : String(100);
+    @readonly dmsDocumentType    : String(10);
+    @readonly dmsDocumentPart    : String(10);
+    @readonly dmsDocumentVersion : String(10);
 }

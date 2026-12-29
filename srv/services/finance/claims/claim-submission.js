@@ -2,8 +2,9 @@
 
 const cds = require("@sap/cds");
 const claimInvoicesErp = require("./claim-invoices-erp");
+const claimSubmitErp = require("./claim-submit-erp");
 const { assertClaimsOpen } = require("./claim-lock");
-const { fail } = require("../common/errors");
+const { fail, reject } = require("../common/errors");
 const { restrictReads, restrictInput, restrictDocuments } = require("../common/customer-access");
 const {
     EVENTS,
@@ -15,7 +16,7 @@ const {
     LOG_CATEGORY,
 } = require("../../../utils/constants/finance-strings");
 
-const { SELECT, INSERT } = cds.ql;
+const { SELECT, INSERT, UPDATE } = cds.ql;
 const log = cds.log(LOG_CATEGORY);
 
 const amountOf = (v) => (v === undefined || v === null || v === "" ? 0 : Number(v));
@@ -23,16 +24,6 @@ const amountOf = (v) => (v === undefined || v === null || v === "" ? 0 : Number(
 const round2 = (n) => Math.round(n * 100) / 100;
 
 const blank = (v) => !String(v ?? "").trim();
-
-const nextClaimNo = async (db) => {
-    const prefix = `${CLAIM_DEFAULTS.NUMBER_PREFIX}-${new Date().getFullYear()}-`;
-    const last = await db.run(
-        SELECT.one.from(ENTITIES.CLAIMS).columns("claimNo")
-            .where("claimNo like", `${prefix}%`).orderBy("claimNo desc")
-    );
-    const next = last ? Number(last.claimNo.slice(prefix.length)) + 1 : 1;
-    return prefix + String(next).padStart(CLAIM_DEFAULTS.NUMBER_LENGTH, "0");
-};
 
 const checkRequired = (req, data, prefix, fields = CLAIM_REQUIRED_FIELDS) => {
     for (const [field, label] of Object.entries(fields)) {
@@ -149,14 +140,12 @@ const register = (srv) => {
 
         const db = await cds.connect.to("db");
         const ID = cds.utils.uuid();
-        const claimNo = await nextClaimNo(db);
         const totalAmount = round2(c.items.reduce((sum, item) => sum + amountOf(item.claimValue), 0));
         const status = CLAIM_DEFAULTS.STATUS;
 
         await db.run(
             INSERT.into(ENTITIES.CLAIMS).entries({
                 ID,
-                claimNo,
                 customer: c.customer,
                 claimType_code: c.claimType,
                 subClaimType: c.subClaimType,
@@ -173,7 +162,27 @@ const register = (srv) => {
             })
         );
 
-        return { ID, claimNo, status, totalAmount };
+        let erpClaim;
+        try {
+            erpClaim = await claimSubmitErp.submit(c);
+        } catch (error) {
+            const reason = claimSubmitErp.rejectionMessage(error);
+            log.error(CLAIM_ERRORS.ERP_SUBMIT_FAILED.message, {
+                error: error?.message,
+                status: error?.reason?.status,
+                reason: reason ?? error?.reason?.message,
+            });
+            return reject(req, reason ? CLAIM_ERRORS.ERP_SUBMIT_REJECTED(reason) : CLAIM_ERRORS.ERP_SUBMIT_FAILED);
+        }
+
+        const { claimNo, claimYear } = erpClaim;
+        if (claimNo) {
+            await db.run(UPDATE.entity(ENTITIES.CLAIMS).set({ claimNo }).where({ ID }));
+        } else {
+            log.warn(CLAIM_ERRORS.ERP_CLAIM_NUMBER_MISSING, { ID });
+        }
+
+        return { ID, claimNo, claimYear, status, totalAmount };
     });
 
     srv.before("CREATE", ENTITIES.CLAIM_DOCUMENTS_PROJECTION, async (req) => {

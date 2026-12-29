@@ -63,6 +63,11 @@ const ERP_CLAIM_SCREEN = Object.freeze({
     DATE_FIELDS: Object.freeze(["docDateFrom", "docDateTo"]),
 });
 
+const ERP_CLAIM_SUBMIT = Object.freeze({
+    PATH: "ClaimSubmithdrSet",
+    ITEMS: "toclaimsubmit",
+});
+
 const CLAIM_SEARCH_REQUIRED_FIELDS = Object.freeze({
     customer: "Customer",
     claimType: "Claim type",
@@ -73,10 +78,9 @@ const CLAIM_SEARCH_REQUIRED_FIELDS = Object.freeze({
 });
 
 const CLAIM_DEFAULTS = Object.freeze({
-    NUMBER_PREFIX: "CLM",
-    NUMBER_LENGTH: 6,
     STATUS: "Pending",
     MAX_DOCUMENTS: 3,
+    MAX_DOCUMENT_SIZE: 10 * 1024 * 1024,
 });
 
 const CLAIM_REQUIRED_FIELDS = Object.freeze({
@@ -107,6 +111,17 @@ const CLAIM_ERRORS = Object.freeze({
         message: "Unable to fetch claim invoices from ERP",
         status: 502,
     },
+    ERP_SUBMIT_FAILED: {
+        code: "CLAIM_ERP_SUBMIT_FAILED",
+        message: "Unable to submit the claim to ERP",
+        status: 502,
+    },
+    ERP_SUBMIT_REJECTED: (reason) => ({
+        code: "CLAIM_ERP_SUBMIT_REJECTED",
+        message: `ERP rejected the claim: ${reason}`,
+        status: 422,
+    }),
+    ERP_CLAIM_NUMBER_MISSING: "ERP accepted the claim but returned no claim number",
     INVALID_DATE_RANGE: {
         code: "CLAIM_INVALID_DATE_RANGE",
         message: "Doc date from cannot be after doc date to",
@@ -162,6 +177,26 @@ const CLAIM_ERRORS = Object.freeze({
         message: `A claim can have at most ${max} attachments`,
         status: 400,
     }),
+    DOCUMENT_NOT_FOUND: {
+        code: "CLAIM_DOCUMENT_NOT_FOUND",
+        message: "Attachment not found",
+        status: 404,
+    },
+    DOCUMENT_EMPTY: {
+        code: "CLAIM_DOCUMENT_EMPTY",
+        message: "The attachment is empty",
+        status: 400,
+    },
+    DOCUMENT_TOO_LARGE: (maxBytes) => ({
+        code: "CLAIM_DOCUMENT_TOO_LARGE",
+        message: `An attachment can be at most ${maxBytes / (1024 * 1024)} MB`,
+        status: 413,
+    }),
+    DMS_UPLOAD_FAILED: {
+        code: "CLAIM_DMS_UPLOAD_FAILED",
+        message: "Unable to save the attachment to SAP DMS",
+        status: 502,
+    },
 });
 
 const PAYMENT_DEFAULTS = Object.freeze({
@@ -373,6 +408,7 @@ module.exports = Object.freeze({
     SCOPES,
     CUSTOMER_ERRORS,
     ERP_CLAIM_SCREEN,
+    ERP_CLAIM_SUBMIT,
     CLAIM_SEARCH_REQUIRED_FIELDS,
     CLAIM_DEFAULTS,
     CLAIM_REQUIRED_FIELDS,

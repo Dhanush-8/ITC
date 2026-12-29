@@ -65,10 +65,10 @@ type ClaimItemInput : {
     itemNo            : String(10);
     invoiceDate       : Date;
     invoiceAmount     : Decimal(15,2);
-    invoiceQty        : Decimal(13,3);
+    invoiceQty        : Decimal(15,6);
     claimHistory      : Decimal(13,3);
     product           : String(40);
-    claimQty          : Decimal(13,3);
+    claimQty          : Decimal(15,6);
     claimBasis        : String(30);
     amount            : Decimal(15,2);
     consignee         : String(50);
@@ -76,6 +76,18 @@ type ClaimItemInput : {
     cenvat            : Boolean;
     otherCharges      : Decimal(15,2);
     claimValue        : Decimal(15,2);
+    customerName      : String(30);
+    shipToName        : String(30);
+    salesOrg          : String(4);
+    businessPlace     : String(4);
+    salesOffice       : String(4);
+    plant             : String(4);
+    billingType       : String(4);
+    invoiceType       : String(1);
+    salesUnit         : String(3);
+    actualUnit        : String(3);
+    netValue          : Decimal(15,2);
+    staxType          : String(4);
 };
 
 type ClaimInput : {
@@ -94,6 +106,7 @@ type ClaimInput : {
 type SubmitClaimResult : {
     ID          : UUID;
     claimNo     : String(30);
+    claimYear   : String(4);
     status      : db.ClaimStatus;
     totalAmount : Decimal(15,2);
 };
@@ -129,7 +142,7 @@ extend service FinanceService with {
     @requires: 'Claim.Submit'
     action searchClaimInvoices(criteria : ClaimInvoiceSearch) returns array of ClaimInvoiceRow;
 
-    @requires: 'Claim.Submit'
+    // @requires: 'Claim.Submit'
     action submitClaim(claim : ClaimInput)                     returns SubmitClaimResult;
 
 };

@@ -2,11 +2,54 @@
 'use strict';
 
 const crypto = require('crypto');
+const cds = require('@sap/cds');
 const { getLogger } = require('../../lib/logging/logger');
 
 const logger = getLogger('DMSIntegration');
 
+const ERP_SERVICE = 'ZDEALER_PORTAL_SRV';
+const UPLOAD_PATH = 'FileUploadSet';
+
+const text = (value) => String(value ?? '').trim();
+
+const toSlug = (fileName) => text(fileName).replace(/[^\x20-\x7e]/g, '_');
+
+const uploadFile = async ({ content, fileName, mimeType }) => {
+
+    const erp = await cds.connect.to(ERP_SERVICE);
+
+    const response = await erp.send({
+        method: 'POST',
+        path: UPLOAD_PATH,
+        data: content,
+        headers: {
+            accept: 'application/json',
+            'content-type': mimeType || 'application/octet-stream',
+            slug: toSlug(fileName)
+        }
+    });
+
+    const document = response?.d ?? response ?? {};
+    const documentId = text(document.DocumentNumber);
+
+    if (!documentId) {
+        throw new Error('SAP DMS returned no document number.');
+    }
+
+    return {
+        documentId,
+        documentType: text(document.DocumentType),
+        documentPart: text(document.DocumentPart),
+        documentVersion: text(document.DocumentVersion),
+        fileName,
+        mimeType,
+        fileSize: content.length
+    };
+};
+
 module.exports = {
+
+    uploadFile,
 
     /**
      * Upload document to SAP DMS.
