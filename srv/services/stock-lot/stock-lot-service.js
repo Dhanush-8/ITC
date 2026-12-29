@@ -673,7 +673,7 @@ module.exports = cds.service.impl(async function () {
 
     const customerId = await resolveDealerCustomerId(req);
     const invitations = await SELECT.from(StockLotInvitedDealers)
-      .columns("auction_referenceNo")
+      .columns("ID", "auction_referenceNo")
       .where({ customerId });
     const invitedReferenceNos = [
       ...new Set(
@@ -687,6 +687,9 @@ module.exports = cds.service.impl(async function () {
       return req.query.SELECT.one ? null : [];
     }
 
+    const invitedInvitationIDs = invitations
+      .map(({ ID }) => ID)
+      .filter(Boolean);
     const dealerAuctionFilter = [
       { ref: ["auction_referenceNo"] },
       "in",
@@ -696,6 +699,20 @@ module.exports = cds.service.impl(async function () {
     req.query.SELECT.where = existingWhere?.length
       ? [{ xpr: existingWhere }, "and", ...dealerAuctionFilter]
       : dealerAuctionFilter;
+
+    const bidsExpand = req.query.SELECT.columns?.find(
+      (column) => column.ref?.[0] === "bids" && column.expand,
+    );
+    if (bidsExpand) {
+      const dealerBidFilter = [
+        { ref: ["invitedDealer_ID"] },
+        "in",
+        { list: invitedInvitationIDs.map((invitationID) => ({ val: invitationID })) },
+      ];
+      bidsExpand.where = bidsExpand.where?.length
+        ? [{ xpr: bidsExpand.where }, "and", ...dealerBidFilter]
+        : dealerBidFilter;
+    }
 
     const lots = await next();
     logStockLotRequestCompleted(req, {

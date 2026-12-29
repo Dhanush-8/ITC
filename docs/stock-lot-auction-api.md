@@ -282,15 +282,13 @@ from the authenticated token's email using the `Email_serach` filter against
 `ZDEALER_PORTAL_SRV/User_DetailsSet`. It returns stock only when the resolved
 customer is invited to that auction.
 
-The standard `StockLots` entity read is also role-aware. Users whose only role
-collection is `ITC_Dealer_RC` receive only lots from auctions where their
-resolved customer ID is invited, with `stockType`, `bidPrice`, `bidQty`, and
-`deliveryAddress` filled for that dealer; the dealer response omits
-`floorPrice`. Users with `ITC_Dealer_RC` and any additional role collection
-receive the broader response: each lot's `bids` array, with each bid's
-`invitedDealer` association expanded to include `customerId` and `customerName`.
-All bid statuses are included, but stock lots whose status is `APPROVED` are
-omitted.
+The standard `StockLots` entity read is role-aware for users whose role
+collections include `ITC_Dealer_RC`. The backend resolves their customer ID
+from the authenticated token and restricts lots to auctions where that
+customer is invited. Existing OData filters, such as a filter by auction
+reference, remain in effect. If `bids` is expanded, only bids associated with
+that customer's invitation for the lot's auction are returned. Other roles'
+reads are unchanged.
 
 Each stock lot has its own `status`: it starts as `OPEN` on upload, changes to
 `IN_PROGRESS` when a dealer submits a bid for it, and changes to `APPROVED`
