@@ -58,6 +58,10 @@
       "description": "Approve stock lot bids"
     },
     {
+      "name": "$XSAPPNAME.StockLot.BidReport",
+      "description": "View stock lot bidding reports"
+    },
+    {
       "name": "$XSAPPNAME.StockLot.Manage",
       "description": "Manage stock lot  bidding activities"
     },
@@ -186,7 +190,8 @@
         "$XSAPPNAME.Order.Monitor",
         "$XSAPPNAME.Dispatch.Read",
         "$XSAPPNAME.StockLot.Read",
-        "$XSAPPNAME.StockLot.Manage"
+        "$XSAPPNAME.StockLot.Manage",
+        "$XSAPPNAME.StockLot.BidReport"
       ]
     },
     {
@@ -246,7 +251,8 @@
         "$XSAPPNAME.StockLot.Read",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve",
-        "$XSAPPNAME.StockLot.Approve"
+        "$XSAPPNAME.StockLot.Approve",
+        "$XSAPPNAME.StockLot.BidReport"
       ]
     },
     {
