@@ -4,6 +4,7 @@ const cds = require("@sap/cds");
 const claimInvoicesErp = require("./claim-invoices-erp");
 const { assertClaimsOpen } = require("./claim-lock");
 const { fail } = require("../common/errors");
+const { restrictReads, restrictInput, restrictDocuments } = require("../common/customer-access");
 const {
     EVENTS,
     ENTITIES,
@@ -111,6 +112,23 @@ const toClaimItem = (item) => ({
 });
 
 const register = (srv) => {
+    restrictReads(srv, {
+        Claims: ["customer"],
+        ClaimItems: ["claim", "customer"],
+        ClaimDocuments: ["claim", "customer"],
+    });
+    restrictInput(srv, {
+        [EVENTS.SEARCH_CLAIM_INVOICES]: "criteria",
+        [EVENTS.SUBMIT_CLAIM]: "claim",
+    });
+    restrictDocuments(srv, {
+        documents: ENTITIES.CLAIM_DOCUMENTS_PROJECTION,
+        parent: "claim",
+        parentEntity: ENTITIES.CLAIMS,
+        customerField: "customer",
+        notFound: CLAIM_ERRORS.CLAIM_NOT_FOUND,
+    });
+
     srv.on(EVENTS.SEARCH_CLAIM_INVOICES, async (req) => {
         const c = req.data.criteria || {};
         await validateSearch(req, c);

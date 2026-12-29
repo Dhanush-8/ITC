@@ -3,6 +3,7 @@
 const cds = require("@sap/cds");
 const openItems = require("../../../mock/open-items");
 const { fail } = require("../common/errors");
+const { restrictReads, restrictInput, restrictDocuments } = require("../common/customer-access");
 const {
     EVENTS,
     ENTITIES,
@@ -113,6 +114,23 @@ const toPaymentItem = (item, paymentDate) => ({
 });
 
 const register = (srv) => {
+    restrictReads(srv, {
+        Payments: ["customer"],
+        PaymentItems: ["payment", "customer"],
+        PaymentDocuments: ["payment", "customer"],
+    });
+    restrictInput(srv, {
+        [EVENTS.SEARCH_OPEN_ITEMS]: "criteria",
+        [EVENTS.SUBMIT_PAYMENT]: "payment",
+    });
+    restrictDocuments(srv, {
+        documents: ENTITIES.PAYMENT_DOCUMENTS_PROJECTION,
+        parent: "payment",
+        parentEntity: ENTITIES.PAYMENTS,
+        customerField: "customerId",
+        notFound: PAYMENT_ERRORS.PAYMENT_NOT_FOUND,
+    });
+
     srv.on(EVENTS.SEARCH_OPEN_ITEMS, (req) => {
         const c = req.data.criteria || {};
         checkRequired(req, c, "criteria", PAYMENT_SEARCH_REQUIRED_FIELDS);

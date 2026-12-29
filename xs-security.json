@@ -66,6 +66,10 @@
       "description": "Initiate payment instructions and capture payment details"
     },
     {
+      "name": "$XSAPPNAME.Finance.AllCustomers",
+      "description": "Access finance data of all customers"
+    },
+    {
       "name": "$XSAPPNAME.Adjustment.Read",
       "description": "View invoice and adjustment information"
     },
@@ -197,6 +201,7 @@
       "name": "FinanceAdmin",
       "description": "ITC Finance Administration access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Payment.Read",
         "$XSAPPNAME.Payment.Initiate",
         "$XSAPPNAME.Adjustment.Read",
@@ -221,6 +226,7 @@
       "name": "DesignatedITCUser",
       "description": "Designated ITC user access for claims activities",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Submit",
         "$XSAPPNAME.Claim.Rework"
@@ -230,6 +236,7 @@
       "name": "NSM",
       "description": "NSM access for stock lot sale and assigned claims approval",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.StockLot.Read",
         "$XSAPPNAME.StockLot.Bid",
         "$XSAPPNAME.Claim.Read",
@@ -240,6 +247,7 @@
       "name": "AccountManager",
       "description": "Account Manager claims approval and rework access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve",
         "$XSAPPNAME.Claim.SendForRework",
@@ -250,6 +258,7 @@
       "name": "OfficerFinance",
       "description": "Officer Finance claims approval and rework access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve",
         "$XSAPPNAME.Claim.SendForRework",
@@ -260,6 +269,7 @@
       "name": "RegionalManager",
       "description": "Regional Manager claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -268,6 +278,7 @@
       "name": "HeadOfMarketing",
       "description": "Head of Marketing claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -276,6 +287,7 @@
       "name": "DHQFinance",
       "description": "DHQ Finance claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -284,6 +296,7 @@
       "name": "HoFOperations",
       "description": "HoF Operations claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -292,6 +305,7 @@
       "name": "CreditControlManager",
       "description": "Credit Control Manager claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -300,6 +314,7 @@
       "name": "HoDMarketingFinance",
       "description": "HoD Marketing Finance claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -308,6 +323,7 @@
       "name": "Fin4VPFinance",
       "description": "Fin4 or VP Finance claims approval access",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Approve"
       ]
@@ -316,6 +332,7 @@
       "name": "HoDWorkItemTransfer",
       "description": "HoD access for claim work-item transfer",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.Transfer"
       ]
@@ -324,6 +341,7 @@
       "name": "DesignatedManager",
       "description": "Designated Manager access for bulk claim transfer",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.BulkTransfer"
       ]
@@ -332,6 +350,7 @@
       "name": "SuperUser",
       "description": "Super User access for claim portal lock management",
       "scope-references": [
+        "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.Claim.Read",
         "$XSAPPNAME.Claim.PortalLock"
       ]

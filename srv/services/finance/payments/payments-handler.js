@@ -3,6 +3,7 @@
 
 const cds = require("@sap/cds");
 const paymentSubmission = require("./payment-submission");
+const { getOwnCustomerId } = require("../common/customer-access");
 
 const {
     EVENTS,
@@ -224,18 +225,22 @@ function toPaymentRow(payment, status) {
 // Database Retrieval
 // -----------------------------------------------------
 
-async function findPayments(req, Payments, filters) {
+async function findPayments(req, Payments, filters, ownCustomerId) {
     const query = buildPaymentQuery(Payments, filters);
+
+    if (ownCustomerId) query.where({ customerId: ownCustomerId });
 
     return cds.tx(req).run(query);
 }
 
-async function findPaymentById(req, Payments, ID) {
+async function findPaymentById(req, Payments, ID, ownCustomerId) {
     const query = buildPaymentQuery(Payments, {});
 
     query.where({
         ID,
     });
+
+    if (ownCustomerId) query.where({ customerId: ownCustomerId });
 
     const payments = await cds.tx(req).run(query);
 
@@ -275,6 +280,8 @@ const register = (srv) => {
             filterCount,
         });
 
+        const ownCustomerId = await getOwnCustomerId(req);
+
         // Step 1: Retrieve filtered payments from HANA
         let payments;
 
@@ -282,7 +289,8 @@ const register = (srv) => {
             payments = await findPayments(
                 req,
                 Payments,
-                filters
+                filters,
+                ownCustomerId
             );
 
             logInfo(LOG_MESSAGES.GET_PAYMENTS_DB_SUCCESS, {
@@ -376,6 +384,8 @@ const register = (srv) => {
 
         logInfo(LOG_MESSAGES.GET_PAYMENT_STARTED);
 
+        const ownCustomerId = await getOwnCustomerId(req);
+
         // Step 1: Retrieve payment from HANA
         let payment;
 
@@ -383,7 +393,8 @@ const register = (srv) => {
             payment = await findPaymentById(
                 req,
                 Payments,
-                ID
+                ID,
+                ownCustomerId
             );
 
         } catch (error) {

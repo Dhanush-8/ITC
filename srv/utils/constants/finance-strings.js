@@ -24,6 +24,29 @@ const ENTITIES = Object.freeze({
 const SERVICES = Object.freeze({
     PORTAL_LOCK: "PortalLockService",
     ERP: "ZDEALER_PORTAL_SRV",
+    DEALER_PORTAL: "zdealerportalService",
+});
+
+const SCOPES = Object.freeze({
+    ALL_CUSTOMERS: "Finance.AllCustomers",
+});
+
+const CUSTOMER_ERRORS = Object.freeze({
+    NOT_RESOLVED: {
+        code: "FINANCE_CUSTOMER_NOT_RESOLVED",
+        message: "No customer is linked to the logged-in user",
+        status: 403,
+    },
+    MISMATCH: {
+        code: "FINANCE_CUSTOMER_MISMATCH",
+        message: "You can only use your own customer account",
+        status: 403,
+    },
+    DOCUMENT_NOT_FOUND: {
+        code: "FINANCE_DOCUMENT_NOT_FOUND",
+        message: "Attachment not found",
+        status: 404,
+    },
 });
 
 const ERP_CLAIM_SCREEN = Object.freeze({
@@ -347,6 +370,8 @@ module.exports = Object.freeze({
     EVENTS,
     ENTITIES,
     SERVICES,
+    SCOPES,
+    CUSTOMER_ERRORS,
     ERP_CLAIM_SCREEN,
     CLAIM_SEARCH_REQUIRED_FIELDS,
     CLAIM_DEFAULTS,
