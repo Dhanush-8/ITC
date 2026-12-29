@@ -54,6 +54,14 @@
       "description": "Participate in stock lot sale or bidding activities"
     },
     {
+      "name": "$XSAPPNAME.StockLot.Approve",
+      "description": "Approve stock lot bids"
+    },
+    {
+      "name": "$XSAPPNAME.StockLot.Manage",
+      "description": "Manage stock lot  bidding activities"
+    },
+    {
       "name": "$XSAPPNAME.DealerFGStock.Read",
       "description": "View dealer finished goods stock"
     },
@@ -178,8 +186,7 @@
         "$XSAPPNAME.Order.Monitor",
         "$XSAPPNAME.Dispatch.Read",
         "$XSAPPNAME.StockLot.Read",
-        "$XSAPPNAME.StockLot.Bid"
-
+        "$XSAPPNAME.StockLot.Manage"
       ]
     },
     {
@@ -192,7 +199,6 @@
         "$XSAPPNAME.DeliveryConfirmation.Update",
         "$XSAPPNAME.Dispatch.Read",
         "$XSAPPNAME.StockLot.Read",
-        "$XSAPPNAME.StockLot.Bid",
         "$XSAPPNAME.TestCertificate.Read",
         "$XSAPPNAME.SalesOrderAcknowledgement.Read"
       ]
@@ -238,9 +244,9 @@
       "scope-references": [
         "$XSAPPNAME.Finance.AllCustomers",
         "$XSAPPNAME.StockLot.Read",
-        "$XSAPPNAME.StockLot.Bid",
         "$XSAPPNAME.Claim.Read",
-        "$XSAPPNAME.Claim.Approve"
+        "$XSAPPNAME.Claim.Approve",
+        "$XSAPPNAME.StockLot.Approve"
       ]
     },
     {
