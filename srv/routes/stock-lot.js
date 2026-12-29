@@ -100,6 +100,13 @@ router.get(
   async (_req, res, next) => {
     try {
       const buffer = Buffer.from(await createStockLotUploadTemplate());
+      stockLotLogger.info(STRING.LOG_MESSAGES.REQUEST_COMPLETED, {
+        event: STRING.LOG_EVENTS.REQUEST_COMPLETED,
+        operation: _req.path,
+        outcome: STRING.LOG_OUTCOMES.SUCCESS,
+        userId: _req.user?.id || null,
+        template: "stock-lot-upload",
+      });
 
       res.setHeader(
         "Content-Type",

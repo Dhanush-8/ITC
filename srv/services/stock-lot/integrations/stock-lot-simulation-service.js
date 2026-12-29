@@ -1,9 +1,11 @@
 const { connectToErp } = require("./erp-connection");
 const STRING = require("../../../utils/constants/stocklot-strings");
+const { getLogger } = require("../../../lib/logging/logger");
 
 const BATCH_SIZE = 10;
 const BATCH_BOUNDARY = "Bapi_Simulate_batch";
 const CHANGESET_BOUNDARY = "Bapi_Simulate_0";
+const stockLotLogger = getLogger(STRING.LOG_MODULES.STOCK_LOT);
 
 function getSimulationInputErrors(rows, plant) {
   const errors = [];
@@ -211,7 +213,6 @@ function collectFloorPrices(response, rows) {
 
 async function simulateStockLotPrices(rows, stockType, plant, req) {
   const errors = getSimulationInputErrors(rows, plant);
-  console.log("stimulation Erro",errors)
   const floorPriceByExcelRow = new Map();
   const hasInvalidInput = rows.some(
     (row) =>
@@ -221,45 +222,78 @@ async function simulateStockLotPrices(rows, stockType, plant, req) {
   );
 
   if (errors.length > 0 || hasInvalidInput || !String(stockType ?? "").trim()) {
+    stockLotLogger.warn(STRING.LOG_MESSAGES.SAP_PRICE_SIMULATION_SKIPPED, {
+      event: STRING.LOG_EVENTS.SAP_PRICE_SIMULATION_SKIPPED,
+      outcome: STRING.LOG_OUTCOMES.DENIED,
+      rowCount: rows.length,
+      inputErrorCount: errors.length,
+      invalidSimulationInput: hasInvalidInput,
+      stockTypeProvided: Boolean(String(stockType ?? "").trim()),
+    });
     return { floorPriceByExcelRow, errors };
   }
 
   const purchaseNumber = formatPurchaseNumber(new Date());
   const batches = groupRowsIntoBatches(rows);
-  const erp = await connectToErp(req);
+  try {
+    const erp = await connectToErp(req);
 
-  for (const batch of batches) {
-    const payload = buildSimulationPayload(
-      batch,
-      stockType,
-      plant,
-      purchaseNumber,
-    );
-    const headers = {
-      Accept: "multipart/mixed",
-      "Content-Type": `multipart/mixed;boundary=${BATCH_BOUNDARY}`,
-    };
+    for (const batch of batches) {
+      const payload = buildSimulationPayload(
+        batch,
+        stockType,
+        plant,
+        purchaseNumber,
+      );
+      const headers = {
+        Accept: "multipart/mixed",
+        "Content-Type": `multipart/mixed;boundary=${BATCH_BOUNDARY}`,
+      };
 
-    console.log("Payload",payload);
-    const response = await erp.send({
-      method: "POST",
-      path: "/$batch",
-      data: Buffer.from(buildBatchBody(payload)),
-      headers,
+      const response = await erp.send({
+        method: "POST",
+        path: "/$batch",
+        data: Buffer.from(buildBatchBody(payload)),
+        headers,
+      });
+      const simulationResponse = parseBatchResponse(response);
+      const batchResult = collectFloorPrices(simulationResponse, batch);
+
+      for (const [excelRow, floorPrice] of batchResult.floorPriceByExcelRow) {
+        floorPriceByExcelRow.set(excelRow, floorPrice);
+      }
+
+      if (batchResult.errors.length > 0) {
+        errors.push(...batchResult.errors);
+        break;
+      }
+    }
+  } catch (error) {
+    stockLotLogger.error(STRING.LOG_MESSAGES.SAP_PRICE_SIMULATION_FAILED, {
+      event: STRING.LOG_EVENTS.SAP_PRICE_SIMULATION_FAILED,
+      outcome: STRING.LOG_OUTCOMES.FAILURE,
+      rowCount: rows.length,
+      batchCount: batches.length,
+      errorName: error?.name ?? typeof error,
+      errorCode: error?.code ?? null,
     });
-    console.log("stimulation response", response)
-    const simulationResponse = parseBatchResponse(response);
-    const batchResult = collectFloorPrices(simulationResponse, batch);
-
-    for (const [excelRow, floorPrice] of batchResult.floorPriceByExcelRow) {
-      floorPriceByExcelRow.set(excelRow, floorPrice);
-    }
-
-    if (batchResult.errors.length > 0) {
-      errors.push(...batchResult.errors);
-      break;
-    }
+    throw error;
   }
+
+  stockLotLogger[errors.length > 0 ? "warn" : "info"](
+    STRING.LOG_MESSAGES.SAP_PRICE_SIMULATION_COMPLETED,
+    {
+      event: STRING.LOG_EVENTS.SAP_PRICE_SIMULATION_COMPLETED,
+      outcome:
+        errors.length > 0
+          ? STRING.LOG_OUTCOMES.FAILURE
+          : STRING.LOG_OUTCOMES.SUCCESS,
+      rowCount: rows.length,
+      batchCount: batches.length,
+      floorPriceCount: floorPriceByExcelRow.size,
+      errorCount: errors.length,
+    },
+  );
 
   return { floorPriceByExcelRow, errors };
 }

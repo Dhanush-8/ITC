@@ -19,7 +19,6 @@ async function validateERPOrders(rows, req) {
   }
 
   const erpOrders = await fetchSalesOrders(orderNumbers, req);
-  console.log("erpOrders",erpOrders);
   const ordersByNumber = new Map(
     erpOrders.map((order) => [String(order.orderId ?? "").trim(), order]),
   );

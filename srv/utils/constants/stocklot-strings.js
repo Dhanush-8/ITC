@@ -25,6 +25,14 @@ module.exports = Object.freeze({
   LOG_EVENTS: Object.freeze({
     REQUEST_REJECTED: "STOCK_LOT_REQUEST_REJECTED",
     REQUEST_FAILED: "STOCK_LOT_REQUEST_FAILED",
+    REQUEST_COMPLETED: "STOCK_LOT_REQUEST_COMPLETED",
+    DEALER_CUSTOMER_RESOLVED: "STOCK_LOT_DEALER_CUSTOMER_RESOLVED",
+    ERP_ORDER_LOOKUP_COMPLETED: "STOCK_LOT_ERP_ORDER_LOOKUP_COMPLETED",
+    ERP_ORDER_LOOKUP_FAILED: "STOCK_LOT_ERP_ORDER_LOOKUP_FAILED",
+    SAP_PRICE_SIMULATION_COMPLETED:
+      "STOCK_LOT_SAP_PRICE_SIMULATION_COMPLETED",
+    SAP_PRICE_SIMULATION_FAILED: "STOCK_LOT_SAP_PRICE_SIMULATION_FAILED",
+    SAP_PRICE_SIMULATION_SKIPPED: "STOCK_LOT_SAP_PRICE_SIMULATION_SKIPPED",
     UPLOAD_VALIDATION_FAILED: "STOCK_LOT_UPLOAD_VALIDATION_FAILED",
     UPLOAD_COMPLETED: "STOCK_LOT_UPLOAD_COMPLETED",
     BID_SUBMISSION_COMPLETED: "STOCK_LOT_BID_SUBMISSION_COMPLETED",
@@ -37,6 +45,14 @@ module.exports = Object.freeze({
   LOG_MESSAGES: Object.freeze({
     REQUEST_REJECTED: "Stock lot request rejected",
     REQUEST_FAILED: "Stock lot request failed",
+    REQUEST_COMPLETED: "Stock lot request completed",
+    DEALER_CUSTOMER_RESOLVED: "Stock lot dealer customer resolved",
+    ERP_ORDER_LOOKUP_COMPLETED: "Stock lot ERP order lookup completed",
+    ERP_ORDER_LOOKUP_FAILED: "Stock lot ERP order lookup failed",
+    SAP_PRICE_SIMULATION_COMPLETED:
+      "Stock lot SAP price simulation completed",
+    SAP_PRICE_SIMULATION_FAILED: "Stock lot SAP price simulation failed",
+    SAP_PRICE_SIMULATION_SKIPPED: "Stock lot SAP price simulation skipped",
     UPLOAD_VALIDATION_FAILED: "Stock lot upload validation failed",
     UPLOAD_COMPLETED: "Stock lot upload completed",
     BID_SUBMISSION_COMPLETED: "Stock lot bid submission completed",
@@ -57,6 +73,7 @@ module.exports = Object.freeze({
     RESOURCE_NOT_FOUND: "RESOURCE_NOT_FOUND",
     NOT_INVITED: "NOT_INVITED",
     BID_PERIOD_CLOSED: "BID_PERIOD_CLOSED",
+    AUCTION_NOT_OPEN: "AUCTION_NOT_OPEN",
     FILE_VALIDATION_FAILED: "FILE_VALIDATION_FAILED",
     UPLOAD_VALIDATION_FAILED: "UPLOAD_VALIDATION_FAILED",
     PROCESSING_FAILED: "PROCESSING_FAILED",
@@ -113,6 +130,7 @@ module.exports = Object.freeze({
     BID_ALREADY_SUBMITTED:
       "A bid has already been submitted for stock lot {stockLotID}",
     BIDDING_PERIOD_CLOSED: "The bidding period is closed",
+    BIDDING_PERIOD_NOT_OPEN: "The auction is not open for bidding",
     VALID_BIDDING_TIMES_REQUIRED:
       "A valid bidding start and end time are required; the end must be after the start and in the future",
     UPLOAD_FILE_REQUIRED: "Please upload an Excel file",

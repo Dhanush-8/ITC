@@ -364,11 +364,11 @@ The backend validates the entire bid list before inserting bid rows:
 9. A missing auction/invitation or lot returns HTTP 404. Invalid input, floor
    price, or quantity returns HTTP 400. A closed or expired auction returns
    HTTP 409 and is marked `CLOSED`.
+10. Bids are accepted only when the auction status is `OPEN` and its start
+    time has arrived. An `UPLOADED` auction or one with a future/missing start
+    time returns HTTP 409.
 
-The current action checks auction status `CLOSED` and whether
-`validityEndDateTime` has passed. It does **not** check that the start time has
-arrived, require status `OPEN`, or reject a lot based on its own status. Avoid
-relying on those as submit-time safeguards unless the handler is updated.
+The action does not reject a lot based on its own status.
 
 The uniqueness rule is per dealer and stock lot, not one submission per
 auction. The same dealer can submit another request for a different lot in
@@ -400,8 +400,8 @@ resolved from the authenticated token's email.
 The first worksheet must contain Stock Lot ID, Bid Quantity, Bid Price, and
 Delivery Address columns. Consignee is optional, including for older workbook
 templates. The backend parses the workbook and forwards its bid rows through
-the same validation and persistence path. A successful workbook import also
-sets the auction status to `CLOSED`; direct `submitBid` does not do this.
+the same validation and persistence path. A successful workbook import does
+not close the auction; auction closure is driven by expiry.
 
 ### Approve a bid
 
@@ -434,9 +434,9 @@ Statuses currently used by the implementation are:
 | Upload batch | `PROCESSING` | Set after the batch record is inserted while validations run |
 | Upload batch | `VALIDATION_FAILED` | Validation stopped the upload; errors are persisted |
 | Upload batch | `COMPLETED` | Auction, invitations, and lots were saved |
-| Auction | `UPLOADED` | Auction created; before its start time |
-| Auction | `OPEN` | Start time reached and validity end is still in the future |
-| Auction | `CLOSED` | Validity end reached |
+| Auction | `UPLOADED` | Recognized pre-open status; the periodic updater changes it to `OPEN` when the start time is reached |
+| Auction | `OPEN` | Status assigned by the current upload handler; also used after a `UPLOADED` auction reaches its start time |
+| Auction | `CLOSED` | Validity end reached; the periodic updater closes it, or a bid attempt marks it closed immediately after expiry |
 | Stock lot | `OPEN` | Lot created during upload |
 | Stock lot | `IN_PROGRESS` | Dealer submitted a bid for the lot |
 | Stock lot | `APPROVED` | Reviewer approved a bid for the lot |
