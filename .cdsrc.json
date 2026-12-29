@@ -6,6 +6,15 @@
     ]
   },
 
+  
+  "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "5mb"
+      }
+    }
+  },
+
   "[development]": {
     "requires": {
       "ERP_PSPD":  { "kind": "odata-v2", "model": "srv/external/API_SALES_ORDER_SRV",
