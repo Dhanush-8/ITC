@@ -167,7 +167,8 @@ changed data.
 
 1. **Request fields and bidding window**
    - `startDateTime` and `validityEndDateTime` must parse as timestamps, and
-     the end must be later than the start.
+     the end must be later than both the start and the current time. A start
+     time in the past is accepted as long as the auction has not expired.
    - `invitedDealers` must be a non-empty array. Each dealer needs a non-empty
      `customerId` and `customerName`; customer IDs must be unique in the
      request. `customerEmail` is optional and trimmed.
@@ -187,11 +188,11 @@ changed data.
      numbers beginning with S require Packing, Machine, Width, and Length.
    - GSM, Width, Length, Roll OD, Rolls Per Pack, Net Weight, Available
      Quantity, and Gross Weight must be numeric when supplied. Commas are
-     removed before numeric parsing. This check is numeric-format validation,
-     not a positivity/range check.
+     removed before numeric parsing. Each supplied numeric value must also be
+     greater than zero.
    - The SAP simulation additionally requires a plant and a present, numeric
-     Available Quantity for every row. Upload code does not independently
-     require Available Quantity to be greater than zero.
+     Available Quantity for every row. Invalid or nonpositive quantity skips
+     the SAP simulation and is reported as a row validation error.
 4. **Stock type and reference data**
    - The selected type is normalized to uppercase. `ZOPN`, `ZPRO`, `ZPUC`,
      and `ZSLO` are aliases for `RB_ZOPN`, `RB_ZPRO`, `RB_ZPUC`, and
@@ -520,9 +521,7 @@ are:
 - A missing order or simulated floor price is a row validation error. An
   external ERP/SAP request failure is a request-level error; it is not returned
   as a row error and does not create an upload batch.
-- Numeric upload validation does not enforce positive values or business
-  ranges for every measurement. In particular, Available Quantity must be
-  present and numeric for SAP simulation, but upload code does not explicitly
-  require it to be greater than zero. Bid submission separately requires a
-  positive bid quantity and prevents it from exceeding the stored available
-  quantity.
+- Numeric upload validation requires supplied numeric measurements and
+  Available Quantity to be greater than zero, but does not enforce additional
+  upper business limits. Bid submission separately requires a positive bid
+  quantity and prevents it from exceeding the stored available quantity.

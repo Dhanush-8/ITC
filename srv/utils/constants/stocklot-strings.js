@@ -114,7 +114,7 @@ module.exports = Object.freeze({
       "A bid has already been submitted for stock lot {stockLotID}",
     BIDDING_PERIOD_CLOSED: "The bidding period is closed",
     VALID_BIDDING_TIMES_REQUIRED:
-      "A valid bidding start and end time are required; the end must be after the start",
+      "A valid bidding start and end time are required; the end must be after the start and in the future",
     UPLOAD_FILE_REQUIRED: "Please upload an Excel file",
     BID_UPLOAD_FILE_REQUIRED: "Please upload a bid Excel file",
     INVITED_DEALERS_JSON_REQUIRED: "Invited dealers must be a JSON array",
@@ -159,6 +159,7 @@ module.exports = Object.freeze({
     PAPER_MACHINE_NOT_FOUND: "Paper machine does not exist in the machine list",
     SUB_PACKING_NOT_FOUND: "Packing type does not exist in the packing list",
     FIELD_MUST_BE_NUMERIC: "{field} must be numeric",
+    FIELD_MUST_BE_POSITIVE: "{field} must be greater than zero",
     FIELD_REQUIRED_FOR_MATERIAL:
       "{field} is mandatory for this material",
     DUPLICATE_STOCK_LOT:

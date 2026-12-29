@@ -216,7 +216,8 @@ async function simulateStockLotPrices(rows, stockType, plant, req) {
   const hasInvalidInput = rows.some(
     (row) =>
       !String(row.materialNo ?? "").trim() ||
-      !Number.isFinite(Number(row.aval_qty)),
+      !Number.isFinite(Number(row.aval_qty)) ||
+      Number(row.aval_qty) <= 0,
   );
 
   if (errors.length > 0 || hasInvalidInput || !String(stockType ?? "").trim()) {

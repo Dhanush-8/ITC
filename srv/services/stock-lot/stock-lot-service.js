@@ -290,7 +290,8 @@ module.exports = cds.service.impl(async function () {
     if (
       !Number.isFinite(startTime) ||
       !Number.isFinite(endTime) ||
-      endTime <= startTime
+      endTime <= startTime ||
+      endTime <= Date.now()
     ) {
       return rejectStockLotRequest(
         req,

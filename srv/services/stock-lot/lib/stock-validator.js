@@ -114,6 +114,18 @@ function validateStockRows(rows, selectedStockType, stockTypeRecord) {
             STRING.ERRORS.FIELD_MUST_BE_NUMERIC.replace("{field}", label),
           ),
         );
+      } else if (
+        row[field] !== null &&
+        row[field] !== undefined &&
+        row[field] <= 0
+      ) {
+        errors.push(
+          makeError(
+            row,
+            field,
+            STRING.ERRORS.FIELD_MUST_BE_POSITIVE.replace("{field}", label),
+          ),
+        );
       }
     }
   }
