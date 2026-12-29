@@ -421,7 +421,8 @@ must exist for that customer and lot. A successful call sets the bid status to
 `APPROVED` and attempts to send the existing approval email to the invited
 dealer's `customerEmail`. The response includes `emailSent`; it is `false` if
 the dealer has no email address or the mail service fails. Email failure does
-not roll back the approval.
+not roll back the approval. A stock lot that is already `APPROVED` cannot be
+approved again; the action returns HTTP 409 and does not send another email.
 
 ## Status reference
 

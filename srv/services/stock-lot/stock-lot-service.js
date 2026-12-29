@@ -1043,7 +1043,7 @@ module.exports = cds.service.impl(async function () {
         SELECT.one.from(StockLots).where({
           ID: stockLotID,
           auction_referenceNo: referenceNo,
-        }),
+        }).forUpdate(),
       );
       if (!stockLot) {
         return rejectStockLotRequest(
@@ -1051,6 +1051,17 @@ module.exports = cds.service.impl(async function () {
           404,
           STRING.ERRORS.STOCK_LOT_NOT_FOUND,
           STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
+      }
+
+      if (stockLot.status === STOCK_LOT_STATUS.APPROVED) {
+        return rejectStockLotRequest(
+          req,
+          409,
+          formatStockLotMessage(STRING.ERRORS.STOCK_LOT_ALREADY_APPROVED, {
+            stockLotID,
+          }),
+          STRING.LOG_REASONS.VALIDATION_FAILED,
         );
       }
 
@@ -1065,6 +1076,16 @@ module.exports = cds.service.impl(async function () {
           404,
           STRING.ERRORS.BID_NOT_FOUND,
           STRING.LOG_REASONS.RESOURCE_NOT_FOUND,
+        );
+      }
+      if (bid.status === "APPROVED") {
+        return rejectStockLotRequest(
+          req,
+          409,
+          formatStockLotMessage(STRING.ERRORS.STOCK_LOT_ALREADY_APPROVED, {
+            stockLotID,
+          }),
+          STRING.LOG_REASONS.VALIDATION_FAILED,
         );
       }
 
