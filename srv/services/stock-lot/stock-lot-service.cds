@@ -64,7 +64,7 @@ service StockLotService {
     @requires: 'StockLot.Approve'
     function getOpenAuctionReferences(customerId: String(40))      returns AuctionReferenceList;
 
-    @requires: StockLot.Bid
+    @requires: 'StockLot.Bid'
     function getOpenAuctionReferencesForDealer()                   returns AuctionReferenceList;
 
     @requires: [
