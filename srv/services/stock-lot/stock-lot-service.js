@@ -645,154 +645,154 @@ module.exports = cds.service.impl(async function () {
       });
   };
 
-  this.on("READ", "StockLots", async (req, next) => {
-    const roleCollections = getApplicationRoles(req.user);
-    const hasDealerOnlyRole =
-      roleCollections.length === 1 &&
-      roleCollections[0] === "ITC_Dealer_RC";
-    if (!hasDealerOnlyRole) {
-      const bidsColumn = {
-        ref: ["bids"],
-        expand: [
-          { ref: ["bidPrice"] },
-          { ref: ["bidQty"] },
-          { ref: ["createdAt"] },
-          { ref: ["createdBy"] },
-          { ref: ["deliveryAddress"] },
-          { ref: ["consignee"] },
-          { ref: ["invitedDealer_ID"] },
-          { ref: ["modifiedAt"] },
-          { ref: ["modifiedBy"] },
-          { ref: ["status"] },
-          { ref: ["stockLot_ID"] },
-          {
-            ref: ["invitedDealer"],
-            expand: [
-              { ref: ["ID"] },
-              { ref: ["auction_referenceNo"] },
-              { ref: ["createdAt"] },
-              { ref: ["createdBy"] },
-              { ref: ["customerId"] },
-              { ref: ["customerName"] },
-              { ref: ["modifiedAt"] },
-              { ref: ["modifiedBy"] },
-            ],
-          },
-        ],
-      };
-      const requestedColumns = req.query.SELECT.columns || [{ ref: ["*"] }];
-      req.query.SELECT.columns = [
-        ...requestedColumns.filter((column) => column.ref?.[0] !== "bids"),
-        bidsColumn,
-      ];
-      const notApprovedFilter = [
-        { ref: ["status"] },
-        "!=",
-        { val: STOCK_LOT_STATUS.APPROVED },
-      ];
-      const existingWhere = req.query.SELECT.where;
-      req.query.SELECT.where = existingWhere?.length
-        ? [{ xpr: existingWhere }, "and", ...notApprovedFilter]
-        : notApprovedFilter;
-      return next();
-    }
+  // this.on("READ", "StockLots", async (req, next) => {
+  //   const roleCollections = getApplicationRoles(req.user);
+  //   const hasDealerOnlyRole =
+  //     roleCollections.length === 1 &&
+  //     roleCollections[0] === "ITC_Dealer_RC";
+  //   if (!hasDealerOnlyRole) {
+  //     const bidsColumn = {
+  //       ref: ["bids"],
+  //       expand: [
+  //         { ref: ["bidPrice"] },
+  //         { ref: ["bidQty"] },
+  //         { ref: ["createdAt"] },
+  //         { ref: ["createdBy"] },
+  //         { ref: ["deliveryAddress"] },
+  //         { ref: ["consignee"] },
+  //         { ref: ["invitedDealer_ID"] },
+  //         { ref: ["modifiedAt"] },
+  //         { ref: ["modifiedBy"] },
+  //         { ref: ["status"] },
+  //         { ref: ["stockLot_ID"] },
+  //         {
+  //           ref: ["invitedDealer"],
+  //           expand: [
+  //             { ref: ["ID"] },
+  //             { ref: ["auction_referenceNo"] },
+  //             { ref: ["createdAt"] },
+  //             { ref: ["createdBy"] },
+  //             { ref: ["customerId"] },
+  //             { ref: ["customerName"] },
+  //             { ref: ["modifiedAt"] },
+  //             { ref: ["modifiedBy"] },
+  //           ],
+  //         },
+  //       ],
+  //     };
+  //     const requestedColumns = req.query.SELECT.columns || [{ ref: ["*"] }];
+  //     req.query.SELECT.columns = [
+  //       ...requestedColumns.filter((column) => column.ref?.[0] !== "bids"),
+  //       bidsColumn,
+  //     ];
+  //     const notApprovedFilter = [
+  //       { ref: ["status"] },
+  //       "!=",
+  //       { val: STOCK_LOT_STATUS.APPROVED },
+  //     ];
+  //     const existingWhere = req.query.SELECT.where;
+  //     req.query.SELECT.where = existingWhere?.length
+  //       ? [{ xpr: existingWhere }, "and", ...notApprovedFilter]
+  //       : notApprovedFilter;
+  //     return next();
+  //   }
 
-    const customerId = await resolveDealerCustomerId(req);
-    const invitations = await SELECT.from(StockLotInvitedDealers).where({
-      customerId,
-    });
-    const invitationByReference = new Map(
-      invitations.map((invitation) => [
-        invitation.auction_referenceNo,
-        invitation,
-      ]),
-    );
-    const invitedReferenceNos = [...invitationByReference.keys()].filter(
-      Boolean,
-    );
-    if (invitedReferenceNos.length === 0) {
-      return [];
-    }
+  //   const customerId = await resolveDealerCustomerId(req);
+  //   const invitations = await SELECT.from(StockLotInvitedDealers).where({
+  //     customerId,
+  //   });
+  //   const invitationByReference = new Map(
+  //     invitations.map((invitation) => [
+  //       invitation.auction_referenceNo,
+  //       invitation,
+  //     ]),
+  //   );
+  //   const invitedReferenceNos = [...invitationByReference.keys()].filter(
+  //     Boolean,
+  //   );
+  //   if (invitedReferenceNos.length === 0) {
+  //     return [];
+  //   }
 
-    const invitedReferenceList = invitedReferenceNos.map((referenceNo) => ({
-      val: referenceNo,
-    }));
-    const invitedAuctionFilter = [
-      { ref: ["auction_referenceNo"] },
-      "in",
-      { list: invitedReferenceList },
-    ];
-    const existingWhere = req.query.SELECT.where;
-    req.query.SELECT.where = existingWhere?.length
-      ? [{ xpr: existingWhere }, "and", ...invitedAuctionFilter]
-      : invitedAuctionFilter;
+  //   const invitedReferenceList = invitedReferenceNos.map((referenceNo) => ({
+  //     val: referenceNo,
+  //   }));
+  //   const invitedAuctionFilter = [
+  //     { ref: ["auction_referenceNo"] },
+  //     "in",
+  //     { list: invitedReferenceList },
+  //   ];
+  //   const existingWhere = req.query.SELECT.where;
+  //   req.query.SELECT.where = existingWhere?.length
+  //     ? [{ xpr: existingWhere }, "and", ...invitedAuctionFilter]
+  //     : invitedAuctionFilter;
 
-    const lots = await next();
-    if (!Array.isArray(lots) || lots.length === 0) {
-      return lots;
-    }
+  //   const lots = await next();
+  //   if (!Array.isArray(lots) || lots.length === 0) {
+  //     return lots;
+  //   }
 
-    const referenceNos = [
-      ...new Set(
-        lots
-          .map(({ auction_referenceNo, auction }) =>
-            auction_referenceNo ?? auction?.referenceNo,
-          )
-          .filter(Boolean),
-      ),
-    ];
-    const lotIDs = lots.map(({ ID }) => ID).filter(Boolean);
-    const invitationIDs = [
-      ...new Set(
-        referenceNos
-          .map((referenceNo) => invitationByReference.get(referenceNo)?.ID)
-          .filter(Boolean),
-      ),
-    ];
-    if (lotIDs.length === 0 || invitationIDs.length === 0) {
-      return [];
-    }
+  //   const referenceNos = [
+  //     ...new Set(
+  //       lots
+  //         .map(({ auction_referenceNo, auction }) =>
+  //           auction_referenceNo ?? auction?.referenceNo,
+  //         )
+  //         .filter(Boolean),
+  //     ),
+  //   ];
+  //   const lotIDs = lots.map(({ ID }) => ID).filter(Boolean);
+  //   const invitationIDs = [
+  //     ...new Set(
+  //       referenceNos
+  //         .map((referenceNo) => invitationByReference.get(referenceNo)?.ID)
+  //         .filter(Boolean),
+  //     ),
+  //   ];
+  //   if (lotIDs.length === 0 || invitationIDs.length === 0) {
+  //     return [];
+  //   }
 
-    const [bids, auctions] = await Promise.all([
-      SELECT.from(StockLotBids).where({
-        invitedDealer_ID: { in: invitationIDs },
-        stockLot_ID: { in: lotIDs },
-      }),
-      SELECT.from(StockLotAuctions)
-        .columns("referenceNo", "stockType_code")
-        .where({ referenceNo: { in: referenceNos } }),
-    ]);
-    const bidByStockLot = new Map(
-      bids.map((bid) => [bid.stockLot_ID, bid]),
-    );
-    const stockTypeByReference = new Map(
-      auctions.map((auction) => [
-        auction.referenceNo,
-        auction.stockType_code,
-      ]),
-    );
+  //   const [bids, auctions] = await Promise.all([
+  //     SELECT.from(StockLotBids).where({
+  //       invitedDealer_ID: { in: invitationIDs },
+  //       stockLot_ID: { in: lotIDs },
+  //     }),
+  //     SELECT.from(StockLotAuctions)
+  //       .columns("referenceNo", "stockType_code")
+  //       .where({ referenceNo: { in: referenceNos } }),
+  //   ]);
+  //   const bidByStockLot = new Map(
+  //     bids.map((bid) => [bid.stockLot_ID, bid]),
+  //   );
+  //   const stockTypeByReference = new Map(
+  //     auctions.map((auction) => [
+  //       auction.referenceNo,
+  //       auction.stockType_code,
+  //     ]),
+  //   );
 
-    return lots.map((lot) => {
-      const referenceNo =
-        lot.auction_referenceNo ?? lot.auction?.referenceNo;
-      const bid = bidByStockLot.get(lot.ID);
-      const dealerLot = formatStockLotForResponse(lot);
-      delete dealerLot.floorPrice;
-      delete dealerLot.bids;
-      delete dealerLot.auction;
-      delete dealerLot.uploadBatch;
-      delete dealerLot.submittedDealers;
+  //   return lots.map((lot) => {
+  //     const referenceNo =
+  //       lot.auction_referenceNo ?? lot.auction?.referenceNo;
+  //     const bid = bidByStockLot.get(lot.ID);
+  //     const dealerLot = formatStockLotForResponse(lot);
+  //     delete dealerLot.floorPrice;
+  //     delete dealerLot.bids;
+  //     delete dealerLot.auction;
+  //     delete dealerLot.uploadBatch;
+  //     delete dealerLot.submittedDealers;
 
-      return {
-        ...dealerLot,
-        stockType: stockTypeByReference.get(referenceNo) ?? null,
-        bidPrice: bid?.bidPrice ?? null,
-        bidQty: bid?.bidQty ?? null,
-        deliveryAddress: bid?.deliveryAddress ?? null,
-        consignee: bid?.consignee ?? null,
-      };
-    });
-  });
+  //     return {
+  //       ...dealerLot,
+  //       stockType: stockTypeByReference.get(referenceNo) ?? null,
+  //       bidPrice: bid?.bidPrice ?? null,
+  //       bidQty: bid?.bidQty ?? null,
+  //       deliveryAddress: bid?.deliveryAddress ?? null,
+  //       consignee: bid?.consignee ?? null,
+  //     };
+  //   });
+  // });
 
   this.on(STRING.EVENTS.GET_OPEN_AUCTION_REFERENCE, async (req) => {
     const customerId = String(req.data.customerId ?? "").trim();
