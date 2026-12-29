@@ -13,6 +13,8 @@ function getSelectedErp(req) {
 async function connectToErp(req) {
   if (getSelectedErp(req) === "PSPD") {
     return cds.connect.to("ZDEALER_PORTAL_SRV");
+  } else if (getSelectedErp(req) === "CPP") {
+    return cds.connect.to("ZDEALER_PORTAL_SRV");
   }
 
   const error = new Error(STRING.ERRORS.S4_ERP_NOT_IMPLEMENTED);
