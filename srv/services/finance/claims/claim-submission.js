@@ -3,6 +3,7 @@
 const cds = require("@sap/cds");
 const claimInvoicesErp = require("./claim-invoices-erp");
 const claimSubmitErp = require("./claim-submit-erp");
+const claimDocuments = require("./claim-documents");
 const { assertClaimsOpen } = require("./claim-lock");
 const { fail, reject } = require("../common/errors");
 const { restrictReads, restrictInput, restrictDocuments } = require("../common/customer-access");
@@ -136,6 +137,7 @@ const register = (srv) => {
         await assertClaimsOpen(req);
         const c = req.data.claim || {};
         await validateClaim(req, c);
+        const documents = claimDocuments.parseDocuments(req, c.documents || []);
         if (req.errors) return;
 
         const db = await cds.connect.to("db");
@@ -159,6 +161,7 @@ const register = (srv) => {
                 debitNoteAmountGst: c.debitNoteAmountGst,
                 remarks: c.remarks,
                 items: c.items.map(toClaimItem),
+                documents,
             })
         );
 
@@ -182,7 +185,9 @@ const register = (srv) => {
             log.warn(CLAIM_ERRORS.ERP_CLAIM_NUMBER_MISSING, { ID });
         }
 
-        return { ID, claimNo, claimYear, status, totalAmount };
+        const uploaded = await claimDocuments.uploadSubmitted(db, documents);
+
+        return { ID, claimNo, claimYear, status, totalAmount, documents: uploaded };
     });
 
     srv.before("CREATE", ENTITIES.CLAIM_DOCUMENTS_PROJECTION, async (req) => {

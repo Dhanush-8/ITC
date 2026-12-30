@@ -182,6 +182,16 @@ const CLAIM_ERRORS = Object.freeze({
         message: "Attachment not found",
         status: 404,
     },
+    DOCUMENT_FILE_NAME_REQUIRED: (line) => ({
+        code: "CLAIM_DOCUMENT_FILE_NAME_REQUIRED",
+        message: `Attachment ${line}: file name is required`,
+        status: 400,
+    }),
+    DOCUMENT_CONTENT_INVALID: (line) => ({
+        code: "CLAIM_DOCUMENT_CONTENT_INVALID",
+        message: `Attachment ${line}: content must be a non-empty Base64 file`,
+        status: 400,
+    }),
     DOCUMENT_EMPTY: {
         code: "CLAIM_DOCUMENT_EMPTY",
         message: "The attachment is empty",

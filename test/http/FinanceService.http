@@ -149,6 +149,13 @@ Content-Type: application/json
         "product": "RCBGB0250",
         "claimValue": 1000
       }
+    ],
+    "documents": [
+      {
+        "fileName": "debit-note.txt",
+        "mediaType": "text/plain",
+        "content": "VGVzdCBjbGFpbSBkb2N1bWVudA=="
+      }
     ]
   }
 }

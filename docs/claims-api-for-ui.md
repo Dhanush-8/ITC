@@ -2,9 +2,8 @@
 
 Base path: `/odata/v4/finance` (OData V4, JSON)
 
-Status on 29 Dec 2026: submit is accepted by SAP in dev, but the SAP claim number
-is not returned yet. File upload to SAP DMS is built but not yet tested against
-the real system. Items marked **Open** below may still change.
+Status on 30 Dec 2026: claim submit works in dev against the real SAP system.
+Sending the files inside `submitClaim` is new and needs a deployment first. Items marked **Open** below may still change.
 
 ## Before you start
 
@@ -16,15 +15,15 @@ the real system. Items marked **Open** below may still change.
 - Dates are `YYYY-MM-DD`.
 - Send amounts and quantities as numbers. `Claims` and `ClaimItems` return them
   as strings, for example `"1000.00"`.
+- Use the `/odata/v4` path. These calls were tested on V4 only, not on `/odata/v2`.
 - Send only the fields listed here. An unknown field returns `400`.
 
 ## Screen flow
 
 1. Load the dropdowns
 2. Search invoices
-3. Submit the claim, and keep the returned `ID`
-4. For each file, create the attachment and then upload its content
-5. Show the claim
+3. Submit the claim together with its files, in one call
+4. Show the claim
 
 ## 1. Dropdowns
 
@@ -60,7 +59,7 @@ Reload the sub claim types whenever the claim type changes.
 | `subClaimType` | String(2) | Yes |
 | `businessArea` | String | Yes, send the code |
 | `docDateFrom`, `docDateTo` | Date | Yes |
-| `invoicingLocation` | String | No |
+| `invoicingLocation` | String | No. **Open:** source of the dropdown list is not confirmed |
 | `consignee`, `product` | String | No, partial match |
 | `invoiceNumbers`, `gstInvoiceNumbers` | Array of String | No |
 
@@ -128,6 +127,13 @@ running, and do not retry automatically.
         "product": "RCBGB0250",
         "claimValue": 1000
       }
+    ],
+    "documents": [
+      {
+        "fileName": "debit-note.pdf",
+        "mediaType": "application/pdf",
+        "content": "JVBERi0xLjQK..."
+      }
     ]
   }
 }
@@ -142,6 +148,7 @@ running, and do not retry automatically.
 | `subClaimType` | String(2) | Yes, must belong to the claim type |
 | `businessArea` | String | Yes, send the code |
 | `items` | Array | Yes, at least one |
+| `documents` | Array | No, at most 3 files |
 | `remarks` | String(1000) | No |
 | `debitNoteNo` | String(30) | No |
 | `debitNoteDate` | Date | No |
@@ -185,45 +192,45 @@ The same `invoiceNo` and `itemNo` cannot appear twice in one claim.
 
 ```json
 {
-  "ID": "41045c4f-c638-4e86-ae0b-6af02633f8eb",
-  "claimNo": null,
+  "ID": "17d27220-225c-49aa-8718-b4ee792db7de",
+  "claimNo": "0010000087",
   "claimYear": null,
   "status": "Pending",
-  "totalAmount": 1000
+  "totalAmount": 1000,
+  "documents": [
+    {
+      "ID": "7097ef13-c490-4f38-be5e-a173ec3f283f",
+      "fileName": "debit-note.pdf",
+      "dmsDocumentID": "0000000000000010000002910",
+      "uploaded": true
+    }
+  ]
 }
 ```
 
-Use `ID` for attachments and for opening the claim. **Open:** `claimNo` and
-`claimYear` can be `null` for now, so the screen must handle an empty claim number.
+Show `claimNo` to the user. Use `ID` for opening the claim.
+**Open:** `claimYear` is still `null`. If `claimNo` is ever `null`, the claim was
+still submitted, so do not submit it again.
 
 ## 4. Attachments
 
-At most 3 files per claim, 10 MB each. Every file needs two calls.
+There is no separate upload call. Keep the chosen files in the browser and send them
+in `documents` when the user clicks Submit. The backend stores them in SAP DMS and
+saves the document numbers.
 
-**Step 1:** `POST /ClaimDocuments`
+| Field | Type | Required |
+| --- | --- | --- |
+| `fileName` | String(255) | Yes |
+| `mediaType` | String(100) | No, but send it, for example `application/pdf` |
+| `content` | Base64 String | Yes, the file itself |
 
-```json
-{
-  "claim_ID": "<ID from submitClaim>",
-  "fileName": "debit-note.pdf",
-  "mediaType": "application/pdf"
-}
-```
+- At most 3 files per claim, 10 MB each. Check this before sending.
+- `content` can be the result of `FileReader.readAsDataURL(file)` as it is.
+- If a file is invalid, the call fails with `400` or `413` and no claim is created.
+- If `uploaded` is `false` in the response, the claim **was** created but that file did
+  not reach SAP DMS. Tell the user, and do not submit the claim again.
 
-Returns `201`. Keep the `ID` from this response; it is the attachment ID.
-
-**Step 2:** `PUT /ClaimDocuments(<attachment ID>)/content`
-
-- Header: `Content-Type: application/pdf` (the file's own type)
-- Body: the raw file, not form-data, Base64 or JSON
-
-Returns `204` with no body.
-
-If step 2 fails, repeat only step 2 with the same attachment ID.
-
-**View a file:** `GET /ClaimDocuments(<attachment ID>)/content`
-
-`dmsDocumentID` and the other `dms...` fields are read-only. Do not send them.
+**View a file:** `GET /ClaimDocuments(<document ID>)/content`
 
 ## 5. View claims
 

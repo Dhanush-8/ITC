@@ -90,6 +90,12 @@ type ClaimItemInput : {
     staxType          : String(4);
 };
 
+type ClaimDocumentInput : {
+    fileName  : String(255);
+    mediaType : String(100);
+    content   : LargeString;
+};
+
 type ClaimInput : {
     customer           : String(255);
     claimType          : String(2);
@@ -101,6 +107,14 @@ type ClaimInput : {
     debitNoteAmountGst : Decimal(15,2);
     remarks            : String(1000);
     items              : array of ClaimItemInput;
+    documents          : array of ClaimDocumentInput;
+};
+
+type SubmittedClaimDocument : {
+    ID            : UUID;
+    fileName      : String(255);
+    dmsDocumentID : String(100);
+    uploaded      : Boolean;
 };
 
 type SubmitClaimResult : {
@@ -109,7 +123,10 @@ type SubmitClaimResult : {
     claimYear   : String(4);
     status      : db.ClaimStatus;
     totalAmount : Decimal(15,2);
+    documents   : array of SubmittedClaimDocument;
 };
+
+annotate FinanceService with @cds.server.body_parser.limit: '42mb';
 
 extend service FinanceService with {
 
