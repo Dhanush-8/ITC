@@ -1,6 +1,8 @@
 namespace itc.dealer;
 
 using {cuid, managed} from '@sap/cds/common';
+using {itc.migration.sales_innerDiameter_Data} from './codelists';
+using {itc.migration.sale_order_location} from './codelists';
 
 entity Favourites : cuid, managed {
     userId             : String(255) not null;
@@ -11,8 +13,9 @@ entity Favourites : cuid, managed {
     customerName       : String(120);
     materialNumber     : String(40);
     packingType        : String(50);
-    reelInnerDiameter  : Decimal(10, 2);
+    reelInnerDiameter  : Association to one sales_innerDiameter_Data;
     reelOuterDiameter  : Decimal(10, 2);
+    saleOrderLocation  : Association to one sale_order_location;
     width              : Decimal(10, 2);
     length             : Decimal(10, 2);
     orderQuantity      : Decimal(15, 3);
@@ -25,4 +28,5 @@ entity Favourites : cuid, managed {
     poDate             : Date;
     fullTruck          : Boolean;
     vehiclePreference  : String(50);
+    materialDescription : String(255);
 }
