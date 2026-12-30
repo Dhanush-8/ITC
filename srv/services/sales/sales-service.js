@@ -3,13 +3,14 @@ const { SELECT } = require("@sap/cds/lib/ql/cds-ql");
 const erp = require("../../lib/erp-context");
 const SapCfMailer = require("sap-cf-mailer").default;
 const ExcelJS = require("exceljs");
-const  { getLogger } = require('../../utils/logger');
-const { message } = require("@sap/cds/lib/log/cds-error");
-const LOG = getLogger('itc.sales');
+const { getLogger } = require("../../lib/logging/logger");
+
+const LOG = getLogger("itc.sales");
 
 class SalesService extends cds.ApplicationService {
   async init() {
     this.before("*", async (req) => {
+      if (["getPaperMachines", "getReelInnerDiameters"].includes(req.event)) return;
       try {
         req.erp = await erp.resolveErp(req); // { code: 'PSPD', destination: 'ERP_PSPD' }
         LOG.info("Initializing the constructor")
@@ -25,7 +26,7 @@ class SalesService extends cds.ApplicationService {
       // return backend.run(req.query);
 
       const rows = await backend.run(
-        SELECT.from(A_SalesOrder)
+        SELECT.from("A_SalesOrder")
           .columns(
             "SalesOrder",
             "SoldToParty",
@@ -34,6 +35,8 @@ class SalesService extends cds.ApplicationService {
           )
           .limit(req.query.SELECT.limit?.rows?.val ?? 50),
       );
+
+      return rows;
     });
 
     const db = cds.entities("itc.dealer");
@@ -45,6 +48,16 @@ class SalesService extends cds.ApplicationService {
       PaperMachines,
       PackingTypes,
     } = db;
+
+    this.on("getPaperMachines", () => {
+      const { PaperMachine } = cds.entities("itc.migration");
+      return SELECT.from(PaperMachine).columns("code", "description").orderBy("code");
+    });
+
+    this.on("getReelInnerDiameters", () => {
+      const { Coret } = cds.entities("itc.migration");
+      return SELECT.from(Coret).columns("code", "description").orderBy("code");
+    });
 
     // =====================================
     // IMPORT EXCEL
@@ -325,7 +338,7 @@ class SalesService extends cds.ApplicationService {
 
         res.setHeader(
           "Content-Disposition",
-          `attachment; filename="Stocks_${referenceNo}.xlsx"`,
+          `attachment; filename="Stocks_${stockLogRef}.xlsx"`,
         );
 
         return res.status(200).send(Buffer.from(buffer));

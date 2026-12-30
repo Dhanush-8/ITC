@@ -144,3 +144,64 @@ state, always `false` — UI-only), `currency` (currency of `claimValue`).
 
 Run locally with `npm start` (or `npx cds-serve`) and call
 `http://localhost:4004/finance/getClaims()`.
+
+---
+
+## 3. Submit a claim (live ERP call)
+
+Unlike the two mock functions above, this action calls ERP
+(`POST ClaimSubmithdrSet`, items in `toclaimsubmit`).
+
+```http
+POST /odata/v4/finance/submitClaim
+```
+
+See `submitClaim` in `test/http/FinanceService.http` for a full request body.
+
+| Request field | ERP field |
+| --- | --- |
+| `customer` | `Customer` (header and items) |
+| `claimType` / `subClaimType` | `claimType` / `SubClaimType` |
+| `items[].customerName` / `shipToName` | `Name1` / `ShName` |
+| `items[].salesOrg` / `businessArea` | `Salesorg` / `BusArea` |
+| `items[].businessPlace` / `salesOffice` / `plant` | `Bupla` / `SalesOff` / `Plant` |
+| `items[].billingType` / `invoiceType` | `DocType` / `InvType` |
+| `items[].invoiceNo` / `itemNo` / `invoiceDate` | `DocNumber` / `ItmNumber` / `DocDate` |
+| `items[].consignee` | `ShipTo` |
+| `items[].invoiceQty` / `salesUnit` / `actualUnit` | `InvQty` / `SalesUnit` / `AtctlUnit` |
+| `items[].invoiceAmount` / `netValue` / `staxType` | `InvAmnt` / `NetValue` / `StaxType` |
+| `items[].product` | `Material` |
+| `items[].claimQty` / `claimValue` | `ClaimQty` / `ClaimVal` |
+
+Empty fields are left out of the ERP request. Remarks and debit note fields are
+saved in the portal only.
+
+The response is `{ ID, claimNo, claimYear, status, totalAmount }`. `claimNo` and
+`claimYear` come from ERP and are `null` if ERP returns none.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| `422` | `CLAIM_ERP_SUBMIT_REJECTED` | ERP rejected the claim; the message holds its reason |
+| `502` | `CLAIM_ERP_SUBMIT_FAILED` | ERP unreachable or failed |
+
+The claim is not saved in the portal in either case.
+
+---
+
+## 4. Claim attachments (saved to SAP DMS)
+
+1. `POST /odata/v4/finance/ClaimDocuments` with `claim_ID`, `fileName` and `mediaType`
+2. `PUT /odata/v4/finance/ClaimDocuments(<ID>)/content` with the raw file bytes
+
+Step 2 sends the file to ERP (`POST FileUploadSet`, file name in the `SLUG`
+header). The returned DMS key is stored on the attachment in the read-only fields
+`dmsDocumentID`, `dmsDocumentType`, `dmsDocumentPart` and `dmsDocumentVersion`.
+
+`GET .../ClaimDocuments(<ID>)/content` is served from the portal database.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| `400` | `CLAIM_DOCUMENT_EMPTY` | The file has no content |
+| `404` | `CLAIM_DOCUMENT_NOT_FOUND` | No such attachment |
+| `413` | `CLAIM_DOCUMENT_TOO_LARGE` | The file is over 10 MB |
+| `502` | `CLAIM_DMS_UPLOAD_FAILED` | ERP did not save the file |

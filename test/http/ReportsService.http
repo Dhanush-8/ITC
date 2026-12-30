@@ -1,0 +1,18 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### getComplaintStatuses - all complaints of the customer
+GET {{server}}/odata/v4/reports/getComplaintStatuses(customer='42')
+Authorization: Basic {{username}}:{{password}}
+
+
+### getComplaintStatuses - one complaint
+GET {{server}}/odata/v4/reports/getComplaintStatuses(customer='42',complaintNo='1000000001')
+Authorization: Basic {{username}}:{{password}}
+
+
+### getComplaintStatuses - own customer taken from the login
+GET {{server}}/odata/v4/reports/getComplaintStatuses()
+Authorization: Basic {{username}}:{{password}}

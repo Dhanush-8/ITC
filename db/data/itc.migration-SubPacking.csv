@@ -1,0 +1,41 @@
+code,description
+CFC,CFC
+PL,Pallet
+BP,Bulk Pallet
+BDL,Bundle Packing
+RPT,Ream Pallet
+NRP,Normal Reel packing
+EP,Edge Protection
+RP,Reel Pallet
+WP,Wrap
+B1,PALLET PACKING
+B2,CFC (with cc/buffer)
+B4,CFC (W/o poly & buffer)
+B5,"CFC (Exp with poly,cc&buffer)"
+B6,CFC ON PALLET
+B7,Sample pack-Bobbin
+B3,CFC(Monsoon Pkg w/o cc&buffer)
+3CF,CFC 3' Core-2 Rolls Pack
+3CD,CFC 3' Core-3 Rolls Pack
+6CF,CFC 6' Core
+4CF,CFC 4' Core
+3PL,Bobbin Pallet - 3' Core
+IPL,Innerframe Pallet - 120 mm Cor
+NKD,Nacked Reel
+R6D,stretch wrap 5 lyr w/o ed prot
+R6F,STRETCH WRAP5 LYR W/O ED PROT
+R7D,stretch wrap 5 lyr withed prot
+R7F,STRETCH 5 LYR WRAP WITH EP FR
+R6,stretch 5wrap5 lyr w/o ed prot
+R7,stretch wrap5 lyr withed prot
+STC,Stretch Wrap
+R1,S WRAP
+R2,S WRAP POLY
+R3,S WRAP POLY CORRUGATED
+R4,S WRAP POLY GUNNY
+R5,POLY GUNNY
+R8,STRETCH WRAP FOR SHEETER
+R9,Reel on Pallet
+R10,Sample pack-Reel
+SRP,Silvassa Reel Packing (Kovai)
+PRP,Paras Reel Packing (Kovai)

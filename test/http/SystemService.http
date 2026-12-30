@@ -1,45 +1,50 @@
 @server=http://localhost:4004
-# @username=alice
-# @password=
+@username=alice
+@password=
 
 
 ### Systems
 # @name Systems_GET
 GET {{server}}/odata/v4/system/Systems
-# Authorization: Basic {{username}}:{{password}}
+Authorization: Basic {{username}}:{{password}}
 
 
 ### Systems
 # @name Systems_POST
-POST {{server}}/odata/v2/system/Systems
-Content-Type: application/json
-# Authorization: Basic {{username}}:{{password}}
-
-{
-  "ID": "28443831-624f-488b-8a24-0a68c4f3cbf7",
-  "name": "Fake data you can rely on",
-  "label": "Fake data you can rely on",
-  "url": "https://jsonplaceholder.typicode.com/posts/2"
-}
-
-
-
-### Systems
-# @name Systems_PATCH
-PATCH {{server}}/odata/v4/system/Systems/28443831-624f-488b-8a24-0a68c4f3cbf6
+POST {{server}}/odata/v4/system/Systems
 Content-Type: application/json
 Authorization: Basic {{username}}:{{password}}
 
 {
-  "ID": "28443831-624f-488b-8a24-0a68c4f3cbf6",
-  "name": "name-28443831",
-  "label": "label-28443831",
-  "url": "url-28443831"
+  "ID": "21442807-63c5-4405-95b0-705297119412",
+  "name": "name-21442807",
+  "label": "label-21442807",
+  "url": "url-21442807"
+}
+
+
+### Systems
+# @name Systems_PATCH
+PATCH {{server}}/odata/v4/system/Systems/21442807-63c5-4405-95b0-705297119412
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "21442807-63c5-4405-95b0-705297119412",
+  "name": "name-21442807",
+  "label": "label-21442807",
+  "url": "url-21442807"
 }
 
 
 ### Systems
 # @name Systems_DELETE
-DELETE {{server}}/odata/v4/system/Systems/28443831-624f-488b-8a24-0a68c4f3cbf6
+DELETE {{server}}/odata/v4/system/Systems/21442807-63c5-4405-95b0-705297119412
 Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### connectSystem
+# @name connectSystem_GET
+GET {{server}}/odata/v4/system/connectSystem(system='system-17935951')
 Authorization: Basic {{username}}:{{password}}

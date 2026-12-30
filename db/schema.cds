@@ -358,3 +358,17 @@ entity OrderDocuments : cuid, managed {
     mimeType       : String(100) default 'application/pdf';
     dmsObjectId    : String(100); // CMIS objectId
 }
+
+entity UserErpPreferences : managed {
+    key userId : String(255);
+    selectedErp : String(50) not null;
+}
+
+entity PortalLocks : managed {
+    key ID            : UUID;
+    StartDateTime     : Timestamp not null;
+    EndDateTime       : Timestamp not null;
+    Remarks           : String(500) not null;
+    Status            : String(20) not null;
+    SalesOffice       : String(10);
+}

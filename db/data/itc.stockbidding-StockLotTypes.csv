@@ -1,0 +1,5 @@
+code,name,stockClass,active
+RB_ZOPN,Open Stock,P,true
+RB_ZPRO,Production Stock,O,true
+RB_ZPUC,Purchase Stock,U,true
+RB_ZSLO,Slow Moving Stock,S,true

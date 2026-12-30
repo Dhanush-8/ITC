@@ -1,0 +1,6 @@
+code;description;active
+SETTLE_WITH_PAY;Settlement with Payment;true
+SETTLE_WITHOUT_PAY;Settlement without Payment;true
+ADVANCE;Payment of Advance;true
+SECURITY_DEPOSIT;Payment of Security Deposit;true
+RESIDUAL_ADV;Payment of Residual Adv;true

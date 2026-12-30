@@ -1,0 +1,19 @@
+code,description
+SH,Sheet
+SB,Sheet on Bundle
+SP,Sheet on Pallet
+BO,Bobbin
+MON,Monsoon packing
+BDL,Bundle Packing
+BP,Bulk Pallet
+RPT,Ream Pallet
+RL,Reel
+MOD,Modified Packing
+GUN,Gunny Packing
+R6D,stretch wrap 5 lyr w/o ed prot
+R7D,stretch wrap 5 lyr withed prot
+R6,stretch wrap5 lyr w/o ed prot
+R7,stretch wrap5 lyr withed prot
+R6F,stretch wrap 5lyr w/o ed prot
+R7F,stretch wrap 5lyr withed prot
+R6A,STR WRP DEC PM1(R6A)
