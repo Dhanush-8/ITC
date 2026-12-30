@@ -27,6 +27,17 @@ const STOCK_LOT_UPLOAD_HEADERS = [
   "no_of_batch",
 ];
 
+const NUMERIC_STOCK_LOT_UPLOAD_HEADERS = new Set([
+  "gsm",
+  "width",
+  "length",
+  "rool_od",
+  "rolls_per_pack",
+  "net_wt",
+  "aval_qty",
+  "gross_wt",
+]);
+
 async function createStockLotUploadTemplate() {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Stock Lot Upload");
@@ -68,12 +79,11 @@ async function createStockLotUploadTemplate() {
       right: { style: "thin", color: { argb: "FF808080" } },
     };
 
-    if (mandatoryHeaders.has(header)) {
-      headerCell.comment = {
-        text: "Mandatory field",
-        author: "ITC Dealer Portal",
-      };
-    }
+    const commentParts = [
+      `Expected type: ${NUMERIC_STOCK_LOT_UPLOAD_HEADERS.has(header) ? "Number" : "Text"}`,
+    ];
+    if (mandatoryHeaders.has(header)) commentParts.push("Mandatory field");
+    headerCell.note = commentParts.join("\n");
 
     headerCell.protection = { locked: true };
   });

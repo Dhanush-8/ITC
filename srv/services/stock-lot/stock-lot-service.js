@@ -956,10 +956,12 @@ module.exports = cds.service.impl(async function () {
     const invitationIds = invitations.map(({ ID }) => ID);
     const bids =
       stockLotIDs.length && invitationIds.length
-        ? await SELECT.from(StockLotBids).where({
+      ? await SELECT.from(StockLotBids)
+          .where({
             stockLot_ID: { in: stockLotIDs },
             invitedDealer_ID: { in: invitationIds },
           })
+          .orderBy("bidQty desc", "bidPrice desc")
         : [];
 
     const totalBidCount = allStockLotIDs.length
