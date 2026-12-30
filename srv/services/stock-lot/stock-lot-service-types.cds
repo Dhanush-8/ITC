@@ -39,6 +39,7 @@ type StockLotUploadPreviewRow {
     status       : db.StockLotStatus;
     machine      : String(50);
     machineCode  : String(50);
+    machineDescription : String(255);
     sloc         : String(20);
     category     : String(20);
     orderId      : String(20);

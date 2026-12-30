@@ -91,6 +91,7 @@ function toStockLotUploadPreviewRows(rows) {
     status: "OPEN",
     machine: row.machine ?? null,
     machineCode: row.machineCode ?? null,
+    machineDescription: row.machineDescription ?? null,
     sloc: row.sloc,
     category: row.category,
     orderId: row.orderId,
@@ -464,6 +465,7 @@ module.exports = cds.service.impl(async function () {
       const machineValue = String(row.machine ?? "").trim();
       if (!machineValue) {
         row.machineCode = null;
+        row.machineDescription = null;
         continue;
       }
 
@@ -480,6 +482,7 @@ module.exports = cds.service.impl(async function () {
       }
 
       row.machineCode = paperMachine.code;
+      row.machineDescription = paperMachine.description ?? null;
     }
 
     const packingValues = rows
@@ -1793,6 +1796,7 @@ module.exports = cds.service.impl(async function () {
             uploadBatch_ID: batchID,
 
             machine_code: row.machineCode,
+            machineDescription: row.machineDescription,
 
             sloc: row.sloc,
 
